@@ -12,8 +12,23 @@ import java.nio.charset.StandardCharsets;
 final class ControlDiagnostics {
     static Object field(Object object,String name)throws Exception{Field f=object.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(object);}
     static View stopView(View view){
+        if(view!=null&&android.text.TextUtils.equals("정지",view.getContentDescription()))return view;
         if(view instanceof TextView&&"■".contentEquals(((TextView)view).getText()))return view;
         if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=stopView(group.getChildAt(i));if(found!=null)return found;}}
+        return null;
+    }
+    static AccessibilityNodeInfo stopNode(GuidedFlowTest h){
+        for(AccessibilityWindowInfo window:h.auto.getWindows()){
+            AccessibilityNodeInfo root=null;
+            try{root=window.getRoot();AccessibilityNodeInfo found=stopNode(root);if(found!=null)return found;}
+            finally{if(root!=null)root.recycle();window.recycle();}
+        }
+        return null;
+    }
+    private static AccessibilityNodeInfo stopNode(AccessibilityNodeInfo node){
+        if(node==null)return null;
+        if(android.text.TextUtils.equals("정지",node.getContentDescription())&&node.isClickable())return AccessibilityNodeInfo.obtain(node);
+        for(int i=0;i<node.getChildCount();i++){AccessibilityNodeInfo child=node.getChild(i);try{AccessibilityNodeInfo found=stopNode(child);if(found!=null)return found;}finally{if(child!=null)child.recycle();}}
         return null;
     }
     static boolean stopShown(GuidedFlowTest h){

@@ -1,8 +1,8 @@
-# Revision 28 · 2.8.5 Recognition Recovery
+# Revision 28 · 2.8.6 Recognition Recovery
 
 **English** · [한국어](../../28차/상세설명.md) · [English overview](../README.md)
 
-Version 2.8.5 repairs a recognition regression: comparing only the complete OCR line could miss the independent word `Adobe` in `Adobe 15`. Candidates for independent words and multi-element phrases are restored. The 2.8.4 interface, scrolling and macro controls remain in place. **The existing default final revision 26 is preserved**; the latest revision 28 is not a claim of completed long-duration or game-speed validation.
+Version 2.8.6 repairs missing Korean outer boundaries using the original pixels after one OCR call, narrows Latin/digit split false positives, and unifies native dialogs, lists and fields. Existing macros, scrolling and the neutral light/dark palette are retained.
 
 | Reading level | Read |
 |---|---|
@@ -90,9 +90,9 @@ Set `$PythonExecutable` to the actual existing Python executable. Stop if a prer
 
 | Local delivery | Bytes | How to identify it |
 |---|---|---|
-| Universal APK | 32,732,799 | Version 2.8.5, versionCode 28, existing v2 signature |
-| Installation ZIP | 14,951,973 | Embedded APK bytes match the standalone APK |
-| Full source ZIP | 2,906,316 | 153 file entries checked against the local original source |
+| Universal APK | See current package metadata | Version 2.8.6, code28, original v2 certificate |
+| Installation ZIP | See current package metadata | Local package; original bytes are verified |
+| Full source ZIP | See current package metadata | Local package; original bytes are verified |
 
 Exact SHA-256 values and signer fingerprint are in [package metadata](../../28차/파일정보.json). APK/ZIP files remain local deliveries; no new GitHub release assets were created. These sizes describe packages, not runtime speed or accuracy.
 
@@ -129,32 +129,32 @@ Cancelling the old query does not justify starting unbounded new threads. The co
 
 ### Separate regression recovery from performance claims
 
-The comparison used the same synthetic `Adobe 15` image: the 2.8.4 matching path missed the target while the supplied 2.8.1 path found it. Twenty-seven OCR model/native files were byte-identical between those two packages, which helped isolate candidate selection from a changed recognition model. Version 2.8.5 restores exact independent candidates without changing the preserved UI, scrolling or macro controls.
+The repaired corpus reproduces missing Korean spacing and a false Latin/digit split. The new boundary measurement preserves exact inner characters, uses only the original image and falls back when mapping is uncertain.
 
 | Evidence | Observed result | What it does not establish |
 |---|---|---|
 | Release build / unit / lint | Build succeeded; 112 tests, zero failures/errors/skips; lint 0 | Every device or future execution is error-free |
-| Actual MLKit candidate methods | Four passed: independent word, multi-element phrase, attached-word/region boundaries and alternate-label/spelling exclusions | Four end-to-end touches on new phrases |
-| Recognition and touch on the app's test screen | Two passed | User-game behavior or all real-world screen layouts |
-| Package verification | 2.8.5/code 28, existing v2 signing certificate, local ZIP/APK fingerprints | Speed, long-running reliability or recognition accuracy percentage |
+| Actual MLKit and Unicode corpus | Five methods passed; original/diagnostic images and accessibility text are separated | Universal font, image-emoji or game accuracy |
+| Recognition and touch on the test screen | 100 literal conditions and ten actual taps; repetition/control/failure checks are listed separately | User-game behavior or universal accuracy |
+| Package verification | 2.8.6/code 28, existing v2 signing certificate, local ZIP/APK fingerprints | Speed, long-running reliability or recognition accuracy percentage |
 | Public comparison | Full original diff and readable split comparison retained | A new research paper or model-performance result |
 
-The six unique device methods ran on the dedicated Android 12/API31 x86_64 AVD using isolated ADB port 5047. The user's BlueStacks, games and default ADB port 5037 were not operated; the dedicated AVD was closed afterward. Candidate tests ran actual MLKit on synthetic images and checked product candidates/coordinates. Only the other two methods checked recognition through actual touch execution on the app's own screen.
+The 55 unique device methods ran on the dedicated Android12/API31 x86_64 AVD through isolated ADB5047. Layout checks also used four configurations in both themes. The user’s BlueStacks, games and default ADB5037 were not operated. The final UI allocation/cache-only change is separately checked on the shipping APK.
 
 | Preserved observation or failure | Treatment |
 |---|---|
 | First A/B image separated the two labels onto different lines | Preserve failed reproduction assertion; use a single-line `Adobe 15` control to reproduce the actual difference |
 | Missing `Hit` import in the new test | Preserve compilation failure, add the import and confirm the final build |
-| 2.8.4 A/B assertion failed | Preserve as the observed regression; record 2.8.1 and final 2.8.5 success separately |
+| 2.8.4 A/B assertion failed | Preserve as the observed regression; record 2.8.1 and final 2.8.6 success separately |
 | Earlier test rejected `Adobe Pro` | Correct the expectation: independent `Adobe` is valid; attached `AdobePro` is excluded. Historical `WholeLine` method names do not define the current policy |
 
 `Macro` and `CapturePacer` retain their prior definitions. `Step` changed the literal-match display/legacy-regex validation boundary, and `WatchConfig` changed the automatic downward endpoint; therefore a claim that all four files are identical to revisions 16/26 is not current. Capture intervals remain API30 **1,100 ms**, API31+ **500 ms**; existing capture/OCR concurrency limits, backoff and stale-response disposal remain.
 
-`ScrollMotion.DURATION_MS=900`, `START_Y=75`, `END_Y=52.5` control automatic downward/list-retry motion. Pull-down remains 30→75; recorded SWIPE/GESTURE actions keep their own saved durations and paths. Earlier motion/device evidence and the preserved [2.8.4 design screenshots](../../28차/화면_확인/2.8.4/README.md) are historical evidence, not newly captured 2.8.5 UI validation or new timing measurements.
+`ScrollMotion.DURATION_MS=900`, `START_Y=75`, `END_Y=52.5` control automatic downward/list-retry motion. Pull-down remains 30→75; recorded SWIPE/GESTURE actions keep their own saved durations and paths. Earlier motion/device evidence and the preserved [2.8.4 design screenshots](../../28차/화면_확인/2.8.4/README.md) are historical evidence, not newly captured 2.8.6 UI validation or new timing measurements.
 
-The reported local Graphify Java-AST analysis had 1,634 nodes and 5,544 edges; XML/binaries and some Gradle inputs were outside that extractor's scope. A graph count is not recognition accuracy or performance evidence. Windows Rust is the build-time palette generator, not a Rust replacement for Android OCR.
+The local Graphify graph uses selected Java/Python/Rust code only. It supports structural review, not recognition accuracy, timing or device success claims.
 
-**Long-term uninterrupted operation, the user's 15-repeat game completion time, all-device success and 99% recognition accuracy remain unverified.** Earlier 75-operation/five-segment measurements belong to their recorded revisions and are not a new 2.8.5 benchmark.
+**Long-term uninterrupted operation, the user's 15-repeat game completion time, all-device success and 99% recognition accuracy remain unverified.** Earlier 75-operation/five-segment measurements belong to their recorded revisions and are not a new 2.8.6 benchmark.
 
 [한국어 · same level](../../28차/상세설명.md#user-content-reading-level-5) · [Project guide · Korean](../../docs/읽기안내/레벨5.md) · [Verification record](../../28차/검증_결과.md) · [Full readable comparison](../../28차/전체변경_분할/변경_1.md)
 
@@ -190,7 +190,7 @@ Screen-information mode compares complete node text and ignores `contentDescript
 | Logo | Rounded light `P` on charcoal | Launcher, header, collapsed widget and notification |
 | Lower panel | `1/15`, arrow, movement, target edit and shortcuts | Pause/stop stay in app/upper controls |
 
-| Revision-28 behavior retained by 2.8.5 | Implementation | Separate boundary |
+| Revision-28 behavior retained by 2.8.6 | Implementation | Separate boundary |
 |---|---|---|
 | Automatic movement | Downward/list-retry 0.9s over 22.5% height | Pull-down 45% over 0.9s; recorded gestures unchanged |
 | Internal layout | Simple rows/dividers, full-width action description, input/popup spacing | Light/dark saved choice and existing native rendering |
@@ -200,3 +200,16 @@ Screen-information mode compares complete node text and ignores `contentDescript
 | Progress widget | Collapsed 104×44dp; expanded width 280dp; progress/time/target/shortcuts | Upper/app pause-stop retained; lower pause-stop removed |
 
 [Korean full contract](../../28차/상세설명.md#user-content-pxe28-current-contract) · [Revision 28 source](../../28차/source/) · [Previous revision 27 · Korean](../../27차/상세설명.md) · [Original revision 26 English and earlier history](../README-revision26.md)
+
+## 2.8.6 Single-pass Boundary Repair
+
+| Area | Current behavior | Limit |
+|---|---|---|
+| Korean context | Original pixels can restore a missing outer Hangul word boundary | Exact characters are preserved; a clearly larger gap is required |
+| Latin and digits | Reject joined-word fragments and test original case and spacing | No new Latin/digit boundary is invented; unusual kerning remains ambiguous |
+| Unicode text | Accessibility text compares symbols, full-width digits, combining forms, VS and ZWJ literally | Image-only emoji and OCR character substitutions are not universally supported |
+| Recognition cost | One original OCR call, followed by bounded line-pixel measurements | No second OCR, enlargement pass or extra capture is added |
+| Layout | Shared fonts, fields, scrolling and measured action rows | Tested configurations are listed in the revision verification report |
+| Word changes | A successful single-word start persists both saved target fields | Rejected starts and cancellation preserve previous settings and macros |
+
+The controlled corpus, actual taps, fault injection and responsive-layout checks are separate evidence. They do not establish a universal accuracy percentage, game-cycle duration or years of uninterrupted operation. No learned action AI is included.

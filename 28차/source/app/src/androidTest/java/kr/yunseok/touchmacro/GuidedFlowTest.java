@@ -11,8 +11,10 @@ import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Asser
  void waitFor(java.util.function.BooleanSupplier test,long ms,String reason){long end=SystemClock.elapsedRealtime()+ms;while(!test.getAsBoolean()&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(80);assertTrue(reason+(svc==null?"":"\n"+svc.logText()),test.getAsBoolean());}
  @Before public void boot()throws Exception{
   in=InstrumentationRegistry.getInstrumentation();auto=in.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);AccessibilityServiceInfo info=auto.getServiceInfo();info.flags|=AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;auto.setServiceInfo(info);
-  shell("settings put secure enabled_accessibility_services \"\"");shell("settings put secure accessibility_enabled 0");shell("settings put secure enabled_accessibility_services kr.yunseok.touchmacro/kr.yunseok.touchmacro.MacroService");shell("settings put secure accessibility_enabled 1");
-  a=(MainActivity)in.startActivitySync(new Intent(in.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));waitFor(()->MacroService.get()!=null,12000,"No accessibility service");svc=MacroService.get();
+  shell("settings put secure enabled_accessibility_services \"\"");shell("settings put secure accessibility_enabled 0");
+  waitFor(()->MacroService.get()==null,8000,"Previous accessibility service did not disconnect");
+  shell("settings put secure enabled_accessibility_services kr.yunseok.touchmacro/kr.yunseok.touchmacro.MacroService");shell("settings put secure accessibility_enabled 1");
+  a=(MainActivity)in.startActivitySync(new Intent(in.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));waitFor(()->MacroService.get()!=null&&MacroService.get().connectionActive(),12000,"No accessibility service");svc=MacroService.get();
  }
  @After public void end(){if(svc!=null)main(()->{svc.stop();if(svc.controller().recording)svc.controller().endRecording();if(detail!=null)detail.dismiss();});}
  AccessibilityNodeInfo search(AccessibilityNodeInfo n,String value){if(n==null)return null;if(value.contentEquals(n.getText()==null?"":n.getText()))return AccessibilityNodeInfo.obtain(n);for(int i=0;i<n.getChildCount();i++){AccessibilityNodeInfo child=n.getChild(i),found=search(child,value);if(child!=null)child.recycle();if(found!=null)return found;}return null;}
@@ -26,7 +28,7 @@ import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Asser
  // 기본 1080×2280 시험 좌표의 비율을 실제 화면에서도 유지합니다.
  float screenX(float x){return x*svc.size()[0]/1080f;}
  float screenY(float y){return y*svc.size()[1]/2280f;}
- void fixture(){main(()->{try{java.lang.reflect.Field f=MainActivity.class.getDeclaredField("testing");f.setAccessible(true);f.setBoolean(a,true);}catch(Exception e){throw new RuntimeException(e);}LinearLayout box=new LinearLayout(a);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(Math.round(screenX(120)),Math.round(screenY(600)),Math.round(screenX(120)),0);box.setBackgroundColor(Color.WHITE);entry=new Button(a);entry.setText("안내 대상");box.addView(entry,new LinearLayout.LayoutParams(-1,Ui.dp(a,70)));a.setContentView(box);});in.waitForIdleSync();}
+ void fixture(){main(()->{try{java.lang.reflect.Field f=MainActivity.class.getDeclaredField("testing");f.setAccessible(true);f.setBoolean(a,true);}catch(Exception e){throw new RuntimeException(e);}LinearLayout box=new LinearLayout(a);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(Math.round(screenX(120)),Math.round(screenY(600)),Math.round(screenX(120)),0);box.setBackgroundColor(Color.WHITE);entry=new Button(a);entry.setAllCaps(false);entry.setText("안내 대상");box.addView(entry,new LinearLayout.LayoutParams(-1,Ui.dp(a,70)));a.setContentView(box);});in.waitForIdleSync();}
  void screenshot(String name)throws Exception{in.waitForIdleSync();SystemClock.sleep(250);Bitmap b=auto.takeScreenshot();assertNotNull(b);try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(a.getExternalFilesDir(null),name))){b.compress(Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}}
 
  @Test public void regionRecordingAutomaticallyReturnAndSaveDelays()throws Exception{

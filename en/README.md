@@ -34,7 +34,7 @@
 
 An Android tool that checks text and regions, then runs touches, gestures, waits and back navigation.
 
-**Latest revision: 28 · 2.8.5 · Android 11+ · ARM64 / x86_64 · offline Korean OCR.** The existing default final revision 26 is preserved. Revision 28 adds the independently checked word/phrase recovery; it is not a new long-duration or game-speed certification.
+**Latest revision: 28 · 2.8.6 · Android 11+ · ARM64 / x86_64 · offline Korean OCR.** The existing default final revision 26 is preserved. Revision 28 adds the independently checked word/phrase recovery; it is not a new long-duration or game-speed certification.
 
 <a id="읽는-수준-선택"></a>
 
@@ -74,7 +74,7 @@ An Android tool that checks text and regions, then runs touches, gestures, waits
 
 ## Revision 28 · Word and Phrase Recovery
 
-The OCR path previously compared only a complete line, so `Adobe` could be missed in `Adobe 15`. Version 2.8.5 restores candidates for exact independent words and multi-element phrases. It still rejects the `Adobe` substring of `AdobePro` or `Adobe15`, and does not translate `어도비` or ignore the case difference in `ADOBE`.
+The OCR path previously compared only a complete line, so `Adobe` could be missed in `Adobe 15`. Version 2.8.6 restores candidates for exact independent words and multi-element phrases. It still rejects the `Adobe` substring of `AdobePro` or `Adobe15`, and does not translate `어도비` or ignore the case difference in `ADOBE`.
 
 | Material | What it establishes | Limit |
 |---|---|---|
@@ -126,8 +126,8 @@ Cancelling text editing preserves the current settings and execution. Opening th
 | Revision | Read | Interpretation |
 |---|---|---|
 | 26 · existing default final | [Original English overview and full history](README-revision26.md) · [Korean details](../docs/versions/26차.md) | Historical 106 unit tests and 89 device checks belong to revision 26 |
-| 27 · preparation build | [Korean details](../docs/versions/27차.md) · [Verification](../27차/검증_결과.md) | Earlier 15-operation × five-segment timing is not a 2.8.5 speed result; the 60-minute ending was not established |
-| 28 · latest 2.8.5 | [English, five levels](docs/round28.md) · [Korean details](../28차/상세설명.md) · [Full comparison](../28차/전체변경_분할/변경_1.md) | Word/phrase regression recovery; existing UI and macro control preserved |
+| 27 · preparation build | [Korean details](../docs/versions/27차.md) · [Verification](../27차/검증_결과.md) | Earlier 15-operation × five-segment timing is not a 2.8.6 speed result; the 60-minute ending was not established |
+| 28 · latest 2.8.6 | [English, five levels](docs/round28.md) · [Korean details](../28차/상세설명.md) · [Full comparison](../28차/전체변경_분할/변경_1.md) | Word/phrase regression recovery; existing UI and macro control preserved |
 
 [Complete revision index · Korean](../docs/REVISION_INDEX.md) · [Korean project overview](../README.md) · [Current user guide · Korean](../28차/사용안내.md)
 

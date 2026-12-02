@@ -35,7 +35,7 @@ import static org.junit.Assert.*;
             h.svc.controller().close();LinearLayout body=(LinearLayout)h.entry.getParent();body.removeAllViews();body.setPadding(Ui.dp(h.a,28),Ui.dp(h.a,120),Ui.dp(h.a,28),0);body.setBackgroundColor(Color.WHITE);
             body.setOnTouchListener((v,event)->{if(event.getActionMasked()==MotionEvent.ACTION_DOWN){downs.incrementAndGet();wrong.incrementAndGet();}return true;});
             for(int i=0;i<labels.length;i++){
-                final int index=i;Button button=new Button(h.a);buttons[i]=button;button.setText(labels[i]);button.setTextColor(Color.BLACK);button.setTextSize(22);
+                final int index=i;Button button=new Button(h.a);buttons[i]=button;button.setAllCaps(false);button.setText(labels[i]);button.setTextColor(Color.BLACK);button.setTextSize(22);
                 button.setTypeface(h.a.getResources().getFont(R.font.nanum_gothic_bold));body.addView(button,new LinearLayout.LayoutParams(-1,Ui.dp(h.a,56)));
                 button.setOnTouchListener((v,event)->{if(event.getActionMasked()==MotionEvent.ACTION_DOWN){downs.incrementAndGet();Rect box=h.bounds(button);if(expectedTap.get()!=index||!box.contains((int)event.getRawX(),(int)event.getRawY()))wrong.incrementAndGet();}return false;});
                 button.setOnClickListener(v->{if(expectedTap.getAndIncrement()!=index)wrong.incrementAndGet();taps.incrementAndGet();});
@@ -78,18 +78,18 @@ import static org.junit.Assert.*;
         int[] size=h.svc.size();
         Field width=MacroService.class.getDeclaredField("initialW"),height=MacroService.class.getDeclaredField("initialH");width.setAccessible(true);height.setAccessible(true);width.setInt(h.svc,size[0]);height.setInt(h.svc,size[1]);
         Field recognizerField=MacroService.class.getDeclaredField("recognizer");recognizerField.setAccessible(true);TextRecognizer recognizer=(TextRecognizer)recognizerField.get(h.svc);
-        Method detector=MacroService.class.getDeclaredMethod("ocrHit",Step.class,Text.class);detector.setAccessible(true);
-        Bitmap bitmap=preparedFrame();Text actual;
-        try{actual=Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap,0)),20,TimeUnit.SECONDS);}finally{bitmap.recycle();}
+        Method detector=MacroService.class.getDeclaredMethod("ocrHit",Step.class,Text.class,OcrWordGeometry.class);detector.setAccessible(true);
+        Bitmap bitmap=preparedFrame();Text actual;OcrWordGeometry geometry;
+        try{actual=Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap,0)),20,TimeUnit.SECONDS);geometry=OcrWordGeometry.read(actual,bitmap);}finally{bitmap.recycle();}
         for(String mode:new String[]{"EXACT","CONTAINS","REGEX"}){
             Step english=rule(0);english.text="Adobe";english.match=mode;
-            MacroService.Hit hit=(MacroService.Hit)detector.invoke(h.svc,english,actual);
+            MacroService.Hit hit=(MacroService.Hit)detector.invoke(h.svc,english,actual,geometry);
             assertNotNull("영문이 실제 OCR에서 누락되었습니다: "+mode+"\n"+actual.getText(),hit);
             assertTrue("영문 검색이 다른 버튼을 선택했습니다",regions[0].contains(hit.rect.centerX(),hit.rect.centerY()));
             Step koreanRegion=rule(1);koreanRegion.text="Adobe";koreanRegion.match=mode;
-            assertNull("Adobe가 한글 어도비 영역과 일치했습니다: "+mode,detector.invoke(h.svc,koreanRegion,actual));
+            assertNull("Adobe가 한글 어도비 영역과 일치했습니다: "+mode,detector.invoke(h.svc,koreanRegion,actual,geometry));
             koreanRegion.text="어도비";
-            assertNotNull("한글을 읽지 못해서 음성 일치 검사가 통과한 것은 아닌지 확인합니다",detector.invoke(h.svc,koreanRegion,actual));
+            assertNotNull("한글을 읽지 못해서 음성 일치 검사가 통과한 것은 아닌지 확인합니다",detector.invoke(h.svc,koreanRegion,actual,geometry));
         }
         ArrayList<MacroService.Hit> snapshot=new ArrayList<>();snapshot.add(new MacroService.Hit(regions[1],"어도비"));
         Method accessible=MacroService.class.getDeclaredMethod("accessibleHit",Step.class,ArrayList.class);accessible.setAccessible(true);
@@ -100,12 +100,13 @@ import static org.junit.Assert.*;
     @Test public void oneRealFrameMeetsOneHundredConditionsAndFreshOcrTouchesOnlyTheirRegions()throws Exception {
         int[] size=h.svc.size();Field width=MacroService.class.getDeclaredField("initialW"),height=MacroService.class.getDeclaredField("initialH");width.setAccessible(true);height.setAccessible(true);width.setInt(h.svc,size[0]);height.setInt(h.svc,size[1]);
         Field recognizerField=MacroService.class.getDeclaredField("recognizer");recognizerField.setAccessible(true);TextRecognizer recognizer=(TextRecognizer)recognizerField.get(h.svc);
-        Method detector=MacroService.class.getDeclaredMethod("ocrHit",Step.class,Text.class);detector.setAccessible(true);
-        Bitmap bitmap=preparedFrame();int inputWidth=bitmap.getWidth(),inputHeight=bitmap.getHeight();Text actual;
-        try{actual=Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap,0)),20,TimeUnit.SECONDS);}finally{bitmap.recycle();}
+        Method detector=MacroService.class.getDeclaredMethod("ocrHit",Step.class,Text.class,OcrWordGeometry.class);detector.setAccessible(true);
+        Bitmap bitmap=preparedFrame();int inputWidth=bitmap.getWidth(),inputHeight=bitmap.getHeight();Text actual;OcrWordGeometry geometry;
+        try{actual=Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap,0)),20,TimeUnit.SECONDS);geometry=OcrWordGeometry.read(actual,bitmap);}finally{bitmap.recycle();}
         int correct=0,positive=0,negative=0;StringBuilder errors=new StringBuilder();
         for(int row=0;row<labels.length;row++)for(int variant=0;variant<10;variant++){
-            Step query=rule(row);boolean present=variant<4||variant==9;
+            // 28차는 저장된 구형 옵션과 무관하게 원문 일치입니다. 공백 변경/정규식 해석을 기대하지 않습니다.
+            Step query=rule(row);boolean present=variant==0||variant==3;
             switch(variant){
                 case 1:query.text=labels[row].replace(" ","");break;
                 case 2:query.text=labels[row].replace(" ","   ");break;
@@ -117,13 +118,13 @@ import static org.junit.Assert.*;
                 case 8:query.occurrence=2;break;
                 case 9:query.match="REGEX";query.text="^"+java.util.regex.Pattern.quote(labels[row].replace(" ",""))+"$";break;
             }
-            MacroService.Hit hit=(MacroService.Hit)detector.invoke(h.svc,query,actual);
+            MacroService.Hit hit=(MacroService.Hit)detector.invoke(h.svc,query,actual,geometry);
             boolean matched=present?hit!=null&&regions[row].contains(hit.rect.centerX(),hit.rect.centerY()):hit==null;
             if(matched)correct++;else errors.append("조건 ").append(row*10+variant).append(" · 기대 ").append(present).append(" · 실제 ").append(hit!=null).append('\n');
             if(present)positive++;else negative++;
         }
         report("PXE16_CORPUS frames=1, queries=100, positive="+positive+", negative="+negative+", correct="+correct+", font_sp=22, fixed_regions=10, independent_frames=false, input="+inputWidth+"x"+inputHeight+", preparation_captures="+preparationCaptures+", preparation_ms="+preparationMs+", pixel_pairs=10, contrast_threshold=48, minimum_contrast="+minimumContrast+", preparation_ocr=0");
-        assertTrue("통제된 한 프레임의 100조건에서 99개 미만 일치: "+correct+"\n"+errors,correct>=99);
+        assertEquals("통제된 한 프레임의 원문 일치 100조건\n"+errors,100,correct);
         Macro macro=new Macro();macro.name="원래 좌표와 영역밖 무터치 검사";macro.startDelay=0;macro.gap=0;macro.maxMinutes=0;
         for(int row=0;row<labels.length;row++)macro.steps.add(rule(row));
         Step outside=rule(0);outside.left=0;outside.right=1;outside.failure="SKIP";macro.steps.add(outside);

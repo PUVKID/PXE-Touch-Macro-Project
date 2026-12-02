@@ -58,11 +58,81 @@ public final class Ui {
   button.setForeground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{focusRing(c),centered}));
  }
  public static int onAccent(Context c){return dark(c)?0xff181c19:Color.WHITE;}
+ // 선택값과 펼친 목록이 같은 글꼴·여백·줄바꿈 규칙을 사용합니다.
+ public static Spinner spinner(Context c,String[] labels,int selected){
+  Spinner spinner=new Spinner(c);spinner.setMinimumHeight(dp(c,48));
+  ArrayAdapter<String> adapter=new ArrayAdapter<String>(c,android.R.layout.simple_spinner_item,labels){
+   private View row(int position,View recycled,ViewGroup parent,boolean dropdown){
+    TextView text=(TextView)(dropdown?super.getDropDownView(position,recycled,parent):super.getView(position,recycled,parent));
+    font(text);text.setTextSize(14);text.setTextColor(ink(c));text.setSingleLine(false);text.setMaxLines(Integer.MAX_VALUE);text.setEllipsize(null);text.setHorizontallyScrolling(false);text.setMinHeight(dp(c,48));text.setGravity(Gravity.CENTER_VERTICAL);text.setPadding(dp(c,12),dp(c,12),dp(c,12),dp(c,12));
+    if(dropdown)text.setBackgroundColor(card(c));return text;
+   }
+   @Override public View getView(int p,View v,ViewGroup parent){return row(p,v,parent,false);}
+   @Override public View getDropDownView(int p,View v,ViewGroup parent){return row(p,v,parent,true);}
+  };
+  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(adapter);spinner.setSelection(Math.max(0,selected));spinner.setBackgroundTintList(android.content.res.ColorStateList.valueOf(muted(c)));return spinner;
+ }
+ // 기본 메뉴의 재활용 행도 긴 제목을 생략하지 않고 내용 높이로 측정합니다.
+ private static final class MenuAdapter extends BaseAdapter implements WrapperListAdapter {
+  private final ListAdapter source;
+  MenuAdapter(ListAdapter source){this.source=source;}
+  public ListAdapter getWrappedAdapter(){return source;}
+  public int getCount(){return source.getCount();}
+  public Object getItem(int p){return source.getItem(p);}
+  public long getItemId(int p){return source.getItemId(p);}
+  public boolean hasStableIds(){return source.hasStableIds();}
+  public boolean areAllItemsEnabled(){return source.areAllItemsEnabled();}
+  public boolean isEnabled(int p){return source.isEnabled(p);}
+  public int getItemViewType(int p){return source.getItemViewType(p);}
+  public int getViewTypeCount(){return source.getViewTypeCount();}
+  public void registerDataSetObserver(android.database.DataSetObserver o){source.registerDataSetObserver(o);}
+  public void unregisterDataSetObserver(android.database.DataSetObserver o){source.unregisterDataSetObserver(o);}
+  public View getView(int p,View recycled,ViewGroup parent){
+   View row=source.getView(p,recycled,parent);font(row);Context c=row.getContext();
+   TextView text=row instanceof TextView?(TextView)row:row.findViewById(android.R.id.text1);
+   if(text!=null){text.setSingleLine(false);text.setMaxLines(Integer.MAX_VALUE);text.setEllipsize(null);text.setHorizontallyScrolling(false);text.setTextSize(14);text.setTextColor(ink(c));text.setGravity(Gravity.CENTER_VERTICAL);text.setPadding(dp(c,20),dp(c,12),dp(c,20),dp(c,12));text.setMinHeight(dp(c,48));}
+   ViewGroup.LayoutParams size=row.getLayoutParams();if(size==null)size=new AbsListView.LayoutParams(-1,-2);size.height=ViewGroup.LayoutParams.WRAP_CONTENT;row.setLayoutParams(size);return row;
+  }
+ }
+ // 시스템 확인창은 세로 버튼의 전체 높이를 예약하지 않는 경우가 있어 본문도 직접 제한합니다.
+ private static final class DialogScroll extends ScrollView {
+  private final android.app.AlertDialog dialog;
+  private final android.graphics.Rect visibleFrame=new android.graphics.Rect();
+  DialogScroll(Context c,android.app.AlertDialog dialog){super(c);this.dialog=dialog;setClipToPadding(false);}
+  @Override protected void onMeasure(int widthSpec,int heightSpec){
+   dialog.getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
+   int available=visibleFrame.height();if(available<=0)available=getResources().getDisplayMetrics().heightPixels;
+   Button button=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);int actions=0;
+   if(button!=null&&button.getParent() instanceof View)actions=Math.max(((View)button.getParent()).getMinimumHeight(),((View)button.getParent()).getMeasuredHeight());
+   int limit=Math.max(dp(getContext(),48),available-actions-dp(getContext(),112));
+   if(View.MeasureSpec.getMode(heightSpec)!=View.MeasureSpec.UNSPECIFIED)limit=Math.min(limit,View.MeasureSpec.getSize(heightSpec));
+   super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(limit,View.MeasureSpec.AT_MOST));
+  }
+ }
+ private static int dialogTitleId=-1;
+ // framework alertTitle에는 공개 R.id가 없어 이름으로 한 번만 조회합니다. 없으면 제목 보정을 생략합니다.
+ @android.annotation.SuppressLint("DiscouragedApi")
+ private static synchronized int dialogTitleId(Context c){if(dialogTitleId==-1)dialogTitleId=c.getResources().getIdentifier("alertTitle","id","android");return dialogTitleId;}
  public static void styleDialog(android.app.AlertDialog dialog){
   Window window=dialog.getWindow();if(window==null)return;Context c=dialog.getContext();font(window.getDecorView());window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+  ListView menu=dialog.getListView();if(menu!=null&&menu.getAdapter()!=null&&!(menu.getAdapter() instanceof MenuAdapter)){int checked=menu.getCheckedItemPosition();menu.setAdapter(new MenuAdapter(menu.getAdapter()));if(checked>=0)menu.setItemChecked(checked,true);}
+  View custom=dialog.findViewById(android.R.id.custom);
+  if(custom instanceof FrameLayout){FrameLayout host=(FrameLayout)custom;if(host.getChildCount()==1&&!(host.getChildAt(0) instanceof DialogScroll)){View body=host.getChildAt(0);host.removeView(body);DialogScroll scroll=new DialogScroll(c,dialog);if(body instanceof ScrollView){ScrollView old=(ScrollView)body;scroll.setPadding(old.getPaddingLeft(),old.getPaddingTop(),old.getPaddingRight(),old.getPaddingBottom());body=old.getChildAt(0);old.removeView(body);}scroll.addView(body,new ScrollView.LayoutParams(-1,-2));host.addView(scroll,new FrameLayout.LayoutParams(-1,-2));}}
   int available=((WindowManager)c.getSystemService(Context.WINDOW_SERVICE)).getCurrentWindowMetrics().getBounds().width();window.setLayout(Math.min(dp(c,560),available-dp(c,32)),WindowManager.LayoutParams.WRAP_CONTENT);
+  int titleId=dialogTitleId(c);TextView title=titleId==0?null:dialog.findViewById(titleId);if(title!=null){title.setSingleLine(false);title.setMaxLines(Integer.MAX_VALUE);title.setEllipsize(null);title.setTextSize(18);}
   TextView message=dialog.findViewById(android.R.id.message);if(message!=null){message.setTextColor(muted(c));message.setTextSize(14);message.setLineSpacing(dp(c,4),1f);}
   for(int id:new int[]{android.app.AlertDialog.BUTTON_POSITIVE,android.app.AlertDialog.BUTTON_NEGATIVE,android.app.AlertDialog.BUTTON_NEUTRAL}){Button b=dialog.getButton(id);if(b==null)continue;b.setMinHeight(dp(c,48));b.setPadding(dp(c,16),dp(c,10),dp(c,16),dp(c,10));b.setTextSize(14);b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setBackground(ripple(c,id==android.app.AlertDialog.BUTTON_POSITIVE?accent(c):Color.TRANSPARENT,12));b.setTextColor(id==android.app.AlertDialog.BUTTON_POSITIVE?onAccent(c):muted(c));}
+  // 시스템 ButtonBarLayout의 자동 방향 전환과 충돌하지 않도록 실제 버튼은 일반 행으로 옮깁니다.
+  Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);
+  if(positive!=null&&positive.getParent() instanceof LinearLayout){LinearLayout old=(LinearLayout)positive.getParent();LinearLayout actions=old;
+   if(old.getClass()!=LinearLayout.class&&old.getParent() instanceof ViewGroup){ViewGroup parent=(ViewGroup)old.getParent();int index=parent.indexOfChild(old);actions=new LinearLayout(c);actions.setId(old.getId());actions.setPadding(old.getPaddingLeft(),old.getPaddingTop(),old.getPaddingRight(),old.getPaddingBottom());actions.setBackground(old.getBackground());ViewGroup.LayoutParams position=old.getLayoutParams();while(old.getChildCount()>0){View child=old.getChildAt(0);old.removeViewAt(0);actions.addView(child);}parent.removeViewAt(index);parent.addView(actions,index,position);}
+   int panelWidth=Math.max(dp(c,48),Math.min(dp(c,560),available-dp(c,32))-dp(c,32));int naturalWidth=actions.getPaddingLeft()+actions.getPaddingRight();
+   for(int i=0;i<actions.getChildCount();i++){View child=actions.getChildAt(i);if(child instanceof Button){LinearLayout.LayoutParams size=(LinearLayout.LayoutParams)child.getLayoutParams();size.width=ViewGroup.LayoutParams.WRAP_CONTENT;size.height=ViewGroup.LayoutParams.WRAP_CONTENT;size.weight=0;child.setLayoutParams(size);if(child.getVisibility()!=View.GONE){child.measure(View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));naturalWidth+=child.getMeasuredWidth()+size.leftMargin+size.rightMargin;}}else if(child instanceof Space||child.getClass()==View.class)child.setVisibility(View.GONE);}
+   boolean stack=naturalWidth>panelWidth;actions.setOrientation(stack?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);actions.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);actions.setMinimumHeight(0);
+   for(int i=0;i<actions.getChildCount();i++){View child=actions.getChildAt(i);if(child instanceof Button){LinearLayout.LayoutParams size=(LinearLayout.LayoutParams)child.getLayoutParams();size.width=stack?ViewGroup.LayoutParams.MATCH_PARENT:ViewGroup.LayoutParams.WRAP_CONTENT;child.setLayoutParams(size);}}
+   actions.measure(View.MeasureSpec.makeMeasureSpec(panelWidth,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+   actions.setMinimumHeight(actions.getMeasuredHeight());
+  }
  }
  public static android.graphics.Bitmap brandBitmap(Context c){int s=dp(c,48);android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(s,s,android.graphics.Bitmap.Config.ARGB_8888);android.graphics.drawable.Drawable d=androidx.core.content.ContextCompat.getDrawable(c,R.drawable.ic_macro);d.setBounds(0,0,s,s);d.draw(new android.graphics.Canvas(b));return b;}
  public static Button button(Context c,String text){Button b=new Button(c);b.setStateListAnimator(null);b.setElevation(0);b.setText(text);b.setAllCaps(false);b.setTextColor(ink(c));b.setTextSize(14);b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setEllipsize(null);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinimumHeight(dp(c,48));b.setPadding(dp(c,12),dp(c,10),dp(c,12),dp(c,10));b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{muted(c),ink(c)}));b.setBackground(buttonBackground(c));font(b);return b;}

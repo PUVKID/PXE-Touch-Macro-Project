@@ -63,7 +63,7 @@ import java.util.concurrent.atomic.AtomicInteger;
         h.shell("settings put secure enabled_accessibility_services kr.yunseok.touchmacro/kr.yunseok.touchmacro.MacroService");h.shell("settings put secure accessibility_enabled 1");
         h.waitFor(()->MacroService.get()!=null&&MacroService.get()!=old,12000,"실제 접근성 재연결 실패");h.svc=MacroService.get();
         oldCallbacks(controller);assertFalse("재연결 후 이전 컨트롤이 다시 나타났습니다",shown(controller));
-        h.fixture();start();AccessibilityNodeInfo stop=h.find("■");assertNotNull("재연결된 정지 노드가 없습니다",stop);assertTrue(stop.isVisibleToUser());
+        h.fixture();start();AccessibilityNodeInfo stop=ControlDiagnostics.stopNode(h);assertNotNull("재연결된 정지 노드가 없습니다",stop);assertTrue(stop.isVisibleToUser());
         long before=SystemClock.elapsedRealtime();try{assertTrue(stop.performAction(AccessibilityNodeInfo.ACTION_CLICK));}finally{stop.recycle();}
         h.waitFor(()->!h.svc.running,1000,"재연결된 실제 정지 버튼 무응답");assertTrue(SystemClock.elapsedRealtime()-before<=1000);
     }

@@ -487,9 +487,9 @@ public class MacroService extends AccessibilityService {
     private TextTransition prepareTransition(Step current,Step next,Hit hit,ScanFrame frame,String target,long token,long revision){
         if(next==null||frame==null||target.isEmpty()||revision!=pauseRevision.get()||token!=generation.get())return null;
         Hit nextHit=null;boolean known=false;
-        if("OCR".equals(next.source)&&frame.text!=null){nextHit=ocrHit(next,frame.text);known=true;}
+        if("OCR".equals(next.source)&&frame.text!=null){nextHit=ocrHit(next,frame.text,frame.geometry);known=true;}
         else if("ACCESS".equals(next.source)&&frame.accessible!=null){nextHit=accessibleHit(next,frame.accessible);known=true;}
-        else if("AUTO".equals(next.source)&&frame.accessible!=null){nextHit=accessibleHit(next,frame.accessible);if(nextHit!=null)known=true;else if(frame.text!=null){nextHit=ocrHit(next,frame.text);known=true;}}
+        else if("AUTO".equals(next.source)&&frame.accessible!=null){nextHit=accessibleHit(next,frame.accessible);if(nextHit!=null)known=true;else if(frame.text!=null){nextHit=ocrHit(next,frame.text,frame.geometry);known=true;}}
         // 이미 있던 다른 조건과 아직 평가하지 않은 인식 방식을 새 화면의 증거로 쓰지 않습니다.
         boolean same=nextHit!=null&&"TEXT_TAP".equals(next.type)&&nextHit.rect.equals(hit.rect);
         boolean early=known&&nextHit==null&&current.afterJitter==0&&!current.immediate&&current.after>0;
@@ -546,7 +546,7 @@ public class MacroService extends AccessibilityService {
         }while(true);
     }
     private static final class ScanFrame {
-        final String targetPackage;com.google.mlkit.vision.text.Text text;ArrayList<Hit> accessible;
+        final String targetPackage;com.google.mlkit.vision.text.Text text;OcrWordGeometry geometry;ArrayList<Hit> accessible;
         ScanFrame(){this("");}ScanFrame(String targetPackage){this.targetPackage=targetPackage;}
     }
     private Hit find(Step s,long token)throws Exception{return find(s,token,new ScanFrame());}
@@ -562,19 +562,20 @@ public class MacroService extends AccessibilityService {
         }
         if(hit!=null||s.source.equals("ACCESS"))return hit;
         actualSource="OCR";recognitionNote="";
-        if(frame.text!=null)return ocrHit(s,frame.text);
-        frame.text=recognizeText(token,frame.targetPackage);return ocrHit(s,frame.text);
+        if(frame.text!=null)return ocrHit(s,frame.text,frame.geometry);
+        frame.text=recognizeText(token,frame.targetPackage,frame);return ocrHit(s,frame.text,frame.geometry);
     }
     private static final class RecognitionRequest {
-        final Bitmap bitmap;final long revision;
+        final Bitmap bitmap;final long revision;OcrWordGeometry geometry;
         final ExecutionMetrics measured;final java.util.function.LongSupplier clock;
         final CompletableFuture<com.google.mlkit.vision.text.Text> result=new CompletableFuture<>();
         private final AtomicBoolean completed=new AtomicBoolean();
         RecognitionRequest(Bitmap bitmap,long revision,ExecutionMetrics measured,java.util.function.LongSupplier clock){this.bitmap=bitmap;this.revision=revision;this.measured=measured;this.clock=clock;}
         void complete(com.google.mlkit.vision.text.Text text,Exception error){
             if(!completed.compareAndSet(false,true))return;
-            measured.endOcr(clock.getAsLong());
-            if(!bitmap.isRecycled())bitmap.recycle();
+            try{if(error==null&&text!=null)geometry=OcrWordGeometry.read(text,bitmap);}
+            catch(RuntimeException invalid){android.util.Log.w("PXE_OCR","원본 경계 분석 실패 · 기존 원문 판정 사용",invalid);}
+            finally{measured.endOcr(clock.getAsLong());if(!bitmap.isRecycled())bitmap.recycle();}
             if(error==null)result.complete(text);else result.completeExceptionally(error);
         }
     }
@@ -593,7 +594,7 @@ public class MacroService extends AccessibilityService {
             catch(ExecutionException e){Throwable cause=e.getCause();throw new IllegalStateException(cause.getMessage(),cause);}
         }
     }
-    private com.google.mlkit.vision.text.Text recognizeText(long token,String targetPackage)throws Exception{
+    private com.google.mlkit.vision.text.Text recognizeText(long token,String targetPackage,ScanFrame frame)throws Exception{
         long scanRevision=pauseRevision.get();
         try{
             while(true){
@@ -606,7 +607,7 @@ public class MacroService extends AccessibilityService {
                 try{
                     ready(token);requireRecognitionTarget(targetPackage,token);pendingRecognition.set(request);recognitionPhase="한글 OCR 인식 중 · 정지 가능";
                     request.measured.beginOcr(activeTime());com.google.android.gms.tasks.Task<com.google.mlkit.vision.text.Text> task=recognizer.process(InputImage.fromBitmap(bitmap,0));
-                    task.addOnCompleteListener(getMainExecutor(),done->{
+                    task.addOnCompleteListener(Runnable::run,done->{
                         try{request.complete(done.isSuccessful()?done.getResult():null,done.isSuccessful()?null:done.isCanceled()?new IllegalStateException("한글 OCR 인식이 취소되었습니다"):done.getException());}
                         finally{pendingRecognition.compareAndSet(request,null);}
                     });
@@ -614,7 +615,7 @@ public class MacroService extends AccessibilityService {
                 try{
                     // 대기용 future만 만료시켜 원래 Task의 완료와 이미지 해제는 보존합니다.
                     com.google.mlkit.vision.text.Text text=awaitRecognition(request,targetPackage,token);
-                    ready(token);if(request.revision!=pauseRevision.get())throw new StaleCapture();return text;
+                    ready(token);if(request.revision!=pauseRevision.get())throw new StaleCapture();frame.geometry=request.geometry;return text;
                 }catch(Exception error){
                     if(error.getCause()!=null||!"한글 OCR 인식 응답 시간이 초과되었습니다".equals(error.getMessage()))throw error;
                     recordError("OCR_RECOGNITION_TIMEOUT");log("OCR 인식 응답 지연 · 오래된 결과를 버리고 새 화면으로 복구 대기 · 정지 가능");
@@ -622,12 +623,15 @@ public class MacroService extends AccessibilityService {
             }
         }finally{recognitionPhase="";}
     }
-    private Hit ocrHit(Step s,com.google.mlkit.vision.text.Text t){
+    /** 원본 픽셀에서 검증할 수 없는 줄은 기존 원문 요소 판정을 그대로 사용합니다. */
+    private Hit ocrHit(Step s,com.google.mlkit.vision.text.Text t){return ocrHit(s,t,null);}
+    private Hit ocrHit(Step s,com.google.mlkit.vision.text.Text t,OcrWordGeometry geometry){
             TextRules.Prepared rule=TextRules.prepareExact(s.text);
             ArrayList<Hit> candidates=new ArrayList<>();
             for(com.google.mlkit.vision.text.Text.TextBlock b:t.getTextBlocks()){
                 int beforeBlock=candidates.size();
                 for(com.google.mlkit.vision.text.Text.Line line:b.getLines()){
+                    if(geometry!=null&&geometry.appendMeasured(line,s.text,candidates))continue;
                     boolean elementMatch=false;
                     java.util.List<com.google.mlkit.vision.text.Text.Element> elements=line.getElements();
                     ArrayList<String> originals=new ArrayList<>(elements.size());for(com.google.mlkit.vision.text.Text.Element element:elements)originals.add(element.getText());
@@ -638,7 +642,7 @@ public class MacroService extends AccessibilityService {
                     }
                     if(!elementMatch&&line.getBoundingBox()!=null&&rule.matches(line.getText()))candidates.add(new Hit(line.getBoundingBox(),line.getText()));
                 }
-                if(candidates.size()==beforeBlock&&b.getBoundingBox()!=null&&rule.matches(b.getText()))candidates.add(new Hit(b.getBoundingBox(),b.getText()));
+                if(candidates.size()==beforeBlock&&(geometry==null||!geometry.measured(b)||s.text.indexOf('\n')>=0)&&b.getBoundingBox()!=null&&rule.matches(b.getText()))candidates.add(new Hit(b.getBoundingBox(),b.getText()));
             }
             candidates.removeIf(a->!inside(s,a.rect));
             candidates.sort(Comparator.comparingInt((Hit a)->a.rect.top).thenComparingInt(a->a.rect.left));
