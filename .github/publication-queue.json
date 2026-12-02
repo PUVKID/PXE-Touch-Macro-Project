@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "repository": "PUVKID/PXE-Touch-Macro-Project",
+  "entries": [
+    {
+      "id": "pxe31-small-text",
+      "date": "2026-12-03",
+      "not_before": "2026-12-03T09:00:00+09:00",
+      "payload_commit": "f0fb247379851f2df51c8d5ca3dd627fb69e4463",
+      "payload_sha256": "d69583096f802c6125f69637e540f9435d0785da329334715ddf1b75f7929b30"
+    }
+  ]
+}
