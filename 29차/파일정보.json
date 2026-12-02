@@ -1,0 +1,21 @@
+{
+  "version": "2.9.0",
+  "version_code": 29,
+  "files": {
+    "PXE_29차_v2.9_공용.apk": {
+      "bytes": 32749183,
+      "sha256": "c929525d4999a874a976aee0c38bd28b4e8aa752fb82cd85ef5c1f92492a294b"
+    },
+    "PXE_29차_v2.9_공용.zip": {
+      "bytes": 14959726,
+      "sha256": "dd90d84cc2033b81bba77d255434bbed8c53c318954c80d61e1894e6cf4d59aa"
+    },
+    "PXE_29차_전체소스.zip": {
+      "bytes": 2924746,
+      "sha256": "b4c883319086e780dabc1b034afa694a211cba3f91b910070c092e53872160d1"
+    }
+  },
+  "source_entries": 157,
+  "apk_v2_verified": true,
+  "signer_sha256": "57339c32b3661e18f18a7f9f7a08c539130211ab93ab0000812f99c949c5ad3e"
+}
