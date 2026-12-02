@@ -1,0 +1,118 @@
+{
+  "previous": "30차3.0.0",
+  "current": "31차3.1.0",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "수정",
+      "before_bytes": 1413,
+      "after_bytes": 2275,
+      "before_sha256": "e74465e47d1af4540fb406c91b5c81999c73ccf1005d6977025f547658c473b4",
+      "after_sha256": "02d7268cf59a1bc32daf0632ad442ba908cba8dd602b99c6bb0b58c37b3e6fb3"
+    },
+    {
+      "path": "app/build.gradle",
+      "change": "수정",
+      "before_bytes": 1739,
+      "after_bytes": 1739,
+      "before_sha256": "24dab1e619381f7e0f87ef924ce1671253af86ba7dd0dc0bc5c0ea9e42d14031",
+      "after_sha256": "9c62ff287446671e1ef9a98708af0b2552700cb51ef36a2ec8047b2c8292b81a"
+    },
+    {
+      "path": "app/src/androidTest/java/kr/yunseok/touchmacro/OcrInput31Test.java",
+      "change": "추가",
+      "before_bytes": 0,
+      "after_bytes": 3974,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "d51a6487421fd02beb77e374c83d453cfdcb60f99d41ce50f255c7ce08a7adf3"
+    },
+    {
+      "path": "app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionRegionTest.java",
+      "change": "수정",
+      "before_bytes": 9779,
+      "after_bytes": 10316,
+      "before_sha256": "2d448e717b0bdcd4bcdb12005f39ece2a451ad6ba74e0a0619be17379d93e7ce",
+      "after_sha256": "d1b3b3cf04ac73f34e8742eef396c27089ae52aeb1923d9212ca1f78f0549942"
+    },
+    {
+      "path": "app/src/androidTest/java/kr/yunseok/touchmacro/SmallText31Test.java",
+      "change": "추가",
+      "before_bytes": 0,
+      "after_bytes": 10078,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "99f3856684b1b695f7939e7e8b338ce7a7d49b0480fa149c390d2dc867ebe9df"
+    },
+    {
+      "path": "app/src/androidTest/java/kr/yunseok/touchmacro/SmallTextFlow31Test.java",
+      "change": "추가",
+      "before_bytes": 0,
+      "after_bytes": 3217,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "00b2a3560b22f7e64b7392e263d8cb764dd393d183250fb4f7c3c51c4cc81b44"
+    },
+    {
+      "path": "app/src/androidTest/java/kr/yunseok/touchmacro/SmallTextStability31Test.java",
+      "change": "추가",
+      "before_bytes": 0,
+      "after_bytes": 2448,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "077ca2cc2a8bef902e93fcfa15cbf0c8f0435f04ce18729897b582a95d78da5e"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+      "change": "수정",
+      "before_bytes": 73105,
+      "after_bytes": 74189,
+      "before_sha256": "39f5cf2da8a9af608ca4735e354abb78336d0af7fbc117beb170ae4672975599",
+      "after_sha256": "4fb9af48574adf55592c72fd3d4534db5c5ad2c4f474b77ae3b2d21ce8bba0de"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/OcrInput.java",
+      "change": "추가",
+      "before_bytes": 0,
+      "after_bytes": 5122,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "a8f8f1c8b9231ff5c40aa265b736e597372226b997b212ab91042c676222952a"
+    },
+    {
+      "path": "docs/2026-11-25_27차_속도와연속운용_명세.md",
+      "change": "수정",
+      "before_bytes": 1811,
+      "after_bytes": 1811,
+      "before_sha256": "f2b6b42822e7f00c53ab91a209065041112bfb25334a9050c3e4454b018c2bae",
+      "after_sha256": "1dad9ab519c512348d85ed64c60ca360b396b08c57d607ac052495adc2dfa410"
+    },
+    {
+      "path": "docs/28차_Astryx_계획.md",
+      "change": "수정",
+      "before_bytes": 1521,
+      "after_bytes": 1521,
+      "before_sha256": "e38e36798421f176d5a0410b6799cd0e30ef6e0e5878dcc327bfa5f58c69f745",
+      "after_sha256": "a21cf88861de027c3e1e937373dedfb62c08ccd6fc7aafb5d81d9c8e4f088347"
+    },
+    {
+      "path": "tools/build_release.py",
+      "change": "수정",
+      "before_bytes": 1201,
+      "after_bytes": 1192,
+      "before_sha256": "e8555404090868cbd5836ce0de09caf1135bb0047cfa58e8524628f63633f52c",
+      "after_sha256": "165355ca6bda1a46677e5382b2c84e4a02d0f81327c0403636c510163d80f4ca"
+    },
+    {
+      "path": "tools/project_paths.py",
+      "change": "수정",
+      "before_bytes": 1322,
+      "after_bytes": 1351,
+      "before_sha256": "5ca50f18f9e621dbc67b0694937f0813491dae3a940ed5d3bf2376f3d81b0090",
+      "after_sha256": "3d292154d9d1a8ecc3b62f76c528855b7bf0e72200db554b61dbb595c131b611"
+    },
+    {
+      "path": "빌드방법.txt",
+      "change": "수정",
+      "before_bytes": 3254,
+      "after_bytes": 4883,
+      "before_sha256": "f47fb67fef3f9f9c5b3b459c5c7dbe5f2a95c811758709ca6f5f4c750e19183b",
+      "after_sha256": "c8107937fb53b24ff8a2addec00680568a17ce958b1cb14ee7e5307d043f11df"
+    }
+  ]
+}
