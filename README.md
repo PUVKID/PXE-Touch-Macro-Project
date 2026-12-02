@@ -1,10 +1,10 @@
 <a name="-pxe-project"></a>
 
-현재 개발본은 **29차 2.9.0**입니다. 28차2.8.6의 실행과 화면을 유지한 새차수입니다. [이번 재검증](29차/검증_결과.md) · [실제 화면](29차/화면_확인/README.md).
+현재 개발본은 **30차 3.0.0**입니다. 글자 간격·제목과 설명 정렬·큰 글씨 배치를 수정했습니다. [현재 검사](30차/검증_결과.md) · [실제 화면](30차/화면_확인/README.md).
 
 
 
-추가 운용 검증: [실제 OCR 75회와 진입·15회·복귀 5바퀴](실행점검/26차_연속운용/README.md) — 제품 APK 변경 없이 새로운 기기 검사 2개를 추가했습니다.
+과거 운용 검증(당시 제품 변경 없음): [실제 OCR 75회와 진입·15회·복귀 5바퀴](실행점검/26차_연속운용/README.md) — 제품 APK 변경 없이 새로운 기기 검사 2개를 추가했습니다.
 <!-- readme-header32:start -->
 <a name="pxe-project"></a>
 <p align="center"><img src="assets/readme/icon.svg" alt="" width="72" height="72" /></p>
@@ -32,11 +32,11 @@
 
 사용자가 정한 글자와 영역을 확인해 터치·스크롤·뒤로가기를 실행하는 Android 매크로입니다.
 
-최신 수정본: 29차 · 2.9.0 · Android 11 이상 · ARM64 / x86_64 · 오프라인 한글 OCR
+최신 수정본: 30차 · 3.0.0 · Android 11 이상 · ARM64 / x86_64 · 오프라인 한글 OCR
 
 이전 최종본 26차와 준비본 27차는 별도로 보존합니다.
 
-[사용 안내](29차/사용안내.md) · [29차 상세](docs/versions/29차.md#user-content-reading-level-1) · [전체 소스](29차/source) · [검증 결과](29차/검증_결과.md)
+[사용 안내](30차/사용안내.md) · [30차 상세](docs/versions/30차.md#user-content-reading-level-1) · [전체 소스](30차/source) · [검증 결과](30차/검증_결과.md)
 
 ## 읽는 수준 선택
 
@@ -66,7 +66,7 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 
 [사용 안내](28차/사용안내.md) · [전체 기능과 상세](docs/versions/28차.md#user-content-reading-level-1) · [실제 검증 결과](28차/검증_결과.md) · [변경 기록](docs/revision-audit/28차.md)
 
-현재 검사는 전용 Android 12 환경에서 수행했습니다. 실제 게임·블루스택 및 장기 무중단을 검증한 결과는 아닙니다. Rust는 Windows 빌드의 색상 생성에 사용하며 Android OCR 엔진을 교체하지 않았습니다. 해당28차 APK와 전체 소스 ZIP은 로컬28차에 보존하며, 현재2.9.0 납품은 로컬29차에 제공합니다.
+현재 검사는 전용 Android 12 환경에서 수행했습니다. 실제 게임·블루스택 및 장기 무중단을 검증한 결과는 아닙니다. Rust는 Windows 빌드의 색상 생성에 사용하며 Android OCR 엔진을 교체하지 않았습니다. 해당28차 APK와 전체 소스 ZIP은 로컬28차에 보존하며, 현재3.0.0 납품은 로컬30차에 제공합니다.
 
 ## 27차 준비본 · 속도와 화면 정리
 
@@ -154,6 +154,7 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 | 24차 | 1160차원 OCR +RGB 정책·구형 584호환·동일 future 대기·제어창수리와 정상 빌드 13의 단위 44 클래스 280개 통과를 구분합니다. | [자료 폴더](24차) · [같은 수준 상세](docs/versions/24차.md#user-content-reading-level-5) · [전체 비교](docs/revision-audit/24차.md) |
 | 28차 | 2.8.6 · 원문 완전 일치·가로 글자 단축키·하단 편집, 현재 검증 결과 참조 | [자료 폴더](28차) · [같은 수준 상세](docs/versions/28차.md#user-content-reading-level-5) · [전체 비교](docs/revision-audit/28차.md) |
 | 29차 | 2.9.0 · 기존 실행 유지·새 APK 재검증·차수 분리 | [자료](29차) · [같은 수준 상세](docs/versions/29차.md#user-content-reading-level-5) · [직전 비교](docs/revision-audit/29차.md) |
+| 30차 | 3.0.0 · 글자 간격·정렬·큰 글씨 배치 수정 | [자료](30차) · [같은 수준 상세](docs/versions/30차.md#user-content-reading-level-5) · [직전 비교](docs/revision-audit/30차.md) |
 | 27차 · 준비본 | 캡처 대기·상태 표시·색상 정리, 장기 판정 미완료 | [자료 폴더](27차) · [같은 수준 상세](docs/versions/27차.md#user-content-reading-level-1) · [전체 비교](docs/revision-audit/27차.md) |
 | 26차 | 16차의 기본 매크로·UI를 기준으로 별도 AI를 제외하고 글자 비교·창 응답·축소를 보강합니다. | [자료 폴더](26차) · [같은 수준 상세](docs/versions/26차.md#user-content-reading-level-5) · [전체 비교](docs/revision-audit/26차.md) |
 | 최종 | 26차 공용 APK·전체 소스 패키지 ZIP·사용 안내입니다. | [자료 폴더](최종) · [같은 수준 상세](최종/README.md#user-content-reading-level-5) · [전체 비교](docs/revision-audit/최종.md) |

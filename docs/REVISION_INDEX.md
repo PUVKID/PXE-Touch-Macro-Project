@@ -35,6 +35,7 @@
 | 24차 | 1160차원 OCR +RGB 정책·구형 584호환·동일 future 대기·제어창수리와 정상 빌드 13의 단위 44 클래스 280개 통과를 구분합니다. | [자료 폴더](../24차) · [같은 수준 상세](versions/24차.md#user-content-reading-level-5) · [전체 비교](revision-audit/24차.md) |
 | 28차 | 2.8.6 · 원문 완전 일치·느린 자동 스크롤·가로 글자 단축키·하단 직접 편집·26차 기반 내부 정리 | [자료](../28차) · [같은 수준 상세](versions/28차.md#user-content-reading-level-5) · [전체 비교](revision-audit/28차.md) |
 | 29차 | 2.9.0 · 기존 실행 유지·새 APK 재검증·차수 분리 | [자료](../29차) · [같은 수준 상세](versions/29차.md#user-content-reading-level-5) · [직전 비교](revision-audit/29차.md) |
+| 30차 | 3.0.0 · 글자 간격·정렬·큰 글씨 배치 수정 | [자료](../30차) · [같은 수준 상세](versions/30차.md#user-content-reading-level-5) · [직전 비교](revision-audit/30차.md) |
 | 27차 · 준비본 | 캡처 대기와 상태 표시·색상을 정리했습니다. 60분 종료 근거가 없어 장기 완료 판정은 보류합니다. | [자료 폴더](../27차) · [같은 수준 상세](versions/27차.md#user-content-reading-level-5) · [전체 비교](revision-audit/27차.md) |
 | 26차 | 16차의 기본 매크로·UI를 기준으로 별도 AI를 제외하고 글자 비교·창 응답·축소를 보강합니다. | [자료 폴더](../26차) · [같은 수준 상세](versions/26차.md#user-content-reading-level-5) · [전체 비교](revision-audit/26차.md) |
 | 최종 | 26차 공용 APK·전체 소스 패키지 ZIP·사용 안내입니다. | [자료 폴더](../최종) · [같은 수준 상세](../최종/README.md#user-content-reading-level-5) · [전체 비교](revision-audit/최종.md) |

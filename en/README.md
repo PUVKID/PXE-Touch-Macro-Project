@@ -1,4 +1,4 @@
-Revision 29/2.9.0 is the current development package. [Fresh checks and limits](docs/round29.md#user-content-reading-level-5). Prior revision 28 evidence below remains historical.
+Revision 30 / 3.0.0 is the current package. [Text-spacing changes and fresh checks](docs/round30.md#user-content-reading-level-5). Previous revisions remain historical.
 
 <a name="-pxe-project"></a>
 
@@ -12,11 +12,11 @@ Revision 29/2.9.0 is the current development package. [Fresh checks and limits](
   <a href="README.md"><img src="../assets/readme/language-en-active.svg" alt="English · current language" width="126" height="32" /></a>
 </p>
 <p align="center">
-  <a href="docs/round29.md#user-content-reading-level-1"><img src="../assets/readme/level-1.svg" alt="LEVEL 1 - Beginner" width="92" height="32" /></a>
-  <a href="docs/round29.md#user-content-reading-level-2"><img src="../assets/readme/level-2.svg" alt="LEVEL 2 - Explorer" width="92" height="32" /></a>
-  <a href="docs/round29.md#user-content-reading-level-3"><img src="../assets/readme/level-3.svg" alt="LEVEL 3 - Practitioner" width="92" height="32" /></a>
-  <a href="docs/round29.md#user-content-reading-level-4"><img src="../assets/readme/level-4.svg" alt="LEVEL 4 - Advanced" width="92" height="32" /></a>
-  <a href="docs/round29.md#user-content-reading-level-5"><img src="../assets/readme/level-5.svg" alt="LEVEL 5 - Expert" width="92" height="32" /></a>
+  <a href="docs/round30.md#user-content-reading-level-1"><img src="../assets/readme/level-1.svg" alt="LEVEL 1 - Beginner" width="92" height="32" /></a>
+  <a href="docs/round30.md#user-content-reading-level-2"><img src="../assets/readme/level-2.svg" alt="LEVEL 2 - Explorer" width="92" height="32" /></a>
+  <a href="docs/round30.md#user-content-reading-level-3"><img src="../assets/readme/level-3.svg" alt="LEVEL 3 - Practitioner" width="92" height="32" /></a>
+  <a href="docs/round30.md#user-content-reading-level-4"><img src="../assets/readme/level-4.svg" alt="LEVEL 4 - Advanced" width="92" height="32" /></a>
+  <a href="docs/round30.md#user-content-reading-level-5"><img src="../assets/readme/level-5.svg" alt="LEVEL 5 - Expert" width="92" height="32" /></a>
 </p>
 <p align="center"><small>LEVEL links open the English explanation at the selected reading level.</small></p>
 <picture>
@@ -36,7 +36,7 @@ Revision 29/2.9.0 is the current development package. [Fresh checks and limits](
 
 An Android tool that checks text and regions, then runs touches, gestures, waits and back navigation.
 
-**Latest revision: 29 · 2.9.0 · Android 11+ · ARM64/x86_64.** The runtime and interface are preserved from 28/2.8.6; the new APK was rebuilt and rechecked.
+**Latest revision: 30 · 3.0.0 · Android 11+ · ARM64/x86_64.** Text spacing, alignment and large-font layouts are repaired; the recognition core is retained.
 
 <a id="읽는-수준-선택"></a>
 
@@ -81,9 +81,9 @@ The OCR path previously compared only a complete line, so `Adobe` could be misse
 | Material | What it establishes | Limit |
 |---|---|---|
 | [Revision 28 English](docs/round28.md) | Matching rules, controls, settings, implementation and five reading levels | OCR can still misread text |
-| [Current Korean verification](../29차/검증_결과.md) | Fresh 112 unit tests, lint 0,55 unique device methods and four UI configurations | Controlled fixtures, not game speed or universal accuracy |
-| [Package fingerprints](../29차/파일정보.json) | Local APK and ZIP sizes, SHA-256 and existing signing certificate | APK/ZIP delivery remains local; no new GitHub release assets |
-| [Revision 29source](../29차/source/) | Actual Android and PC build-time Rust sources | Build dependencies and signing material are separate |
+| [Current Korean verification](../30차/검증_결과.md) | 112 unit tests, lint 0, 61 unique device methods and five UI configurations | Controlled fixtures, not universal accuracy or long-run guarantees |
+| [Package fingerprints](../30차/파일정보.json) | Local APK and ZIP sizes, SHA-256 and existing signing certificate | APK/ZIP delivery remains local; no new GitHub release assets |
+| [Revision 30 source](../30차/source/) | Actual Android and PC build-time Rust sources | Build dependencies and signing material are separate |
 
 <a id="빠른-시작"></a>
 
@@ -130,8 +130,9 @@ Cancelling text editing preserves the current settings and execution. Opening th
 | 26 · existing default final | [Original English overview and full history](README-revision26.md) · [Korean details](../docs/versions/26차.md) | Historical 106 unit tests and 89 device checks belong to revision 26 |
 | 27 · preparation build | [Korean details](../docs/versions/27차.md) · [Verification](../27차/검증_결과.md) | Earlier 15-operation × five-segment timing is not a 2.8.6 speed result; the 60-minute ending was not established |
 | 28 · 2.8.6 | [English, five levels](docs/round28.md) · [Korean details](../28차/상세설명.md) · [Full comparison](../28차/전체변경_분할/변경_1.md) | Word/phrase regression recovery; existing UI and macro control preserved |
-| 29 · latest 2.9.0 | [English, five levels](docs/round29.md) · [Korean details](../29차/상세설명.md) · [Full comparison](../29차/28차대비_전체변경.diff) | Existing runtime preserved; new APK and fresh regression checks |
+| 29 · 2.9.0 | [English, five levels](docs/round29.md) · [Korean details](../29차/상세설명.md) · [Full comparison](../29차/28차대비_전체변경.diff) | Existing runtime preserved; new APK and fresh regression checks |
+| 30 · latest 3.0.0 | [English, five levels](docs/round30.md) · [Korean details](../30차/상세설명.md) · [Full comparison](../30차/29차대비_전체변경.diff) | Text spacing and responsive alignment repaired; core retained |
 
-[Complete revision index · Korean](../docs/REVISION_INDEX.md) · [Korean project overview](../README.md) · [Current user guide · Korean](../29차/사용안내.md)
+[Complete revision index · Korean](../docs/REVISION_INDEX.md) · [Korean project overview](../README.md) · [Current user guide · Korean](../30차/사용안내.md)
 
 The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB port 5047. User BlueStacks, games and the default ADB server were not operated. Long-running stability, the user's 15-repeat game completion time and a 99% recognition rate remain unverified.

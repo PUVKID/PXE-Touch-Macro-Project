@@ -1,0 +1,110 @@
+{
+  "previous": "29차2.9.0",
+  "current": "30차3.0.0",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "수정",
+      "before_bytes": 1310,
+      "after_bytes": 1413,
+      "before_sha256": "3f24c5b83261286d7dceef0f9d7f3e5327df4810e3d98b6f905c14165199272e",
+      "after_sha256": "e74465e47d1af4540fb406c91b5c81999c73ccf1005d6977025f547658c473b4"
+    },
+    {
+      "path": "app/build.gradle",
+      "change": "수정",
+      "before_bytes": 1739,
+      "after_bytes": 1739,
+      "before_sha256": "63d1eeae08d182f2685aa7d41befc50b5f1e2d8fa4bb691b3dc079e1b047c4c9",
+      "after_sha256": "24dab1e619381f7e0f87ef924ce1671253af86ba7dd0dc0bc5c0ea9e42d14031"
+    },
+    {
+      "path": "app/src/androidTest/java/kr/yunseok/touchmacro/Typography30Test.java",
+      "change": "추가",
+      "before_bytes": 0,
+      "after_bytes": 9686,
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "81d91a8fe2f376b2541210a8c08aedafd3b4b934a6a7314b884b6d0187557e07"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/MainActivity.java",
+      "change": "수정",
+      "before_bytes": 66645,
+      "after_bytes": 67580,
+      "before_sha256": "9447dfafee9dee25a00cd97ac0075460d776cd642893b8641735a08e61d8a3f3",
+      "after_sha256": "886451e072c7f9ef5236b75b57767b5b25179af4dd17dd624c214d6f4ce4db38"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
+      "change": "수정",
+      "before_bytes": 9465,
+      "after_bytes": 9601,
+      "before_sha256": "c85c20907775b1212056d28a6900c4acba5a1015438fde1f58a20e785ea4379c",
+      "after_sha256": "b4bde6c69477e65db15ec4fcf6ba2499efaa9c6fa9d88389bed33e7fcebc2eb6"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/SetupCoach.java",
+      "change": "수정",
+      "before_bytes": 2053,
+      "after_bytes": 2016,
+      "before_sha256": "6e8d5f29c88a2e2cfa4c1cd19c93bfec27bec3d7ecafb9c7cfaf0c197ec619ec",
+      "after_sha256": "00d6b517cf520611fa91c5ba0e08190c856d53e9c7ce5d8a66683b5d01dddfe3"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/SetupWizard.java",
+      "change": "수정",
+      "before_bytes": 11297,
+      "after_bytes": 11134,
+      "before_sha256": "f7b34886b55a0ce7093ebfd38023e082317300f1598152dcc95830c930e31c82",
+      "after_sha256": "724983b930ff7ff1c12096922a7030634b52b3a98145ab682865e46a743ef470"
+    },
+    {
+      "path": "app/src/main/java/kr/yunseok/touchmacro/Ui.java",
+      "change": "수정",
+      "before_bytes": 19672,
+      "after_bytes": 19822,
+      "before_sha256": "09e420ba9d62df4689f19263fefd6486709ceec4914c6a2f64f3d31c44ff2c76",
+      "after_sha256": "a5bf06a485aa9147dbb3ceca4b8cecebfd5db79fbae33fd64c253ac781b28651"
+    },
+    {
+      "path": "docs/2026-11-25_27차_속도와연속운용_명세.md",
+      "change": "수정",
+      "before_bytes": 1801,
+      "after_bytes": 1811,
+      "before_sha256": "f4ef03075683c72d4ede67cde6f064632aa6a6587fee8dd10d0826e9ee38877a",
+      "after_sha256": "f2b6b42822e7f00c53ab91a209065041112bfb25334a9050c3e4454b018c2bae"
+    },
+    {
+      "path": "docs/28차_Astryx_계획.md",
+      "change": "수정",
+      "before_bytes": 1528,
+      "after_bytes": 1521,
+      "before_sha256": "29709aefabd6fdb82935e02f6336852ff889d48806eb8be051117aa0c819d44e",
+      "after_sha256": "e38e36798421f176d5a0410b6799cd0e30ef6e0e5878dcc327bfa5f58c69f745"
+    },
+    {
+      "path": "tools/build_release.py",
+      "change": "수정",
+      "before_bytes": 1201,
+      "after_bytes": 1201,
+      "before_sha256": "4520b0c75df3cf30b86de49ca915ffadb5c54bd7bcc4024b682c12a41e5ca52c",
+      "after_sha256": "e8555404090868cbd5836ce0de09caf1135bb0047cfa58e8524628f63633f52c"
+    },
+    {
+      "path": "tools/project_paths.py",
+      "change": "수정",
+      "before_bytes": 1231,
+      "after_bytes": 1322,
+      "before_sha256": "36a1517ebed97fe4635ee5b3b7ed80353eaa59582955f0c616a4432e7ada0cc5",
+      "after_sha256": "5ca50f18f9e621dbc67b0694937f0813491dae3a940ed5d3bf2376f3d81b0090"
+    },
+    {
+      "path": "빌드방법.txt",
+      "change": "수정",
+      "before_bytes": 3143,
+      "after_bytes": 3254,
+      "before_sha256": "b3d9db64a25b844c30fb99fafa1ca97dfd8c02fca71b97a9a1fe94748618f591",
+      "after_sha256": "f47fb67fef3f9f9c5b3b459c5c7dbe5f2a95c811758709ca6f5f4c750e19183b"
+    }
+  ]
+}
