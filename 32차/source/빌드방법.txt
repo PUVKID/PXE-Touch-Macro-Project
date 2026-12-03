@@ -1,0 +1,14 @@
+PXE 32차 · 3.2.0 공용 APK 빌드
+
+Python, Gradle 8.13, Android SDK 35, JDK 21, 기존 서명 키가 필요합니다.
+JAVA_HOME, ANDROID_HOME, PXE_GRADLE, NEX_SIGNING_DIR에 실제 경로를 지정합니다.
+개인 서명 키는 소스에 포함하지 않습니다. Android 소스/타깃 Java 호환성은 17입니다.
+
+1. theme-engine/빌드.ps1로 팔레트 생성기를 빌드합니다. 공개 소스에는 실행 파일이 없습니다. 도구 경로는 해당 스크립트에서 실제 PC 경로로 검토합니다.
+2. source/빌드.ps1 -Python <실제 Python 실행 파일>을 실행합니다.
+3. tools/build_release.py는 팔레트 생성, 32차/source 정본을 work/build32/source에 동기화한 뒤 assembleRelease, testDebugUnitTest, lintDebug를 실행합니다.
+4. 공용 -PNEX_PC 빌드는 ARM64와 x86_64를 포함합니다. 제품 경로는 32차/PXE_32차_v3.2.0_공용.apk입니다.
+5. 출고 검사는 추가 assembleReleaseAndroidTest 태스크로 실제 기기 검사 APK도 만듭니다. 실제 결과는 상위 검증_결과.md를 확인합니다.
+
+빌드 JVM 옵션: -Xmx1536m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8
+호스트 JDK 17에서 VM 자체 종료가 발생한 기록을 보존하고 격리 Temurin 21로 전환합니다. 이것은 앱 실행 옵션이나 OCR 모델 변경이 아닙니다. 전역 Java 설정은 바꾸지 않습니다. 모든 결과는 최종 검사 근거로 확정합니다.

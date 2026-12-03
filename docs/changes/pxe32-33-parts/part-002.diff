@@ -1,0 +1,706 @@
+14),dp(14));r.setMinimumHeight(dp(detail.isEmpty()?52:76));r.setFocusable(true);r.setSelected(selected);r.setBackground(Ui.outlinedRipple(this,Ui.card(this),14));LinearLayout.LayoutParams rowSize=new LinearLayout.LayoutParams(-1,-2);rowSize.bottomMargin=dp(8);parent.addView(r,rowSize);
+++        ImageView symbol=new ImageView(this);symbol.setImageResource(icon);symbol.setColorFilter(selected?blue:muted);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);LinearLayout.LayoutParams iconSize=new LinearLayout.LayoutParams(dp(22),dp(22));iconSize.setMargins(0,0,dp(16),0);r.addView(symbol,iconSize);
++         LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);r.addView(copy,new LinearLayout.LayoutParams(0,-2,1));TextView label=text(copy,title,14,ink);LinearLayout.LayoutParams labelSize=(LinearLayout.LayoutParams)label.getLayoutParams();labelSize.bottomMargin=detail.isEmpty()?0:dp(4);label.setLayoutParams(labelSize);if(!detail.isEmpty()){TextView value=text(copy,detail,13,muted);((LinearLayout.LayoutParams)value.getLayoutParams()).bottomMargin=0;}
++-        ImageView arrow=new ImageView(this);arrow.setImageResource(R.drawable.pxe_chevron);arrow.setColorFilter(muted);arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);r.addView(arrow,new LinearLayout.LayoutParams(dp(20),dp(20)));r.setOnClickListener(v->action.run());r.setContentDescription(title+" · "+detail);rule(parent);
+++        ImageView arrow=new ImageView(this);arrow.setImageResource(R.drawable.pxe_chevron);arrow.setColorFilter(muted);arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);r.addView(arrow,new LinearLayout.LayoutParams(dp(20),dp(20)));r.setOnClickListener(v->action.run());r.setContentDescription(title+" · "+detail);
++     }
++     private void buildWatchPage(){
++         if(SetupFlow.active(this)){new SetupWizard(this).render(page);return;}
++         WatchConfig p=WatchStore.load(this);
++-        text(page,"목록 탐지",24,ink);text(page,"찾을 글자",12,muted);
+++        text(page,"찾을 글자",24,ink);
++         TextView word=text(page,p.rule.text.isEmpty()?"글자를 설정하세요":p.rule.text,20,ink);word.setContentDescription("현재 탐지할 글자");word.setPadding(dp(16),dp(14),dp(16),dp(14));word.setBackground(Ui.outline(this,Ui.card(this),14));word.setSingleLine(false);word.setHorizontallyScrolling(false);word.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
++         targetWordShortcuts(page);
++         space(page,12);primary(page,"탐지 시작",this::startWatch);
++-        text(page,"글자나 설정을 바꾼 뒤 다시 시작할 수 있습니다.",12,muted);
++-        LinearLayout summary=card(page);
+++        LinearLayout summary=new Ui.EqualRows(this,false);LinearLayout.LayoutParams summarySize=new LinearLayout.LayoutParams(-1,-2);summarySize.topMargin=dp(16);page.addView(summary,summarySize);
++         actionRow(summary,R.drawable.pxe_text,"글자 · 매크로 설정",Ui.recognitionName(p.rule.source)+" · "+p.repetitions+"회 반복",true,this::watchSettings);
++         actionRow(summary,R.drawable.pxe_focus,"탐지 영역",p.areaCount()+"개 영역 · 순서대로 확인",false,this::watchRegion);
++         actionRow(summary,R.drawable.pxe_steps,"실행 매크로",p.macroName.isEmpty()?Store.load(this).name:p.macroName,false,this::watchSettings);
++-        text(summary,"완료 후 "+Times.durationLabel(p.cooldownMs)+" 대기 · 새로고침 "+p.intervalSeconds+"초",12,muted);
+++
++         LinearLayout extras=fold(page,"미리보기와 추가 설정");
++         detailTiming=text(extras,"",12,muted);detailPerformance=text(extras,"",12,muted);
++         quiet(extras,"인식 미리보기",()->{if(!service())return;try{Step step=new Step(p.rule.json());step.type="TEXT_CHECK";step.timeout=0;step.failure="STOP";Macro preview=new Macro();preview.name="탐지 영역 미리보기";preview.startDelay=3000;preview.maxMinutes=1;preview.steps.add(step);MacroService.get().restart(preview);moveTaskToBack(true);}catch(Exception e){toast(e.getMessage());}});
++@@ -184,14 +189,14 @@
++         CheckBox waitRefresh=check(advanced,"완료 후 새로고침부터 다시 시작",p.waitForRefresh);text(advanced,"켜면 뒤로간 뒤 설정한 초만큼 기다려 새로고침합니다. 끄면 바로 다시 탐지합니다.",12,muted);
++         CheckBox duplicate=check(advanced,"같은 글자가 사라진 뒤에만 다시 실행",p.preventDuplicate);text(advanced,"켜면 새로고침 전 재실행도 막습니다. 완료한 글자가 계속 보이면 새로고침 후에도 건너뜁니다.",12,muted);
++         EditText rearm=timeField(advanced,"글자 사라짐 확인 시간 · 초, 최소 1",p.rearmMs);
++-        Spinner match=spinner(advanced,"글자 비교",new String[]{"완전 일치 · 공백/대소문자 구분"},0);
+++        Spinner match=spinner(advanced,"글자 비교",new String[]{"입력 글자 포함 · 공백/대소문자 무시"},0);
++         EditText left=field(advanced,"영역 왼쪽 %",Double.toString(p.rule.left),true),top=field(advanced,"영역 위 %",Double.toString(p.rule.top),true),right=field(advanced,"영역 오른쪽 %",Double.toString(p.rule.right),true),bottom=field(advanced,"영역 아래 %",Double.toString(p.rule.bottom),true);
++         EditText count=field(advanced,"뒤로가기 횟수",Integer.toString(p.backCount),true),limit=field(advanced,"전체 제한 · 분, 0은 제한 없음",Integer.toString(p.maxMinutes),true);
++         text(advanced,"저장한 매크로를 첫 동작부터 지정 횟수만큼 실행합니다. 각 동작의 개별 반복은 그대로 적용됩니다. 매크로 실행 제한이 없으면 한 번 들어가서 최대 30분까지 실행합니다.",12,muted);
++         AlertDialog d=new AlertDialog.Builder(this).setIcon(R.drawable.ic_macro).setTitle("글자 · 매크로 설정").setView(wrap(f)).setPositiveButton("저장",null).setNegativeButton("취소",null).create();
++         d.setOnShowListener(v->{styleDialog(d);d.getButton(-1).setOnClickListener(b->{try{
++             p.rule.text=word.getText().toString().trim();p.macroName=keys.get(macroChoice.getSelectedItemPosition());p.repetitions=number(repetitions);p.intervalSeconds=number(seconds);p.direction=direction.getSelectedItemPosition()==0?"PULL_DOWN":"SCROLL_DOWN";
++-            p.rule.source=new String[]{"AUTO","ACCESS","OCR"}[source.getSelectedItemPosition()];p.rule.match="EXACT";p.rule.ignoreSpaces=false;p.rule.ignoreCase=false;p.rule.immediate=immediateEntry.isChecked();
+++            p.rule.source=new String[]{"AUTO","ACCESS","OCR"}[source.getSelectedItemPosition()];p.rule.match="CONTAINS";p.rule.ignoreSpaces=true;p.rule.ignoreCase=true;p.rule.immediate=immediateEntry.isChecked();
++             p.rule.left=decimal(left);p.rule.top=decimal(top);p.rule.right=decimal(right);p.rule.bottom=decimal(bottom);p.backCount=number(count);p.entryMs=timeValue(entry);p.settleMs=timeValue(settle);p.returnMs=timeValue(backWait);p.maxMinutes=number(limit);p.tapFound=tap.isChecked();p.waitForRefresh=waitRefresh.isChecked();
++             p.preventDuplicate=duplicate.isChecked();p.startMs=timeValue(startWait);p.repeatGapMs=timeValue(repeatGap);p.beforeBackMs=timeValue(beforeBack);p.rearmMs=timeValue(rearm);p.cooldownMs=timeValue(cooldown);
++             WatchStore.save(this,p);d.dismiss();render();
++@@ -202,7 +207,7 @@
++         LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setVisibility(View.GONE);
++         Button toggle=quiet(parent,getString(R.string.pxe_section_show,title),()->{});toggle.setOnClickListener(v->{boolean open=body.getVisibility()!=View.VISIBLE;body.setVisibility(open?View.VISIBLE:View.GONE);toggle.setText(getString(open?R.string.pxe_section_hide:R.string.pxe_section_show,title));});parent.addView(body);return body;
++     }
++-    private Button primary(LinearLayout box,String label,Runnable action){Button b=button(box,label,action);b.setTextSize(16);b.setTextColor(Ui.onAccent(this));b.setBackground(Ui.ripple(this,blue,14));b.setMinHeight(dp(52));b.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));return b;}
+++    private Button primary(LinearLayout box,String label,Runnable action){Button b=button(box,label,action);b.setTextSize(14);b.setTextColor(Ui.onAccent(this));b.setBackground(Ui.ripple(this,Ui.accent(this),12));b.setMinHeight(dp(48));b.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));return b;}
++     private Button quiet(LinearLayout box,String label,Runnable action){Button b=button(box,label,action);b.setBackground(Ui.ripple(this,Color.TRANSPARENT,10));b.setTextColor(muted);return b;}
++     private void quietHalf(LinearLayout box,String label,Runnable action){Button b=button(box,label,action);b.setTextColor(ink);b.setTextSize(14);b.setBackground(Ui.ripple(this,Color.TRANSPARENT,10));b.setLayoutParams(actionSize(box));}
++     private void quietHalfFixed(LinearLayout box,String label,Runnable action){Button b=quiet(box,label,action);b.setTextSize(14);b.setMinWidth(dp(88));b.setMinimumWidth(dp(88));b.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));}
++@@ -211,9 +216,9 @@
++     private void recognitionSettings(){
++         LinearLayout f=form();Spinner source=spinner(f,"인식 방식",Ui.recognitionNames(),selected(new String[]{"AUTO","ACCESS","OCR"},Ui.prefs(this).getString("word_source","AUTO")));
++         text(f,"글자 탭의 단독 실행과 글자 탭에서 추가하는 동작에 적용합니다. 이미 저장한 동작과 목록 탐지 설정은 유지됩니다.",12,muted);
++-        Spinner match=spinner(f,"비교 방식",new String[]{"완전 일치 · 공백/대소문자 구분"},0);
+++        Spinner match=spinner(f,"비교 방식",new String[]{"입력 글자 포함 · 공백/대소문자 무시"},0);
++         text(f,"뒤로가기 재검색은 최대 3회입니다.\n검색 영역·터치 보정은 매크로 동작을 추가한 뒤 편집할 수 있습니다.",12,muted);
++-        show(new AlertDialog.Builder(this).setTitle("인식 설정").setView(wrap(f)).setPositiveButton("적용",(d,w)->Ui.prefs(this).edit().putString("word_source",new String[]{"AUTO","ACCESS","OCR"}[source.getSelectedItemPosition()]).putString("word_match","EXACT").apply()).setNegativeButton("취소",null),null);
+++        show(new AlertDialog.Builder(this).setTitle("인식 설정").setView(wrap(f)).setPositiveButton("적용",(d,w)->Ui.prefs(this).edit().putString("word_source",new String[]{"AUTO","ACCESS","OCR"}[source.getSelectedItemPosition()]).putString("word_match","CONTAINS").apply()).setNegativeButton("취소",null),null);
++     }
++     private void controlSettings(){
++         LinearLayout f=form();slider(f,"크기 %",75,140,"scale",100);slider(f,"컨트롤 불투명도 %",40,100,"opacity",95);slider(f,"하단 위젯 불투명도 %",40,100,"hud_opacity",95);
++@@ -264,7 +269,7 @@
++     private int timeValue(EditText e){return Times.millis(e.getText().toString());}
++     private double decimal(EditText e){return Double.parseDouble(e.getText().toString().trim());}
++     private void styleDialog(AlertDialog dialog){Ui.styleDialog(dialog);}
++-    private void show(AlertDialog.Builder b,Runnable ready){AlertDialog d=b.create();d.setOnShowListener(x->{styleDialog(d);if(ready!=null)ready.run();});d.show();}
+++    private void show(AlertDialog.Builder b,Runnable ready){AlertDialog d=b.create();final Ui.PageScroll anchored=pageScroll;final int y=anchored==null?0:anchored.getScrollY();if(anchored!=null){anchored.holdPosition=true;d.setOnDismissListener(dialog->{anchored.holdPosition=false;anchored.post(()->anchored.scrollTo(0,y));});}d.setOnShowListener(x->{styleDialog(d);if(ready!=null)ready.run();});d.show();}
++     private void edit(Step original){
++         Step s=new Step(original.json());LinearLayout f=form();text(f,s.name(),21,ink);LinearLayout advanced=new LinearLayout(this);advanced.setOrientation(LinearLayout.VERTICAL);advanced.setVisibility(View.GONE);
++         HashMap<String,EditText> fields=new HashMap<>();
++@@ -279,7 +284,7 @@
++         if(s.type.equals("MULTI_TAP"))fields.put("text",field(f,"동시 터치 좌표 · 25,50;75,50",s.text,false));
++         if(s.type.equals("GESTURE")){text(f,s.strokes.length()+"개의 손가락 경로가 기록되어 있습니다.",13,muted);button(f,"이 동작을 다시 녹화",()->{if(service()){save();moveTaskToBack(true);MacroService.get().controller().beginRecording(true,macro.steps.indexOf(original));}});}
++         Spinner matching=null,source=null,failure=null;CheckBox spaces=null,casing=null,forever=null,immediate=null;
++-        String[] matchValues={"EXACT"},sourceValues={"AUTO","ACCESS","OCR"},failureValues={"STOP","SKIP","BACK_RETRY","RETRY","SCROLL_RETRY"};
+++        String[] matchValues={"CONTAINS"},sourceValues={"AUTO","ACCESS","OCR"},failureValues={"STOP","SKIP","BACK_RETRY","RETRY","SCROLL_RETRY"};
++         if(s.textAction()){
++             fields.put("text",field(f,"찾을 글자",s.text,false));
++             source=spinner(f,"검색 방식",Ui.recognitionNames(),selected(sourceValues,s.source));
++@@ -291,8 +296,8 @@
++                 final CheckBox nextNow=immediate;forever.setOnCheckedChangeListener((v,on)->{if(on)nextNow.setChecked(true);});
++                 text(f,"계속 기다리는 동안 정지할 수 있습니다. 즉시 진행은 완료 후 대기를 생략하고, 글자 터치는 터치 전 재확인도 생략합니다. 실제 인식 시간은 필요합니다.",12,muted);
++             }
++-            matching=spinner(advanced,"글자 비교",new String[]{"완전 일치 · 공백/대소문자 구분"},0);
++-            spaces=check(advanced,"공백·줄바꿈 무시",false);casing=check(advanced,"영문 대소문자 무시",false);spaces.setEnabled(false);casing.setEnabled(false);text(advanced,"입력한 글자와 완전히 같을 때만 실행합니다. 포함·정규식·번역 비교는 적용하지 않습니다.",12,muted);
+++            matching=spinner(advanced,"글자 비교",new String[]{"입력 글자 포함 · 공백/대소문자 무시"},0);
+++            spaces=check(advanced,"공백·줄바꿈 무시",true);casing=check(advanced,"영문 대소문자 무시",true);spaces.setEnabled(false);casing.setEnabled(false);text(advanced,"문구 안에 입력한 글자가 있으면 찾습니다. 공백·줄바꿈·대소문자는 무시하며 번역이나 비슷한 다른 글자로 바꾸지 않습니다.",12,muted);
++             fields.put("occurrence",field(advanced,"같은 글자 중 몇 번째 · 위에서 아래, 왼쪽에서 오른쪽",Integer.toString(s.occurrence),true));
++             fields.put("left",field(advanced,"검색 영역 왼쪽 %",Double.toString(s.left),true));fields.put("top",field(advanced,"검색 영역 위 %",Double.toString(s.top),true));fields.put("right",field(advanced,"검색 영역 오른쪽 %",Double.toString(s.right),true));fields.put("bottom",field(advanced,"검색 영역 아래 %",Double.toString(s.bottom),true));fields.put("offsetX",field(advanced,"터치 X 보정 % · -50~50",Double.toString(s.offsetX),false));fields.put("offsetY",field(advanced,"터치 Y 보정 % · -50~50",Double.toString(s.offsetY),false));
++             if(s.type.equals("TEXT_BRANCH")){
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/SetupWizard.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/SetupWizard.java
++@@ -16,7 +16,7 @@
++     private Spinner recognition(LinearLayout box,String source){
++         text(box,"목록 인식 방식",12);Spinner choice=Ui.spinner(a,Ui.recognitionNames(),"ACCESS".equals(source)?1:"OCR".equals(source)?2:0);box.addView(choice,new LinearLayout.LayoutParams(-1,-2));return choice;
++     }
++-    private void button(LinearLayout box,String label,Runnable action,boolean primary){Button b=Ui.button(a,label);b.setTextSize(14);if(primary){b.setBackground(Ui.rounded(Ui.accent(a),Ui.dp(a,8)));b.setTextColor(Ui.dark(a)?0xFF101828:0xFFFFFFFF);}LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,Ui.dp(a,8),0,0);b.setMinHeight(Ui.dp(a,52));box.addView(b,lp);b.setOnClickListener(v->{try{action.run();}catch(Exception e){Toast.makeText(a,e.getMessage()==null?"입력값을 확인하세요":e.getMessage(),Toast.LENGTH_LONG).show();}});}
+++    private void button(LinearLayout box,String label,Runnable action,boolean primary){Button b=Ui.button(a,label);b.setTextSize(14);if(primary){b.setBackground(Ui.rounded(Ui.accent(a),Ui.dp(a,8)));b.setTextColor(Ui.onAccent(a));}LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,Ui.dp(a,8),0,0);b.setMinHeight(Ui.dp(a,52));box.addView(b,lp);b.setOnClickListener(v->{try{action.run();}catch(Exception e){Toast.makeText(a,e.getMessage()==null?"입력값을 확인하세요":e.getMessage(),Toast.LENGTH_LONG).show();}});}
++     private int integer(EditText e){try{return Integer.parseInt(e.getText().toString().trim());}catch(Exception x){throw new IllegalArgumentException("횟수와 새로고침 간격은 정수로 입력하세요");}}
++     private int millis(EditText e){return Times.millis(e.getText().toString());}
++     private void next(int n){SetupFlow.stage(a,n);a.refreshSetup();}
++@@ -25,7 +25,7 @@
++         String[] titles={"어떤 글자를 찾을까요?","어디에서 찾을까요?","들어간 뒤 할 동작 녹화","횟수와 대기 시간","준비가 끝났어요"};
++         LinearLayout progress=new LinearLayout(a);LinearLayout.LayoutParams progressSize=new LinearLayout.LayoutParams(-1,Ui.dp(a,5));progressSize.setMargins(0,Ui.dp(a,4),0,Ui.dp(a,20));page.addView(progress,progressSize);
++         for(int i=0;i<5;i++){View bar=new View(a);bar.setBackground(Ui.rounded(i<=step?Ui.accent(a):Ui.soft(a),Ui.dp(a,3)));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);if(i<4)lp.setMargins(0,0,Ui.dp(a,5),0);progress.addView(bar,lp);}
++-        text(page,(step+1)+" / 5  ·  새로운 작업",11).setTextColor(Ui.accent(a));text(page,titles[step],29);
+++        text(page,(step+1)+" / 5  ·  새로운 작업",11).setTextColor(Ui.accentInk(a));text(page,titles[step],29);
++         if(step==0){
++             text(page,"찾을 글자를 입력하면 다음 단계에서 화면의 위치를 정합니다.",13);
++             EditText word=field(page,"찾을 글자",p.rule.text,false);
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/Step.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/Step.java
++@@ -37,7 +37,7 @@
++         if(type.equals("MULTI_TAP"))return text;
++         if(type.equals("CURVE"))return "곡선 · "+Times.label(duration);
++         if(type.startsWith("PINCH"))return "중심 "+Math.round(x)+", "+Math.round(y)+"% · 간격 "+Math.round(x2)+" ↔ "+Math.round(y2)+"%";
++-        if(textAction()) return "“"+text+"” · "+"완전 일치"+("BACK_RETRY".equals(failure)?" · 없으면 뒤로 "+retries+"회":"")+(type.equals("TEXT_BRANCH")?" · 있음 "+(found==0?"다음":found)+" / 없음 "+(missing==0?"다음":missing):"");
+++        if(textAction()) return "“"+text+"” · "+"글자 포함"+("BACK_RETRY".equals(failure)?" · 없으면 뒤로 "+retries+"회":"")+(type.equals("TEXT_BRANCH")?" · 있음 "+(found==0?"다음":found)+" / 없음 "+(missing==0?"다음":missing):"");
++         switch(type){case "TAP":case "DOUBLE":case "LONG":return Math.round(x)+"%, "+Math.round(y)+"%";case "SWIPE":return Math.round(x)+","+Math.round(y)+" → "+Math.round(x2)+","+Math.round(y2)+"%";case "WAIT":return Times.label(duration);case "INPUT":return text;case "APP":return packageName;case "GOTO":return target+"번으로 이동";default:return "완료 후 "+Times.label(after);}
++     }
++     public void validate(int count) {
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/TargetWords.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/TargetWords.java
++@@ -47,11 +47,11 @@
++         host.removeAllViews();host.setOrientation(LinearLayout.VERTICAL);
++         LinearLayout heading=new LinearLayout(c);heading.setGravity(android.view.Gravity.CENTER_VERTICAL);host.addView(heading,new LinearLayout.LayoutParams(-1,-2));
++         TextView label=new TextView(c);label.setText("자주 쓰는 글자");label.setTextSize(12);label.setTextColor(Ui.muted(c));heading.addView(label,new LinearLayout.LayoutParams(0,-2,1));
++-        Button manage=Ui.button(c,"등록 · 관리");manage.setTextSize(12);manage.setTextColor(Ui.accent(c));manage.setBackground(Ui.ripple(c,android.graphics.Color.TRANSPARENT,12));heading.addView(manage,new LinearLayout.LayoutParams(-2,-2));manage.setOnClickListener(v->manage(c,changed));
++-        HorizontalScrollView scroll=new HorizontalScrollView(c);scroll.setHorizontalScrollBarEnabled(false);host.addView(scroll,new LinearLayout.LayoutParams(-1,-2));LinearLayout row=new LinearLayout(c);scroll.addView(row);
+++        Button manage=Ui.button(c,"등록 · 관리");manage.setTextSize(12);manage.setTextColor(Ui.accentInk(c));manage.setBackground(Ui.ripple(c,android.graphics.Color.TRANSPARENT,12));heading.addView(manage,new LinearLayout.LayoutParams(-2,-2));manage.setOnClickListener(v->manage(c,changed));
+++        HorizontalScrollView scroll=new HorizontalScrollView(c);scroll.setHorizontalScrollBarEnabled(false);host.addView(scroll,new LinearLayout.LayoutParams(-1,-2));LinearLayout row=new Ui.EqualRows(c,true);scroll.addView(row);
++         List<String> words=items(c);String selected=current(c);
++         if(words.isEmpty()){TextView empty=new TextView(c);empty.setText("글자를 등록하면 여기에 표시됩니다");empty.setTextSize(12);empty.setTextColor(Ui.muted(c));empty.setPadding(0,0,0,Ui.dp(c,8));row.addView(empty);}
++-        for(String word:words){Button chip=Ui.button(c,word);chip.setMaxWidth(Ui.dp(c,180));chip.setMaxLines(2);chip.setTextSize(13);chip.setContentDescription("글자 단축키 · "+word);chip.setSelected(word.equals(selected));chip.setTextColor(word.equals(selected)?Ui.accent(c):Ui.ink(c));chip.setBackground(Ui.ripple(c,word.equals(selected)?Ui.soft(c):Ui.card(c),24));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.setMargins(0,0,Ui.dp(c,6),0);row.addView(chip,p);chip.setOnClickListener(v->{try{select(c,word);changed.run();}catch(Exception error){toast(c,error);}});}
+++        for(String word:words){Button chip=Ui.button(c,word);chip.setMaxWidth(Ui.dp(c,180));chip.setMaxLines(2);chip.setEllipsize(android.text.TextUtils.TruncateAt.END);chip.setMinHeight(Ui.dp(c,52));chip.setTextSize(13);chip.setContentDescription("글자 단축키 · "+word);chip.setSelected(word.equals(selected));chip.setTextColor(word.equals(selected)?Ui.accentInk(c):Ui.ink(c));chip.setBackground(Ui.ripple(c,word.equals(selected)?Ui.soft(c):Ui.card(c),24));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.setMargins(0,0,Ui.dp(c,6),0);row.addView(chip,p);chip.setOnClickListener(v->{try{select(c,word);changed.run();}catch(Exception error){toast(c,error);}});}
++         Ui.font(host);
++     }
++     private static void manage(Context c,Runnable changed){
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/TextRules.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/TextRules.java
++@@ -19,6 +19,12 @@
++     }
++     /** 실행 시 저장된 구형 비교 옵션보다 원문 완전 일치를 우선합니다. */
++     public static Prepared prepareExact(String wanted){return new Prepared(wanted,"LITERAL",false,false);}
+++    /** 32차: 화면 문구 안에서 찾는다. 배치 공백·대소문자만 정규화하며 번역/유사 철자 치환은 하지 않는다. */
+++    public static Prepared prepareSearch(String wanted){return new Prepared(wanted,"SEARCH",true,true);}
+++    private static String searchText(String value){
+++        String stable=normalize(value,true,false);StringBuilder folded=new StringBuilder(stable.length());
+++        stable.codePoints().forEach(cp->folded.appendCodePoint(Character.toLowerCase(Character.toUpperCase(cp))));return folded.toString();
+++    }
++     public static boolean matches(String actual,String wanted,String mode,boolean spaces,boolean ignoreCase){
++         return prepare(wanted,mode,spaces,ignoreCase).matches(actual);
++     }
++@@ -60,13 +66,24 @@
++             this.mode=mode;this.spaces=spaces;this.ignoreCase=ignoreCase;
++             boolean supplied=raw!=null&&!raw.trim().isEmpty();
++             expression=supplied&&"REGEX".equals(mode)?Pattern.compile(raw,ignoreCase?Pattern.CASE_INSENSITIVE|Pattern.UNICODE_CASE:0):null;
++-            wanted=supplied&&! "REGEX".equals(mode)?("LITERAL".equals(mode)?raw:normalize(raw,spaces,ignoreCase)):"";
+++            wanted=supplied&&! "REGEX".equals(mode)?("LITERAL".equals(mode)?raw:"SEARCH".equals(mode)?searchText(raw):normalize(raw,spaces,ignoreCase)):"";
++             valid=supplied&&("REGEX".equals(mode)||!wanted.isEmpty());
+++        }
+++        /** 정규화한 검색 위치를 원문 UTF-16 구간으로 되돌린다. 이모지/결합 문자를 중간에서 자르지 않는다. */
+++        public java.util.List<int[]> spans(String actual){
+++            java.util.ArrayList<int[]> result=new java.util.ArrayList<>();if(!valid||actual==null||actual.isEmpty())return result;
+++            java.text.BreakIterator boundaries=java.text.BreakIterator.getCharacterInstance(Locale.ROOT);boundaries.setText(actual);
+++            StringBuilder displayed=new StringBuilder();java.util.ArrayList<Integer> starts=new java.util.ArrayList<>(),ends=new java.util.ArrayList<>();
+++            int from=boundaries.first();for(int to=boundaries.next();to!=java.text.BreakIterator.DONE;from=to,to=boundaries.next()){
+++                String cluster="SEARCH".equals(mode)?searchText(actual.substring(from,to)):normalize(actual.substring(from,to),spaces,ignoreCase);displayed.append(cluster);for(int i=0;i<cluster.length();i++){starts.add(from);ends.add(to);}
+++            }
+++            String value=displayed.toString();for(int at=value.indexOf(wanted);at>=0;at=value.indexOf(wanted,at+wanted.length()))result.add(new int[]{starts.get(at),ends.get(at+wanted.length()-1)});
+++            return result;
++         }
++         public boolean matches(String actual){
++             if(!valid)return false;
++             if("LITERAL".equals(mode))return wanted.equals(actual);
++-            String displayed=normalize(actual,spaces,ignoreCase);
+++            String displayed="SEARCH".equals(mode)?searchText(actual):normalize(actual,spaces,ignoreCase);
++             if(expression!=null)return expression.matcher(displayed).find();
++             return "EXACT".equals(mode)?displayed.equals(wanted):displayed.contains(wanted);
++         }
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/Ui.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/Ui.java
++@@ -15,6 +15,7 @@
++  public static int ink(Context c){return c.getColor(dark(c)?R.color.astryx_text_dark:R.color.astryx_text_light);}
++  public static int muted(Context c){return c.getColor(dark(c)?R.color.astryx_muted_dark:R.color.astryx_muted_light);}
++  public static int accent(Context c){return c.getColor(dark(c)?R.color.astryx_accent_dark:R.color.astryx_accent_light);}
+++ public static int accentInk(Context c){return c.getColor(dark(c)?R.color.pxe_accent_ink_dark:R.color.pxe_accent_ink_light);}
++  public static int soft(Context c){return c.getColor(dark(c)?R.color.nex_soft_dark:R.color.nex_soft_light);}
++  public static int line(Context c){return c.getColor(dark(c)?R.color.astryx_border_dark:R.color.astryx_border_light);}
++  // 같은 문구를 주기적으로 다시 설정해 불필요한 배치 갱신을 만들지 않습니다.
++@@ -23,7 +24,7 @@
++  public static String recognitionName(String source){return "ACCESS".equals(source)?"화면 정보":"OCR".equals(source)?"한글 OCR":"자동 · 화면 정보 → OCR";}
++  public static GradientDrawable outline(Context c,int color,int radius){GradientDrawable g=rounded(color,dp(c,radius));g.setStroke(dp(c,1),line(c));return g;}
++  // 시스템 애니메이션 설정을 따르며 동작 실행을 지연하지 않는 짧은 진입 전환입니다.
++- public static void enter(View v){if(!android.animation.ValueAnimator.areAnimatorsEnabled())return;v.setAlpha(0f);v.setTranslationY(dp(v.getContext(),6));v.animate().alpha(1f).translationY(0).setDuration(180).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();}
+++ public static void enter(View v){if(!android.animation.ValueAnimator.areAnimatorsEnabled())return;v.setAlpha(0f);v.setTranslationY(0);v.animate().alpha(1f).setDuration(180).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();}
++  public static int dp(Context c,float n){return (int)(n*c.getResources().getDisplayMetrics().density+.5f);}
++  public static GradientDrawable rounded(int color,int radius){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(radius);return g;}
++  // 배경과 포커스 테두리를 분리해 누름·선택·키보드 탐색을 함께 표시합니다.
++@@ -32,7 +33,7 @@
++   android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
++   GradientDrawable disabled=rounded(color,dp(c,radius));disabled.setAlpha(110);if(border)disabled.setStroke(dp(c,1),line(c));
++   states.addState(new int[]{-android.R.attr.state_enabled},disabled);
++-  GradientDrawable focused=rounded(color,dp(c,radius));focused.setStroke(dp(c,2),accent(c));
+++  GradientDrawable focused=rounded(color,dp(c,radius));focused.setStroke(dp(c,2),accentInk(c));
++   states.addState(new int[]{android.R.attr.state_focused},focused);
++   GradientDrawable pressed=rounded(color==Color.TRANSPARENT?soft(c):color,dp(c,radius));if(border)pressed.setStroke(dp(c,1),accent(c));
++   states.addState(new int[]{android.R.attr.state_pressed},pressed);
++@@ -47,30 +48,31 @@
++  public static android.graphics.drawable.RippleDrawable buttonBackground(Context c){return interaction(c,card(c),12,true);}
++  private static android.graphics.drawable.RippleDrawable interaction(Context c,int color,int radius,boolean border){return new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(dark(c)?0x26FFFFFF:0x14000000),stateBackground(c,color,radius,border),rounded(Color.WHITE,dp(c,radius)));}
++  public static android.graphics.drawable.StateListDrawable focusRing(Context c){
++-  android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();GradientDrawable focus=rounded(Color.TRANSPARENT,dp(c,10));focus.setStroke(dp(c,2),accent(c));states.addState(new int[]{android.R.attr.state_focused},focus);states.addState(new int[]{},rounded(Color.TRANSPARENT,dp(c,10)));return states;
+++  android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();GradientDrawable focus=rounded(Color.TRANSPARENT,dp(c,10));focus.setStroke(dp(c,2),accentInk(c));states.addState(new int[]{android.R.attr.state_focused},focus);states.addState(new int[]{},rounded(Color.TRANSPARENT,dp(c,10)));return states;
++  }
++- public static void font(View v){if(v instanceof TextView){TextView text=(TextView)v;if(text.getId()==android.R.id.text1)text.setTextSize(14);if(text.getId()==android.R.id.text2)text.setTextSize(12);String label=text.getText().toString().trim();boolean symbolOnly=!label.isEmpty()&&label.matches("[Ⅱ▶■⋮↗＋]+");text.setTypeface(symbolOnly?android.graphics.Typeface.DEFAULT:v.getResources().getFont(R.font.nanum_gothic_bold));text.setIncludeFontPadding(false);text.setFallbackLineSpacing(true);text.setLineSpacing(0,1.2f);text.setLetterSpacing(0f);if(!(text instanceof EditText))text.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);}if(v instanceof Button){Button b=(Button)v;b.setMinHeight(Math.max(b.getMinHeight(),dp(v.getContext(),48)));if(!(b.getTag(R.id.pxe_control_icon) instanceof Integer))b.setForeground(focusRing(v.getContext()));b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{muted(v.getContext()),b.getTextColors().getDefaultColor()}));}if(v instanceof CompoundButton){CompoundButton b=(CompoundButton)v;b.setMinHeight(dp(v.getContext(),48));b.setButtonTintList(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{android.R.attr.state_checked},new int[]{}},new int[]{line(v.getContext()),accent(v.getContext()),muted(v.getContext())}));}if(v instanceof SeekBar)((SeekBar)v).setMinHeight(dp(v.getContext(),48));if(v instanceof CompoundButton||v instanceof SeekBar||v instanceof Spinner){v.setForeground(focusRing(v.getContext()));}if(v instanceof ListView){ListView list=(ListView)v;list.setSelector(ripple(v.getContext(),Color.TRANSPARENT,10));}if(v instanceof EditText){EditText e=(EditText)v;Context c=e.getContext();e.setBackground(controlStates(c,card(c),12));e.setPadding(Math.max(e.getPaddingLeft(),dp(c,16)),Math.max(e.getPaddingTop(),dp(c,12)),Math.max(e.getPaddingRight(),dp(c,16)),Math.max(e.getPaddingBottom(),dp(c,12)));e.setMinHeight(Math.max(e.getMinHeight(),dp(c,48)));}if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)font(((ViewGroup)v).getChildAt(i));}
+++ public static void font(View v){if(v instanceof TextView){TextView text=(TextView)v;if(text.getId()==android.R.id.text1)text.setTextSize(14);if(text.getId()==android.R.id.text2)text.setTextSize(12);String label=text.getText().toString().trim();boolean symbolOnly=!label.isEmpty()&&label.matches("[Ⅱ▶■⋮↗＋]+");text.setTypeface(symbolOnly?android.graphics.Typeface.DEFAULT:v.getResources().getFont(R.font.nanum_gothic_bold));text.setIncludeFontPadding(false);text.setFallbackLineSpacing(true);text.setLineSpacing(0,1.2f);text.setLetterSpacing(0f);if(!(text instanceof EditText))text.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED);}if(v instanceof Button){Button b=(Button)v;if(b.getTag(R.id.pxe_control_icon) instanceof Integer){b.setMinHeight(0);b.setMinimumHeight(0);}else b.setMinHeight(Math.max(b.getMinHeight(),dp(v.getContext(),48)));if(!(b.getTag(R.id.pxe_control_icon) instanceof Integer))b.setForeground(focusRing(v.getContext()));b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{muted(v.getContext()),b.getTextColors().getDefaultColor()}));}if(v instanceof CompoundButton){CompoundButton b=(CompoundButton)v;b.setMinHeight(dp(v.getContext(),48));b.setButtonTintList(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{android.R.attr.state_checked},new int[]{}},new int[]{line(v.getContext()),accentInk(v.getContext()),muted(v.getContext())}));}if(v instanceof SeekBar)((SeekBar)v).setMinHeight(dp(v.getContext(),48));if(v instanceof CompoundButton||v instanceof SeekBar||v instanceof Spinner){v.setForeground(focusRing(v.getContext()));}if(v instanceof ListView){ListView list=(ListView)v;list.setSelector(ripple(v.getContext(),Color.TRANSPARENT,10));}if(v instanceof EditText){EditText e=(EditText)v;Context c=e.getContext();e.setBackground(controlStates(c,card(c),12));e.setPadding(Math.max(e.getPaddingLeft(),dp(c,16)),Math.max(e.getPaddingTop(),dp(c,12)),Math.max(e.getPaddingRight(),dp(c,16)),Math.max(e.getPaddingBottom(),dp(c,12)));e.setMinHeight(Math.max(e.getMinHeight(),dp(c,48)));}if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)font(((ViewGroup)v).getChildAt(i));}
++  public static void controlIcon(Button button,int resource){
++   if(Integer.valueOf(resource).equals(button.getTag(R.id.pxe_control_icon)))return;
++   button.setTag(R.id.pxe_control_icon,resource);button.setText("");button.setPadding(0,0,0,0);button.setMinWidth(0);button.setMinimumWidth(0);
++   Context c=button.getContext();android.graphics.drawable.Drawable icon=androidx.appcompat.content.res.AppCompatResources.getDrawable(c,resource).mutate();icon.setTint(ink(c));
++-  android.graphics.drawable.Drawable centered=new android.graphics.drawable.Drawable(){public void draw(android.graphics.Canvas canvas){android.graphics.Rect b=getBounds();int size=Math.min(dp(c,24),Math.min(b.width(),b.height()));int x=b.centerX()-size/2,y=b.centerY()-size/2;icon.setBounds(x,y,x+size,y+size);icon.draw(canvas);}public void setAlpha(int alpha){icon.setAlpha(alpha);}public void setColorFilter(android.graphics.ColorFilter filter){icon.setColorFilter(filter);}public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}};
+++  android.graphics.drawable.Drawable centered=new android.graphics.drawable.Drawable(){public void draw(android.graphics.Canvas canvas){android.graphics.Rect b=getBounds();int size=Math.min(dp(c,20),Math.min(b.width(),b.height()));int x=b.centerX()-size/2,y=b.centerY()-size/2;icon.setBounds(x,y,x+size,y+size);icon.draw(canvas);}public void setAlpha(int alpha){icon.setAlpha(alpha);}public void setColorFilter(android.graphics.ColorFilter filter){icon.setColorFilter(filter);}public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}};
++   button.setForeground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{focusRing(c),centered}));
++  }
++- public static int onAccent(Context c){return dark(c)?0xff181c19:Color.WHITE;}
+++ public static int onAccent(Context c){return 0xff17243b;}
++  // 선택값과 펼친 목록이 같은 글꼴·여백·줄바꿈 규칙을 사용합니다.
++  public static Spinner spinner(Context c,String[] labels,int selected){
++   Spinner spinner=new Spinner(c);spinner.setMinimumHeight(dp(c,48));
++   ArrayAdapter<String> adapter=new ArrayAdapter<String>(c,android.R.layout.simple_spinner_item,labels){
++    private View row(int position,View recycled,ViewGroup parent,boolean dropdown){
++     TextView text=(TextView)(dropdown?super.getDropDownView(position,recycled,parent):super.getView(position,recycled,parent));
++-    font(text);text.setTextSize(14);text.setTextColor(ink(c));text.setSingleLine(false);text.setMaxLines(Integer.MAX_VALUE);text.setEllipsize(null);text.setHorizontallyScrolling(false);text.setMinHeight(dp(c,48));text.setGravity(Gravity.CENTER_VERTICAL);text.setPadding(dp(c,12),dp(c,12),dp(c,12),dp(c,12));
+++    font(text);text.setTextSize(14);text.setTextColor(ink(c));text.setSingleLine(false);text.setMaxLines(Integer.MAX_VALUE);text.setEllipsize(null);text.setHorizontallyScrolling(false);text.setMinHeight(dp(c,48));text.setGravity(Gravity.CENTER_VERTICAL);text.setPadding(dp(c,12),dp(c,12),dp(c,38),dp(c,12));
++     if(dropdown)text.setBackgroundColor(card(c));return text;
++    }
++    @Override public View getView(int p,View v,ViewGroup parent){return row(p,v,parent,false);}
++    @Override public View getDropDownView(int p,View v,ViewGroup parent){return row(p,v,parent,true);}
++   };
++-  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(adapter);spinner.setSelection(Math.max(0,selected));spinner.setBackgroundTintList(android.content.res.ColorStateList.valueOf(muted(c)));return spinner;
+++  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(adapter);spinner.setSelection(Math.max(0,selected));android.graphics.drawable.Drawable arrow=androidx.appcompat.content.res.AppCompatResources.getDrawable(c,R.drawable.pxe_dropdown).mutate();arrow.setTint(muted(c));
+++  android.graphics.drawable.LayerDrawable background=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{controlStates(c,card(c),12),arrow});background.setLayerSize(1,dp(c,18),dp(c,18));background.setLayerGravity(1,Gravity.END|Gravity.CENTER_VERTICAL);background.setLayerInset(1,0,0,dp(c,12),0);spinner.setBackgroundTintList(null);spinner.setBackground(background);return spinner;
++  }
++  // 기본 메뉴의 재활용 행도 긴 제목을 생략하지 않고 내용 높이로 측정합니다.
++  private static final class MenuAdapter extends BaseAdapter implements WrapperListAdapter {
++@@ -134,6 +136,22 @@
++    actions.setMinimumHeight(actions.getMeasuredHeight());
++   }
++  }
+++ public static final class EqualRows extends LinearLayout {
+++  public EqualRows(Context c,boolean horizontal){super(c);setOrientation(horizontal?HORIZONTAL:VERTICAL);setBaselineAligned(false);setGravity(Gravity.CENTER_VERTICAL);}
+++  @Override protected void onMeasure(int w,int h){
+++   super.onMeasure(w,h);int height=0,count=0,margins=0;
+++   for(int i=0;i<getChildCount();i++){View child=getChildAt(i);if(child.getVisibility()==GONE)continue;LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)child.getLayoutParams();height=Math.max(height,child.getMeasuredHeight());count++;margins+=p.topMargin+p.bottomMargin;}
+++   int[] natural=new int[getChildCount()];
+++   for(int i=0;i<getChildCount();i++){LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)getChildAt(i).getLayoutParams();natural[i]=p.height;if(getChildAt(i).getVisibility()!=GONE)p.height=height;}
+++   // LinearLayout의 내부 전체 길이도 같은 높이로 다시 계산해야 세로 행이 밖으로 밀리지 않는다.
+++   try{super.onMeasure(w,h);}finally{for(int i=0;i<getChildCount();i++)((LinearLayout.LayoutParams)getChildAt(i).getLayoutParams()).height=natural[i];}
+++  }
+++ }
+++ public static final class PageScroll extends ScrollView {
+++  public boolean holdPosition;
+++  public PageScroll(Context c){super(c);setSmoothScrollingEnabled(false);}
+++  @Override public boolean requestChildRectangleOnScreen(View child,android.graphics.Rect rect,boolean immediate){return !holdPosition&&super.requestChildRectangleOnScreen(child,rect,immediate);}
+++ }
++  public static android.graphics.Bitmap brandBitmap(Context c){int s=dp(c,48);android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(s,s,android.graphics.Bitmap.Config.ARGB_8888);android.graphics.drawable.Drawable d=androidx.core.content.ContextCompat.getDrawable(c,R.drawable.ic_macro);d.setBounds(0,0,s,s);d.draw(new android.graphics.Canvas(b));return b;}
++  public static Button button(Context c,String text){Button b=new Button(c);b.setStateListAnimator(null);b.setElevation(0);b.setText(text);b.setAllCaps(false);b.setGravity(Gravity.CENTER);b.setTextColor(ink(c));b.setTextSize(14);b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setEllipsize(null);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinimumHeight(dp(c,48));b.setPadding(dp(c,12),dp(c,10),dp(c,12),dp(c,10));b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{muted(c),ink(c)}));b.setBackground(buttonBackground(c));font(b);return b;}
++ }
++--- 31차/source/app/src/main/res/drawable/ic_launcher_foreground.xml
+++++ 32차/source/app/src/main/res/drawable/ic_launcher_foreground.xml
++@@ -1 +1,3 @@
++-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><group android:scaleX="1.35" android:scaleY="1.35" android:translateX="21.6" android:translateY="21.6"><path android:fillColor="#EFF3E9" android:fillType="evenOdd" android:pathData="M14,35V13H24C31,13 35,17 35,23C35,29 31,32 24,32H20V35ZM20,19V26H24C27,26 29,25 29,23C29,20 27,19 24,19Z"/></group></vector>
+++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><group android:scaleX="1.35" android:scaleY="1.35" android:translateX="21.6" android:translateY="21.6"><path android:fillColor="#00000000" android:strokeColor="#F5C84C" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,25C11,15 21,10 29,13L35,17M30,18L36,18L35,12"/>
+++<path android:fillColor="#00000000" android:strokeColor="#F0F4FA" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M36,23C37,33 27,38 19,35L13,31M18,30L12,30L13,36"/>
+++<path android:fillColor="#F5C84C" android:pathData="M22,19.5L29,24L22,28.5Z"/></group></vector>
++--- 31차/source/app/src/main/res/drawable/ic_macro.xml
+++++ 32차/source/app/src/main/res/drawable/ic_macro.xml
++@@ -1,4 +1,3 @@
++-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++-<path android:fillColor="#303B33" android:pathData="M12,0H36Q48,0 48,12V36Q48,48 36,48H12Q0,48 0,36V12Q0,0 12,0Z"/>
++-<path android:fillColor="#EFF3E9" android:fillType="evenOdd" android:pathData="M14,35V13H24C31,13 35,17 35,23C35,29 31,32 24,32H20V35ZM20,19V26H24C27,26 29,25 29,23C29,20 27,19 24,19Z"/>
++-</vector>
+++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#17243B" android:pathData="M12,0H36Q48,0 48,12V36Q48,48 36,48H12Q0,48 0,36V12Q0,0 12,0Z"/><path android:fillColor="#00000000" android:strokeColor="#F5C84C" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,25C11,15 21,10 29,13L35,17M30,18L36,18L35,12"/>
+++<path android:fillColor="#00000000" android:strokeColor="#F0F4FA" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M36,23C37,33 27,38 19,35L13,31M18,30L12,30L13,36"/>
+++<path android:fillColor="#F5C84C" android:pathData="M22,19.5L29,24L22,28.5Z"/></vector>
++--- 31차/source/app/src/main/res/drawable/ic_stat_nex.xml
+++++ 32차/source/app/src/main/res/drawable/ic_stat_nex.xml
++@@ -1 +1,3 @@
++-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#EFF3E9" android:fillType="evenOdd" android:pathData="M14,35V13H24C31,13 35,17 35,23C35,29 31,32 24,32H20V35ZM20,19V26H24C27,26 29,25 29,23C29,20 27,19 24,19Z"/></vector>
+++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,25C11,15 21,10 29,13L35,17M30,18L36,18L35,12"/>
+++<path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M36,23C37,33 27,38 19,35L13,31M18,30L12,30L13,36"/>
+++<path android:fillColor="#FFFFFF" android:pathData="M22,19.5L29,24L22,28.5Z"/></vector>
++--- 31차/source/app/src/main/res/drawable/pxe_dropdown.xml
+++++ 32차/source/app/src/main/res/drawable/pxe_dropdown.xml
++@@ -0,0 +1 @@
+++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#00000000" android:strokeColor="#17243B" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,9L12,15L18,9"/></vector>
++--- 31차/source/app/src/main/res/drawable/pxe_more.xml
+++++ 32차/source/app/src/main/res/drawable/pxe_more.xml
++@@ -0,0 +1 @@
+++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#17243B" android:pathData="M12,4a2,2 0,1 0,0 4a2,2 0,1 0,0 -4M12,10a2,2 0,1 0,0 4a2,2 0,1 0,0 -4M12,16a2,2 0,1 0,0 4a2,2 0,1 0,0 -4"/></vector>
++--- 31차/source/app/src/main/res/values/astryx_colors.xml
+++++ 32차/source/app/src/main/res/values/astryx_colors.xml
++@@ -1,15 +1,15 @@
++ <?xml version="1.0" encoding="utf-8"?>
++ <resources>
++-    <color name="astryx_accent_light">#505C52</color>
++-    <color name="astryx_background_light">#F3F3EF</color>
++-    <color name="astryx_border_light">#D7DDD4</color>
++-    <color name="astryx_muted_light">#60685F</color>
++-    <color name="astryx_surface_light">#FBFCF8</color>
++-    <color name="astryx_text_light">#242A25</color>
++-    <color name="astryx_accent_dark">#BCCDBB</color>
++-    <color name="astryx_background_dark">#181C19</color>
++-    <color name="astryx_border_dark">#3D483E</color>
++-    <color name="astryx_muted_dark">#B0BBAE</color>
++-    <color name="astryx_surface_dark">#232924</color>
++-    <color name="astryx_text_dark">#E7EDE4</color>
+++    <color name="astryx_accent_light">#F5C84C</color>
+++    <color name="astryx_background_light">#F3F5F8</color>
+++    <color name="astryx_border_light">#D6DFEA</color>
+++    <color name="astryx_muted_light">#59667A</color>
+++    <color name="astryx_surface_light">#FFFFFF</color>
+++    <color name="astryx_text_light">#17243B</color>
+++    <color name="astryx_accent_dark">#F5C84C</color>
+++    <color name="astryx_background_dark">#101827</color>
+++    <color name="astryx_border_dark">#334159</color>
+++    <color name="astryx_muted_dark">#ADBBD0</color>
+++    <color name="astryx_surface_dark">#192438</color>
+++    <color name="astryx_text_dark">#F0F4FA</color>
++ </resources>
++--- 31차/source/app/src/main/res/values/nex_colors.xml
+++++ 32차/source/app/src/main/res/values/nex_colors.xml
++@@ -1,6 +1,8 @@
++ <?xml version="1.0" encoding="utf-8"?>
++ <resources>
++-    <color name="nex_blue">#303B33</color>
++-    <color name="nex_soft_dark">#344137</color>
++-    <color name="nex_soft_light">#E3EAE0</color>
+++ <color name="nex_blue">#17243B</color>
+++ <color name="nex_soft_light">#FFF2C4</color>
+++ <color name="nex_soft_dark">#393426</color>
+++ <color name="pxe_accent_ink_light">#17243B</color>
+++ <color name="pxe_accent_ink_dark">#F5C84C</color>
++ </resources>
++--- 31차/source/app/src/main/res/values/styles.xml
+++++ 32차/source/app/src/main/res/values/styles.xml
++@@ -5,12 +5,12 @@
++         <item name="android:textColorSecondary">@color/astryx_muted_light</item>
++         <item name="android:textColorHint">@color/astryx_muted_light</item>
++         <item name="android:colorControlNormal">@color/astryx_muted_light</item>
++-        <item name="android:colorControlActivated">@color/astryx_accent_light</item>
+++        <item name="android:colorControlActivated">@color/pxe_accent_ink_light</item>
++         <item name="android:windowLightStatusBar">true</item>
++         <item name="android:windowLightNavigationBar">true</item>
++         <item name="android:statusBarColor">@color/astryx_surface_light</item>
++         <item name="android:navigationBarColor">@color/astryx_surface_light</item>
++-        <item name="android:colorAccent">@color/astryx_accent_light</item>
+++        <item name="android:colorAccent">@color/pxe_accent_ink_light</item>
++         <item name="android:colorControlHighlight">@color/nex_soft_light</item>
++         <item name="android:alertDialogTheme">@style/NexLightDialog</item>
++     </style>
++@@ -35,8 +35,8 @@
++         <item name="android:textColorSecondary">@color/astryx_muted_light</item>
++         <item name="android:textColorHint">@color/astryx_muted_light</item>
++         <item name="android:colorControlNormal">@color/astryx_muted_light</item>
++-        <item name="android:colorControlActivated">@color/astryx_accent_light</item>
++-        <item name="android:colorAccent">@color/astryx_accent_light</item>
+++        <item name="android:colorControlActivated">@color/pxe_accent_ink_light</item>
+++        <item name="android:colorAccent">@color/pxe_accent_ink_light</item>
++         <item name="android:listPreferredItemHeightSmall">48dp</item>
++         <item name="android:listPreferredItemHeight">48dp</item>
++         <item name="android:colorBackgroundFloating">@color/astryx_surface_light</item>
++--- 31차/source/app/src/test/java/kr/yunseok/touchmacro/SearchSpans32Test.java
+++++ 32차/source/app/src/test/java/kr/yunseok/touchmacro/SearchSpans32Test.java
++@@ -0,0 +1,10 @@
+++package kr.yunseok.touchmacro;
+++import org.junit.Test;import static org.junit.Assert.*;import java.util.*;
+++public class SearchSpans32Test {
+++ @Test public void findsWantedTextInsideLongerPhraseWithoutTranslation(){assertTrue(TextRules.prepareSearch("Adobe").matches("AdobePro 구매"));assertTrue(TextRules.prepareSearch("Adobe").matches("adobe creative"));assertFalse(TextRules.prepareSearch("Adobe").matches("어도비"));}
+++ @Test public void layoutSpacesAndLineBreaksDoNotBlockKorean(){TextRules.Prepared p=TextRules.prepareSearch("교육용번들");assertTrue(p.matches("상품 교육용\n번들 15개"));assertArrayEquals(new int[]{3,9},p.spans("상품 교육용\n번들 15개").get(0));}
+++ @Test public void substringSpansExcludeSurroundingLabelAndSeparateOccurrences(){List<int[]> a=TextRules.prepareSearch("Adobe").spans("[AdobePro] · Adobe 15");assertEquals(2,a.size());assertArrayEquals(new int[]{1,6},a.get(0));assertArrayEquals(new int[]{13,18},a.get(1));}
+++ @Test public void glyphClustersAndCompatibilityFormsMapToOriginalOffsets(){assertArrayEquals(new int[]{1,3},TextRules.prepareSearch("😍").spans("A😍B").get(0));assertArrayEquals(new int[]{0,2},TextRules.prepareSearch("é").spans("e\u0301").get(0));assertArrayEquals(new int[]{0,5},TextRules.prepareSearch("adobe").spans("Ａｄｏｂｅ").get(0));}
+++ @Test public void emptyAndSimilarButDifferentTextAreRejected(){assertFalse(TextRules.prepareSearch("").matches("모두"));assertTrue(TextRules.prepareSearch("[확인]").matches("항목[확인]"));assertFalse(TextRules.prepareSearch("123").matches("12B"));assertFalse(TextRules.prepareSearch("교육용번들").matches("교육용번림"));}
+++ @Test public void contextualCaseDoesNotDisagreeBetweenMatchingAndCoordinates(){for(String wanted:new String[]{"ΟΣ","ος","οσ"})for(String actual:new String[]{"ΟΣ","ος","οσ"}){TextRules.Prepared p=TextRules.prepareSearch(wanted);assertTrue(p.matches(actual));assertArrayEquals(new int[]{0,2},p.spans(actual).get(0));}}
+++}
++--- 31차/source/docs/2026-11-25_27차_속도와연속운용_명세.md
+++++ 32차/source/docs/2026-11-25_27차_속도와연속운용_명세.md
++@@ -1,6 +1,6 @@
++-> 30차에 보존한 이전 구현 참고입니다. 현재31차 결과는 [검증 결과](../../검증_결과.md)를 확인하세요.
+++> 30차에 보존한 이전 구현 참고입니다. 현재 32차 결과는 [검증 결과](../../검증_결과.md)를 확인하세요.
++ 
++-> 이전 기반 참고: 이 문서는 27차 명세를 보존한 자료이며 현재31차 결과·완료 판정이 아닙니다. 이전28차 구현은 [Astryx 계획](28차_Astryx_계획.md), 현재31차 실제 확인 상태는 [검증 결과](../../검증_결과.md)를 따릅니다.
+++> 이전 기반 참고: 이 문서는 27차 명세를 보존한 자료이며 현재 32차 결과·완료 판정이 아닙니다. 이전28차 구현은 [Astryx 계획](28차_Astryx_계획.md), 현재 32차 실제 확인 상태는 [검증 결과](../../검증_결과.md)를 따릅니다.
++ 
++ # 27차 · 속도와 연속 운용
++ 
++--- 31차/source/docs/28차_Astryx_계획.md
+++++ 32차/source/docs/28차_Astryx_계획.md
++@@ -1,4 +1,4 @@
++-> 30차에 보존한 이전 구현 참고입니다. 현재31차 결과는 [검증 결과](../../검증_결과.md)를 확인하세요.
+++> 30차에 보존한 이전 구현 참고입니다. 현재 32차 결과는 [검증 결과](../../검증_결과.md)를 확인하세요.
++ 
++ # 28차 2.8.5 인식 복구
++ 
++--- 31차/source/tools/build_release.py
+++++ 32차/source/tools/build_release.py
++@@ -7,5 +7,5 @@
++ subprocess.run([sys.executable,'-B','-X','utf8',str(CANONICAL/'tools/generate_astryx.py')],check=True)
++ env=os.environ.copy();env.update(JAVA_HOME=str(JDK),ANDROID_HOME=str(SDK),NEX_SIGNING_DIR=str(SIGNING))
++ subprocess.run([sys.executable,'-B','-X','utf8',str(CANONICAL/'tools/sync_build.py')],check=True,env=env)
++-subprocess.run([str(GRADLE),':app:assembleRelease',':app:testDebugUnitTest',':app:lintDebug','-PNEX_PC','--console=plain','--no-watch-fs','--no-daemon','--max-workers=1','--project-cache-dir','work/.gradle','-Dorg.gradle.jvmargs=-Xmx1536m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'],cwd=BUILD,env=env,check=True)
++-shutil.copyfile(BUILD/'work/build/app/outputs/apk/release/app-release.apk',PROJECT/'31차/PXE_31차_v3.1.0_공용.apk')
+++subprocess.run([str(GRADLE),':app:assembleRelease',':app:testDebugUnitTest',':app:lintDebug','-PNEX_PC','--console=plain','--no-watch-fs','--no-daemon','--max-workers=1','--project-cache-dir','work/.gradle','-Dorg.gradle.jvmargs=-Xmx1536m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'],cwd=BUILD,env=env,check=True)
+++shutil.copyfile(BUILD/'work/build/app/outputs/apk/release/app-release.apk',PROJECT/'32차/PXE_32차_v3.2.0_공용.apk')
++--- 31차/source/tools/generate_astryx.py
+++++ 32차/source/tools/generate_astryx.py
++@@ -8,10 +8,10 @@
++ 
++ ROOT = Path(__file__).resolve().parents[1]
++ PALETTES = {
++-    'light': dict(accent='#505C52', background='#F3F3EF', surface='#FBFCF8',
++-                  text='#242A25', muted='#60685F', border='#D7DDD4'),
++-    'dark': dict(accent='#BCCDBB', background='#181C19', surface='#232924',
++-                 text='#E7EDE4', muted='#B0BBAE', border='#3D483E'),
+++    'light': dict(accent='#F5C84C', background='#F3F5F8', surface='#FFFFFF',
+++                  text='#17243B', muted='#59667A', border='#D6DFEA'),
+++    'dark': dict(accent='#F5C84C', background='#101827', surface='#192438',
+++                 text='#F0F4FA', muted='#ADBBD0', border='#334159'),
++ }
++ 
++ def generate(engine):
++--- 31차/source/tools/project_paths.py
+++++ 32차/source/tools/project_paths.py
++@@ -1,17 +1,17 @@
++-"""31차의 실제 기준 소스·빌드 사본·도구 경로를 한곳에 둡니다."""
+++"""32차의 실제 기준 소스·빌드 사본·도구 경로를 한곳에 둡니다."""
++ from pathlib import Path
++ import os
++ 
++ _source = Path(__file__).resolve().parents[1]
++-if _source.parent.name == '31차':
+++if _source.parent.name == '32차':
++     PROJECT = _source.parent.parent
++-elif (_source.parent.name == 'build31' or _source == Path(os.environ.get('PXE_BUILD_DIR','__unset__')).resolve()) and _source.parents[1].name == 'work':
+++elif (_source.parent.name == 'build32' or _source == Path(os.environ.get('PXE_BUILD_DIR','__unset__')).resolve()) and _source.parents[1].name == 'work':
++     PROJECT = _source.parents[2]
++ else:
++-    raise RuntimeError('31차 기준 소스 또는 실제 build31 폴더에서 실행하세요.')
++-CANONICAL = PROJECT / '31차/source'
++-BUILD = Path(os.environ.get('PXE_BUILD_DIR', str(PROJECT / 'work/build31/source')))
++-DELIVERY = PROJECT / '31차'
+++    raise RuntimeError('32차 기준 소스 또는 실제 build32 폴더에서 실행하세요.')
+++CANONICAL = PROJECT / '32차/source'
+++BUILD = Path(os.environ.get('PXE_BUILD_DIR', str(PROJECT / 'work/build32/source')))
+++DELIVERY = PROJECT / '32차'
++ def runtime(relative, variable):
++     explicit = os.environ.get(variable)
++     if explicit:
++--- 31차/source/빌드방법.txt
+++++ 32차/source/빌드방법.txt
++@@ -1,34 +1,14 @@
++-PXE 31차 공용 APK 빌드
+++PXE 32차 · 3.2.0 공용 APK 빌드
++ 
++-실제 환경
++-- Android: 실제 Python, JDK17, Android SDK, Gradle, 기존 서명 폴더가 필요합니다. JAVA_HOME, ANDROID_HOME, PXE_GRADLE, NEX_SIGNING_DIR로 지정할 수 있습니다.
++-- Rust: theme-engine/빌드.ps1은 E:/2026/개발 도구 및 캐시/Rust Astryx를 toolRoot로 사용합니다. Rust rustup/cargo와 격리 Windows SDK의 x64 c/um/x64 및 c/ucrt/x64 라이브러리, Visual Studio 2022 Community의 Launch-VsDevShell.ps1이 필요합니다. 이 경로는 실제 스크립트에 고정되어 있으므로 다른 PC에서는 지원되는 실제 도구·SDK 경로에 맞춰 스크립트를 검토해야 합니다. 환경이 자동 설치되거나 경로가 자동 이식되는 것으로 가정하지 마세요.
++-- 인증·서명 키와 개인 실행 환경은 공개 소스에 포함하지 않습니다. 새 정션·심볼릭 링크·바로가기를 만들지 않습니다.
+++Python, Gradle 8.13, Android SDK 35, JDK 21, 기존 서명 키가 필요합니다.
+++JAVA_HOME, ANDROID_HOME, PXE_GRADLE, NEX_SIGNING_DIR에 실제 경로를 지정합니다.
+++개인 서명 키는 소스에 포함하지 않습니다. Android 소스/타깃 Java 호환성은 17입니다.
++ 
++-공개 소스로부터 Rust 실행 파일 준비
++-공개 소스에는 theme-engine/astryx-theme.exe가 없습니다. source 폴더의 PowerShell에서 다음 순서로 실제 컴파일·복사를 수행합니다.
+++1. theme-engine/빌드.ps1로 팔레트 생성기를 빌드합니다. 공개 소스에는 실행 파일이 없습니다. 도구 경로는 해당 스크립트에서 실제 PC 경로로 검토합니다.
+++2. source/빌드.ps1 -Python <실제 Python 실행 파일>을 실행합니다.
+++3. tools/build_release.py는 팔레트 생성, 32차/source 정본을 work/build32/source에 동기화한 뒤 assembleRelease, testDebugUnitTest, lintDebug를 실행합니다.
+++4. 공용 -PNEX_PC 빌드는 ARM64와 x86_64를 포함합니다. 제품 경로는 32차/PXE_32차_v3.2.0_공용.apk입니다.
+++5. 출고 검사는 추가 assembleReleaseAndroidTest 태스크로 실제 기기 검사 APK도 만듭니다. 실제 결과는 상위 검증_결과.md를 확인합니다.
++ 
++-& './theme-engine/빌드.ps1' -Mode test
++-& './theme-engine/빌드.ps1' -Mode release
++-Copy-Item -LiteralPath './theme-engine/target/release/astryx-theme.exe' -Destination './theme-engine/astryx-theme.exe'
++-
++-각 단계의 종료 코드가 0인지 확인하고 실패하면 다음 단계로 진행하지 않습니다. 색상 생성기는 변경하지 않았으며 이전 차수의 cargo test 6개 기록을 이번 Android 검사로 합산하지 않습니다. 다른 환경의 동일 성공을 보장하지 않습니다. 다른 생성기 경로를 사용할 때는 PXE_ASTRYX_ENGINE에 실제 실행 파일을 지정할 수 있습니다.
++-
++-Android 빌드
++-1. 실제 Python 실행 파일을 확인하고 source의 빌드.ps1 -Python <실제 Python 실행 파일 경로>를 실행합니다.
++-2. tools/build_release.py는 Rust 색상 생성·두 팔레트 원색 대조 → 실제 work/build31/source 동기화 → assembleRelease·testDebugUnitTest·lintDebug 순서로 실행합니다.
++-3. -PNEX_PC 공용 설정은 ARM64와 x86_64를 포함합니다. 예정 APK는 31차/PXE_31차_v3.1.0_공용.apk입니다. 실제 크기·SHA-256·ABI·서명은 최종 산출물에서 확정합니다.
++-4. 현재 3.1.0의 최종 빌드·단위·린트·전용 Android12 실제 OCR·터치 검사·서명은 상위 검증_결과.md와 파일정보.json을 확인합니다. 이전 검사 수를 이번 검사 수로 합산하지 않습니다.
++-
++-Rust는 PC 빌드 시 Android 색상 XML을 생성하는 데 사용하며 Android 런타임 라이브러리가 아닙니다. APK 사용자는 Rust를 설치할 필요가 없습니다. 제품 빌드·단위·린트는 실제 기기 전체 기능 검증을 대신하지 않습니다. 이번 변경은 작은 글자의 영역 확대 입력·좌표 복원·영역별 증거 범위 수정입니다. 30차 화면·저장·일반 매크로는 유지합니다. 최종 출고 검사 원문에 연결된 수치만 이번 결과로 안내하며 사용자 게임 속도나 수년 무중단을 보장하지 않습니다.
++-
++-최신 차수 검증 문서: source 폴더의 상위 31차/검증_결과.md를 확인하세요. 소스 내부 안내의 검사 구현·빌드 환경 설명과 차수의 최종 패키지·독립 검토·공개 상태를 구분합니다.
++-
++-출고 빌드 환경의 차이
++-기본 tools/build_release.py는 -XX:TieredStopAtLevel=1을 사용합니다. 이번 출고 후보 9는 PC JDK C1 컴파일러 종료를 회피하려고 별도 실행에서 -XX:-TieredCompilation으로 바꾸었습니다. 기본 스크립트를 그대로 실행한 결과라고 주장하지 않습니다.
++-
++-이번 실행은 기존 build29/source 캐시를 PXE_BUILD_DIR로 명시하고 정본 전체 파일의 크기·SHA-256을 동기화한 다음, 같은 Gradle 8.13·JDK 17로 다음 네 태스크를 실행했습니다. 기기 검사 APK 태스크를 포함한 점도 기본 제품 스크립트와 다릅니다. 실제 SDK와 개인 서명 경로는 project_paths의 환경변수 설정을 사용하며 키는 공개하지 않습니다.
++-
++-:app:assembleRelease :app:testDebugUnitTest :app:lintDebug :app:assembleReleaseAndroidTest -PNEX_PC --console=plain --no-watch-fs --no-daemon --max-workers=1 --project-cache-dir work/.gradle "-Dorg.gradle.jvmargs=-Xmx1536m -XX:+UseSerialGC -XX:-TieredCompilation -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8"
++-
++-위의 태스크·옵션은 실제 선택한 Gradle 실행 파일에 전달합니다. SDK/JDK·서명과 소스 동기화를 준비한 실제 빌드 폴더에서 실행해야 합니다. 이 차이는 호스트 빌드 VM 옵션이며 Android 앱의 OCR 모델을 바꾸지 않습니다. 최종 빌드 뒤 이 설명만 보완했으며 Java·리소스·의존성은 변경하지 않았습니다.
+++빌드 JVM 옵션: -Xmx1536m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8
+++호스트 JDK 17에서 VM 자체 종료가 발생한 기록을 보존하고 격리 Temurin 21로 전환합니다. 이것은 앱 실행 옵션이나 OCR 모델 변경이 아닙니다. 전역 Java 설정은 바꾸지 않습니다. 모든 결과는 최종 검사 근거로 확정합니다.
+diff --git "a/32\354\260\250/README.md" "b/32\354\260\250/README.md"
+new file mode 100644
+index 0000000..2d31580
+--- /dev/null
++++ "b/32\354\260\250/README.md"
+@@ -0,0 +1,25 @@
++# PXE 32차 · 3.2.0
++
++32차는 입력한 글자를 문구 안에서 찾는 방식으로 수정하고 네이비·옐로우 화면을 정리합니다. 로고를 누르면 실행 중 컨트롤도 모두 접힙니다.
++
++| 부분 | 32차 동작 | 확인 문서 |
++|---|---|---|
++| 글자 검색 | 배치 공백·줄바꿈·대소문자를 정규화한 포함 검색, 번역 없음 | [사용 안내](사용안내.md) |
++| 실제 터치 | 해당 글자 구간의 OCR 좌표 선택 | [검증 결과](검증_결과.md) |
++| 내부 화면 | 균일한 여러 줄 단축키와 설정 박스, 불필요한 선·안내 제거 | [변경 기록](변경기록.md) |
++| 제어·복귀 | 작은 버튼, 전체 접기, 탭·스크롤 복원 | [현재 설명](상세설명.md) |
++| 인식 기반 | 한 번의 캡처·Korean ML Kit 인식과 작은 글자 확대 유지 | [소스](source) |
++
++[검증 결과](검증_결과.md) · [파일 정보](파일정보.json) · [빌드 방법](source/빌드방법.txt)
++
++| 읽기 수준 | 내용 |
++|---|---|
++| [LEVEL 1 - Beginner](상세설명.md#reading-level-1) | 앱을 설정하고 실행하기 |
++| [LEVEL 2 - Explorer](상세설명.md#reading-level-2) | 글자 포함 검색과 제어 방식 |
++| [LEVEL 3 - Practitioner](상세설명.md#reading-level-3) | 설정 유지와 실제 검사 범위 |
++| [LEVEL 4 - Advanced](상세설명.md#reading-level-4) | 정규화·좌표·화면 복원 구현 |
++| [LEVEL 5 - Expert](상세설명.md#reading-level-5) | 실행 경계와 재현 한계 |
++
++공용 APK: PXE_32차_v3.2.0_공용.apk · 설치 묶음: PXE_32차_v3.2.0_공용.zip · 전체 소스: PXE_32차_전체소스.zip
++
++기존 패키지·서명으로 업데이트하며 31차 원본은 보존합니다. 납품 바이너리는 로컬에 제공하고 공개 자료에는 소스·설명·파일 지문을 제공합니다. AI 행동 모델은 포함하지 않습니다. 수년 무중단이나 모든 이미지의 완전한 인식은 보장하지 않습니다.
+diff --git "a/32\354\260\250/docs/\354\260\250\354\210\230\353\271\204\352\265\220.md" "b/32\354\260\250/docs/\354\260\250\354\210\230\353\271\204\352\265\220.md"
+new file mode 100644
+index 0000000..53aaf7d
+--- /dev/null
++++ "b/32\354\260\250/docs/\354\260\250\354\210\230\353\271\204\352\265\220.md"
+@@ -0,0 +1,7 @@
++# 31차 → 32차
++
++[원본 전체 비교](../31차대비_전체변경.diff) · [변경 설명](../변경기록.md)
++
++| 차수 | 이번 범위 | 보존 |
++|---|---|---|
++| 32 | 부분 문자열 검색·원문 좌표·접기·배치·스크롤 복원 | 기존 매크로·사용자 설정·OCR 기반·테마 |
+diff --git "a/32\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md" "b/32\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md"
+new file mode 100644
+index 0000000..54eba2a
+--- /dev/null
++++ "b/32\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md"
+@@ -0,0 +1,91 @@
++# PXE 32차 상세 설명 · 3.2.0
++
++<a id="reading-level-1"></a>
++## LEVEL 1 - Beginner
++
++찾을 글자와 영역을 고르고 저장한 매크로를 연결해 시작합니다. 입력한 글자가 긴 문구 속에 있어도 찾습니다. 화면 위 로고를 누르면 컨트롤이 펼쳐지고 다시 누르면 로고만 남습니다.
++
++| 설정 | 역할 | 예시 |
++|---|---|---|
++| 찾을 글자 | 화면에서 찾을 문자 | 교육용번들 |
++| 탐지 영역 | 글자를 읽을 네모 영역 | 목록의 상품 이름 부분 |
++| 실행 매크로 | 찾은 뒤 실행할 동작 묶음 | 녹화한 터치 15회 반복 |
++| 시간 | 다음 단계와 새로고침까지 기다리는 초 | 원하는 대기 시간 |
++
++작업마다 별도 설정이 필요하며 앱이 모든 화면을 스스로 이해하는 AI는 아닙니다.
++
++<a id="reading-level-2"></a>
++## LEVEL 2 - Explorer
++
++포함 검색은 ‘Adobe’를 찾을 때 ‘AdobePro Creative’ 안의 해당 부분을 선택합니다. ‘어도비’를 ‘Adobe’로 번역하지 않습니다. 화면 배치 때문에 생기는 띄어쓰기·줄바꿈과 대소문자 차이를 정규화합니다.
++
++| 화면 요소 | 동작 | 효과 |
++|---|---|---|
++| 여러 줄 단축키 | 같은 높이·위아래 정렬 | 한 줄/두 줄이 섞여도 정렬 유지 |
++| 설정 세 박스 | 공통 행 측정과 간격 | 글자가 길어지면 함께 높이 조절 |
++| 궤적 로고 | 전체 제어 펼침·접기 | 실행 중에도 접으면 로고 하나 |
++| 설정 창 | 현재 스크롤 고정 | 화면 위/아래로 갑자기 이동하는 현상 완화 |
++| 화면 모드 | 공통 선택 상자와 화살표 | 기본 밑줄 대신 일관된 외곽선 |
++
++기존 매크로의 좌표·제스처에는 OCR 확인을 추가하지 않았습니다. 글자 동작을 직접 넣은 위치에서만 인식합니다.
++
++<a id="reading-level-3"></a>
++## LEVEL 3 - Practitioner
++
++설정은 기존 저장 형식을 유지합니다. 저장된 EXACT·공백·대소문자 옵션이 있어도 실행 검색은 동일한 포함 정책으로 처리하므로 오래된 데이터 때문에 완전 일치로 되돌아가지 않습니다. 탐지 영역 밖의 결과는 선택하지 않습니다.
++
++| 실행 조건 | 처리 | 제한 |
++|---|---|---|
++| 같은 글자 여러 개 | 실제 좌표 순서와 지정 순번 유지 | OCR가 글자를 분리한 실제 결과에 영향받음 |
++| 여러 우선 영역 | 지정 영역 합집합에 단일 캡처·추론 공유 | 작은 영역도 문맥 여백을 사용할 수 있음 |
++| 글자가 없음 | 기존 기다리기·뒤로가기·분기 설정 사용 | 모든 화면 오류를 글자 없음으로 단정하지 않음 |
++| 정지·일시정지 | 기존 세대/일시정지 경계 유지 | 이미 OS에 전달된 동작을 되돌리는 것은 아님 |
++| 테마·화면 재생성 | 저장한 탭과 스크롤 복원 | 초기 레이아웃 전에는 복원 위치를 덮어쓰지 않음 |
++
++검사는 별도 Android 12 AVD에서 수행하고 사용자 블루스택·게임·기본 ADB 서버는 조작하지 않습니다. 실제 결과 수치는 검증_결과.md에서만 확정합니다.
++
++<a id="reading-level-4"></a>
++## LEVEL 4 - Advanced
++
++검색어와 화면 원문에 NFKC 정규화, 배치 공백 제거, 코드 포인트 기반 단순 대소문자 접기를 적용합니다. 원문을 문자 묶음 단위로 순회해 정규화 문자열의 위치를 원문 구간으로 되돌립니다. 문자열을 OCR 줄/블록에 대응하고 겹치는 요소와 심벌의 경계 상자를 합칩니다.
++
++| 구현 | 처리 | 방지하는 문제 |
++|---|---|---|
++| TextRules.prepareSearch | 포함 판정과 원문 위치 매핑 | 완전 일치 강제·공백 차이 누락 |
++| 줄+블록 검색 | 줄 단위와 여러 줄 구간 모두 검색 | 한 블록의 다른 줄 발생 누락 |
++| appendUniqueHit | 동일 경계 상자 후보 제거 | 줄/블록의 같은 글자 이중 순번 |
++| 심벌 좌표 | 일치한 문자만 합친 뒤 원래 화면 좌표 복원 | 긴 문장 전체의 중심 터치 |
++| 매핑 실패 | 일치 요소 경계만 제한적으로 사용 | 근거 없는 전체 블록 중심 터치 |
++| Ui.EqualRows | 자연 높이 측정 후 공통 높이 재측정 | 부모 높이 계산과 자식 배치 불일치 |
++| PageScroll 복원 | 실제 첫 레이아웃 뒤 복원 완료 표시 | onCreate→onResume 초기 0 덮어쓰기 |
++
++매핑되지 않는 문자나 정확한 심벌 좌표가 없는 OCR 결과는 모든 경우를 보장하지 못합니다. 이런 경우 화면 전체 중심을 임의로 누르지 않습니다.
++
++<a id="reading-level-5"></a>
++## LEVEL 5 - Expert
++
++인식 입력·캡처 복구·큐의 소유권은 직전 구현을 유지합니다. 확대는 같은 원본의 한 출력에서 처리하고 Korean ML Kit 모델을 한 번 실행합니다. 이번 검색 경로는 픽셀 간격을 다시 측정하는 OcrWordGeometry.read를 실행 콜백에서 제외하고 실제 심벌 좌표를 사용합니다. 별도의 모델·서버·추가 추론 큐를 넣지 않았습니다.
++
++| 검증 층 | 증거 | 해석 경계 |
++|---|---|---|
++| 단위 검사 | 정규화·원문 위치·이모지/결합문자 사례 | 실제 이미지 OCR 성공률과 다름 |
++| 좌표 소스 검토 | 같은 블록의 여러 발생·중복 제거·매핑 실패 | ML Kit 실제 분할은 장치 검사 필요 |
++| 실제 Android 검사 | 실제 OCR·터치·반복·복구·화면 측정 | 사용자 게임 장기 실행과 다름 |
++| 디자인 매트릭스 | 작은/기본/넓은 화면·큰 글꼴·라이트/다크 캡처 | 가능한 모든 해상도 검증은 아님 |
++| 산출물 대조 | 빌드 소스 지문·APK 버전/서명·직전 차수 보존 | 코드 검사만으로 운용 기간 보장 불가 |
++
++판정은 실제 로그와 결과를 보존하고 확정합니다. 변경된 포함 정책과 충돌하는 과거 완전 일치 검사는 이번 성공 수에 합산하지 않습니다. 호스트 Java VM 종료 기록도 보존하며 앱 오류로 바꾸어 설명하지 않습니다. 속도·정확도 수치나 수년 무중단은 통제된 검사만으로 보장하지 않습니다.
++
++
++## 32차 검사와 실행 범위
++
++| 검사 | 32차 결과 | 범위 |
++|---|---|---|
++| 단위 | 118개·실패0 | 검색 정규화·좌표·기존 데이터와 동작 |
++| Android | 62개 방법 통과 | 전용 Android12 AVD |
++| OCR복구 | 12개 방법 | 지연·오래된 결과·정지·일시정지·client교체 |
++| 연속 작업 | 5바퀴·75터치·뒤로가기5 | 통제된 자체 화면·동일 서비스/프로세스 |
++| 디자인 | 6구성·78장 | 화면·글꼴·테마별 실제 캡처 |
++| 제한 | 게임·BlueStacks·장기운용 미검증 | 범위 밖 성공을 주장하지 않음 |
++
++[원본 검증 결과](../검증_결과.md) · [원본 변경 기록](../변경기록.md) · [공개 소스](../source/)
+diff --git "a/32\354\260\250/source/.gitignore" "b/32\354\260\250/source/.gitignore"
+new file mode 100644
+index 0000000..dd4fe5d
+--- /dev/null
++++ "b/32\354\260\250/source/.gitignore"
+@@ -0,0 +1,6 @@
++.gradle/
++**/build/
++local.properties
++*.jks
++*.keystore
++**/target/
+diff --git "a/32\354\260\250/source/README.md" "b/32\354\260\250/source/README.md"
+new file mode 100644
+index 0000000..c2898de
+--- /dev/null
++++ "b/32\354\260\250/source/README.md"
+@@ -0,0 +1,17 @@
++# PXE 32차 소스 · 3.2.0
++
++31차의 캡처 복구·작은 글자 확대와 매크로 기능을 유지하고, 포함 검색과 화면 배치를 수정합니다. 학습형 행동 AI는 포함하지 않습니다.
++
++| 기능 | 32차 동작 | 제한 |
++|---|---|---|
++| 글자 검색 | 입력 글자가 화면 문구 안에 있으면 찾음. 공백·줄바꿈·대소문자 정규화 | Adobe는 AdobePro 안에서도 찾지만 어도비로 번역하지 않음 |
++| 터치 좌표 | OCR에서 검색한 문자 구간의 좌표를 사용 | 인식한 원문·글자 좌표가 없는 이미지는 보장할 수 없음 |
++| 기존 매크로 | 녹화 좌표·제스처·반복·분기와 명시한 글자 동작 유지 | 모든 동작에 새 OCR 확인을 강제하지 않음 |
++| 화면 | 네이비·옐로우, 벡터 궤적 로고, 균일한 여러 줄 칩과 설정 행 | OS 글꼴·화면 크기에 따라 줄바꿈 |
++| 제어 | 실행 중에도 로고를 누르면 전체 접기/펼치기 | 접은 상태에는 로고 하나만 표시 |
++| 페이지 | 설정 창 복귀와 Activity 재생성에서 탭·스크롤 보존 | 각 탭의 현재 스크롤 위치 유지 |
++| 인식 처리 | 단일 캡처·단일 Korean ML Kit OCR, 31차 OcrInput 유지 | 픽셀 확대가 지워진 획을 복원하지 않음 |
++
++[빌드 방법](빌드방법.txt) · [이번 차수 검사 결과](../검증_결과.md)
++
++전체 이미지의 100% 인식이나 수년 무중단을 보장하지 않습니다. 전용 Android 12 장치에서 실제 실행한 범위만 검사 결과에 기록합니다. 과거 이름이 있는 검사 클래스는 구현 이름이며 과거 실행 수를 이번 결과로 합산하지 않습니다. source/docs의 28차 문서는 과거 구현 참고입니다.
+diff --git "a/32\354\260\250/source/app/build.gradle" "b/32\354\260\250/source/app/build.gradle"
+new file mode 100644
+index 0000000..663c6bb
+--- /dev/null
++++ "b/32\354\260\250/source/app/build.gradle"
+@@ -0,0 +1,15 @@
++plugins { id 'com.android.application' }
++def signingProps = new Properties()
++def signingDir = System.getenv('NEX_SIGNING_DIR') ?: '../../work/signing'
++def signingFile = rootProject.file(signingDir + '/key.properties')
++if (signingFile.exists()) { signingFile.withInputStream { signingProps.load(it) } }
++android { signingConfigs { personal { storeFile rootProject.file(signingDir + '/macro.jks'); storePassword signingProps.getProperty('storePassword', ''); keyAlias 'yunseokmacro'; keyPassword signingProps.getProperty('storePassword', '') } }
++ namespace 'kr.yunseok.touchmacro'; compileSdk 35
++ defaultConfig { applicationId 'kr.yunseok.touchmacro'; minSdk 30; targetSdk 35; versionCode 32; versionName '3.2.0'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'; testProguardFiles 'test-proguard-rules.pro' }
++ // 휴대전화용은 ARM64, PC용은 ARM64와 x86_64를 함께 포함합니다.
++ lint { disable 'ChromeOsAbiSupport' }
++ testBuildType 'release'
++ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
++ buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig (signingFile.exists() ? signingConfigs.personal : signingConfigs.debug); ndk { if(project.hasProperty('NEX_PC')) { abiFilters 'arm64-v8a','x86_64' } else { abiFilters 'arm64-v8a' } } } }
++}
++dependencies { implementation 'com.google.mlkit:text-recognition-korean:16.0.1'; testImplementation 'junit:junit:4.13.2'; testImplementation 'org.json:json:20240303'; androidTestIm

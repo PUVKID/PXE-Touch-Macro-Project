@@ -1,4 +1,13 @@
-Revision 31 / 3.1.0 is the current package. [Small-text improvements and fresh checks](docs/round31.md#user-content-reading-level-5). Previous revisions remain historical.
+**New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
+
+## Rounds32–33 · substring and multiple-term detection
+
+| Revision | Files | Details | Comparison |
+|---|---|---|---|
+| 32차 | [Source](../32차/) | [LEVEL 1–5](docs/pxe32.md) | [Compare](../32차/docs/차수비교.md) |
+| 33차 | [Source](../33차/) | [LEVEL 1–5](docs/pxe33.md) | [Compare](../33차/docs/차수비교.md) |
+
+
 
 <a name="-pxe-project"></a>
 
@@ -12,11 +21,11 @@ Revision 31 / 3.1.0 is the current package. [Small-text improvements and fresh c
   <a href="README.md"><img src="../assets/readme/language-en-active.svg" alt="English · current language" width="126" height="32" /></a>
 </p>
 <p align="center">
-  <a href="docs/round31.md#user-content-reading-level-1"><img src="../assets/readme/level-1.svg" alt="LEVEL 1 - Beginner" width="92" height="32" /></a>
-  <a href="docs/round31.md#user-content-reading-level-2"><img src="../assets/readme/level-2.svg" alt="LEVEL 2 - Explorer" width="92" height="32" /></a>
-  <a href="docs/round31.md#user-content-reading-level-3"><img src="../assets/readme/level-3.svg" alt="LEVEL 3 - Practitioner" width="92" height="32" /></a>
-  <a href="docs/round31.md#user-content-reading-level-4"><img src="../assets/readme/level-4.svg" alt="LEVEL 4 - Advanced" width="92" height="32" /></a>
-  <a href="docs/round31.md#user-content-reading-level-5"><img src="../assets/readme/level-5.svg" alt="LEVEL 5 - Expert" width="92" height="32" /></a>
+  <a href="docs/levels/level1.md"><img src="../assets/readme/level-1.svg" alt="LEVEL 1 - Beginner" width="92" height="32" /></a>
+  <a href="docs/levels/level2.md"><img src="../assets/readme/level-2.svg" alt="LEVEL 2 - Explorer" width="92" height="32" /></a>
+  <a href="docs/levels/level3.md"><img src="../assets/readme/level-3.svg" alt="LEVEL 3 - Practitioner" width="92" height="32" /></a>
+  <a href="docs/levels/level4.md"><img src="../assets/readme/level-4.svg" alt="LEVEL 4 - Advanced" width="92" height="32" /></a>
+  <a href="docs/levels/level5.md"><img src="../assets/readme/level-5.svg" alt="LEVEL 5 - Expert" width="92" height="32" /></a>
 </p>
 <p align="center"><small>LEVEL links open the English explanation at the selected reading level.</small></p>
 <picture>
@@ -137,4 +146,3 @@ Cancelling text editing preserves the current settings and execution. Opening th
 [Complete revision index · Korean](../docs/REVISION_INDEX.md) · [Korean project overview](../README.md) · [Current user guide · Korean](../31차/사용안내.md)
 
 The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB port 5047. User BlueStacks, games and the default ADB server were not operated. Long-running stability, the user's 15-repeat game completion time and a 99% recognition rate remain unverified.
-
