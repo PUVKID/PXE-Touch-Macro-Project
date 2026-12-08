@@ -1,0 +1,575 @@
+diff --git "a/32\354\260\250/31\354\260\250\353\214\200\353\271\204_\354\240\204\354\262\264\353\263\200\352\262\275.diff" "b/32\354\260\250/31\354\260\250\353\214\200\353\271\204_\354\240\204\354\262\264\353\263\200\352\262\275.diff"
+new file mode 100644
+index 0000000..d5901ce
+--- /dev/null
++++ "b/32\354\260\250/31\354\260\250\353\214\200\353\271\204_\354\240\204\354\262\264\353\263\200\352\262\275.diff"
+@@ -0,0 +1,1077 @@
++--- 31차/source/README.md
+++++ 32차/source/README.md
++@@ -1,18 +1,17 @@
++-# PXE 31차 소스 · 3.1.0
+++# PXE 32차 소스 · 3.2.0
++ 
++-30차의 화면과 매크로 저장 형식을 유지하면서 작은 글자의 OCR 입력을 개선합니다. 탐지 영역에 주변 문맥을 더해 한 번 확대하고 어두운 배경은 같은 출력에서 명암을 반전한 뒤, 같은 한글 ML Kit 모델로 한 번 읽은 결과를 실제 화면 좌표로 복원합니다. 학습형 행동 AI는 포함하지 않습니다.
+++31차의 캡처 복구·작은 글자 확대와 매크로 기능을 유지하고, 포함 검색과 화면 배치를 수정합니다. 학습형 행동 AI는 포함하지 않습니다.
++ 
++-| 구성 | 현재 동작 | 범위 |
+++| 기능 | 32차 동작 | 제한 |
++ |---|---|---|
++-| 인식 | 영역+문맥 확대 후 단일 Korean OCR | 영역이 넓으면 확대 목표4M픽셀까지, 최대2배 |
++-| 우선 영역 | 모든 지정 영역의 합집합으로1캡처·1추론 공유 | 같은 글자 순번은 원래 화면 기준 |
++-| 원문 | 대소문자·공백·문자 그대로 비교 | Adobe와 어도비 구분·붙은 단어 일부 선택 거절 |
++-| 제어 | 이전 세대/일시정지 결과 폐기·정지·새 글자로 시작 | 미평가 영역을 글자 없음으로 단정하지 않음 |
++-| 복구 | 확대 메모리 부족 시 살아 있는 같은 원본으로1회 인식 | 새 캡처나 추가 추론 큐를 만들지 않음 |
++-| 화면·기능 | 30차 팔레트·글꼴·간격·하단위젯·22동작·반복·분기 유지 | 이번 차수는 인식 입력과 좌표 경로 수정 |
+++| 글자 검색 | 입력 글자가 화면 문구 안에 있으면 찾음. 공백·줄바꿈·대소문자 정규화 | Adobe는 AdobePro 안에서도 찾지만 어도비로 번역하지 않음 |
+++| 터치 좌표 | OCR에서 검색한 문자 구간의 좌표를 사용 | 인식한 원문·글자 좌표가 없는 이미지는 보장할 수 없음 |
+++| 기존 매크로 | 녹화 좌표·제스처·반복·분기와 명시한 글자 동작 유지 | 모든 동작에 새 OCR 확인을 강제하지 않음 |
+++| 화면 | 네이비·옐로우, 벡터 궤적 로고, 균일한 여러 줄 칩과 설정 행 | OS 글꼴·화면 크기에 따라 줄바꿈 |
+++| 제어 | 실행 중에도 로고를 누르면 전체 접기/펼치기 | 접은 상태에는 로고 하나만 표시 |
+++| 페이지 | 설정 창 복귀와 Activity 재생성에서 탭·스크롤 보존 | 각 탭의 현재 스크롤 위치 유지 |
+++| 인식 처리 | 단일 캡처·단일 Korean ML Kit OCR, 31차 OcrInput 유지 | 픽셀 확대가 지워진 획을 복원하지 않음 |
++ 
++-[빌드 방법](빌드방법.txt) · [현재 검사 결과](../검증_결과.md) · [기존 구현 참고](docs/28차_Astryx_계획.md)
+++[빌드 방법](빌드방법.txt) · [이번 차수 검사 결과](../검증_결과.md)
++ 
++-확대는 이미 사라진 획을 복원하지 않습니다. 좁고 정확한 탐지 영역이 전체 화면보다 처리할 픽셀이 적습니다. 확대 목표4M은 원본이4M을 넘으면 축소한다는 의미가 아니며, 이 경우 원본 해상도를 유지합니다. 원본+출력+모델 메모리와 전체 지연은 장치별로 다릅니다. 모든 이미지의100%인식·수년 무중단을 보장하지 않습니다. 실행 수치와 한계는 이번 차수 결과를 확인합니다.
++-
++-Rust 도구는 PC 빌드 시 팔레트를 생성합니다. Android OCR 추론은 기존 ML Kit 네이티브 모델을 사용하며 Rust 재작성으로 빨라졌다고 주장하지 않습니다. 소스 내부 과거 차수 이름의 검사는 회귀 구현명이며 이전 실행 결과를 이번 통과 수에 합산하지 않습니다.
+++전체 이미지의 100% 인식이나 수년 무중단을 보장하지 않습니다. 전용 Android 12 장치에서 실제 실행한 범위만 검사 결과에 기록합니다. 과거 이름이 있는 검사 클래스는 구현 이름이며 과거 실행 수를 이번 결과로 합산하지 않습니다. source/docs의 28차 문서는 과거 구현 참고입니다.
++--- 31차/source/app/build.gradle
+++++ 32차/source/app/build.gradle
++@@ -5,7 +5,7 @@
++ if (signingFile.exists()) { signingFile.withInputStream { signingProps.load(it) } }
++ android { signingConfigs { personal { storeFile rootProject.file(signingDir + '/macro.jks'); storePassword signingProps.getProperty('storePassword', ''); keyAlias 'yunseokmacro'; keyPassword signingProps.getProperty('storePassword', '') } }
++  namespace 'kr.yunseok.touchmacro'; compileSdk 35
++- defaultConfig { applicationId 'kr.yunseok.touchmacro'; minSdk 30; targetSdk 35; versionCode 31; versionName '3.1.0'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'; testProguardFiles 'test-proguard-rules.pro' }
+++ defaultConfig { applicationId 'kr.yunseok.touchmacro'; minSdk 30; targetSdk 35; versionCode 32; versionName '3.2.0'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'; testProguardFiles 'test-proguard-rules.pro' }
++  // 휴대전화용은 ARM64, PC용은 ARM64와 x86_64를 함께 포함합니다.
++  lint { disable 'ChromeOsAbiSupport' }
++  testBuildType 'release'
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Control28Test.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Control28Test.java
++@@ -37,7 +37,7 @@
++   Rect[] target={null};h.main(()->target[0]=h.bounds(h.entry));h.tap(target[0].exactCenterX(),target[0].exactCenterY());h.waitFor(()->touches.get()==1,3000,"위젯 바깥 터치 차단");
++   control("진행 상세 펼치기");assertTrue(Ui.prefs(h.a).getBoolean("hud_expanded",false));h.screenshot("28_run_expanded.png");
++   assertNull("하단 일시정지 제거",desc("진행 창 일시정지"));assertNull("하단 정지 제거",desc("진행 창 정지"));assertNotNull("하단 글자 편집",desc("인식할 글자 바로 변경"));control("진행 상세 접기");assertFalse(Ui.prefs(h.a).getBoolean("hud_expanded",true));
++-  control("정지");h.waitFor(()->!h.svc.running,2000,"상단 정지 실패");
+++  control("PXE 컨트롤 펼치기 · 길게 눌러 정지");control("정지");h.waitFor(()->!h.svc.running,2000,"상단 정지 실패");
++  }
++  @Test public void macroTapPassesThroughHudAtSamePosition()throws Exception{
++   AtomicInteger touches=new AtomicInteger();h.main(()->{h.entry.setOnClickListener(v->touches.incrementAndGet());h.svc.start(waiting(15,60000));});h.waitFor(()->h.find("1/15")!=null,5000,"진행 위젯 없음");
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlDiagnostics.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlDiagnostics.java
++@@ -31,6 +31,7 @@
++         for(int i=0;i<node.getChildCount();i++){AccessibilityNodeInfo child=node.getChild(i);try{AccessibilityNodeInfo found=stopNode(child);if(found!=null)return found;}finally{if(child!=null)child.recycle();}}
++         return null;
++     }
+++    static void expandControls(GuidedFlowTest h){h.main(()->{try{FloatingController c=h.svc.controller();c.show();if(c.isCollapsed()){ViewGroup panel=(ViewGroup)field(c,"panel");((ViewGroup)panel.getChildAt(0)).getChildAt(0).performClick();}}catch(Exception e){throw new AssertionError(e);}});}
++     static boolean stopShown(GuidedFlowTest h){
++         boolean[] shown={false};h.main(()->{try{View stop=stopView((View)field(h.svc.controller(),"panel"));shown[0]=stop!=null&&stop.isShown();}catch(Exception error){throw new RuntimeException(error);}});return shown[0];
++     }
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlVisibilityTest.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlVisibilityTest.java
++@@ -25,10 +25,11 @@
++     }
++     Macro macro(){Macro m=new Macro();m.name="정지 컨트롤 표시 검사";m.startDelay=0;m.maxMinutes=0;Step step=new Step("TEXT_WAIT");step.text="진단 화면에 없는 글자";step.source="ACCESS";step.waitForever=true;step.immediate=true;step.timeout=0;step.after=0;m.steps.add(step);return m;}
++     void assertStopAndClick(String name){
+++        ControlDiagnostics.expandControls(h);
++         long deadline=SystemClock.elapsedRealtime()+3000;
++         while(!ControlDiagnostics.stopShown(h)&&SystemClock.elapsedRealtime()<deadline)SystemClock.sleep(50);
++         String evidence=ControlDiagnostics.capture(h,name);assertTrue("실제 정지 뷰가 보이지 않습니다\n"+evidence,ControlDiagnostics.stopShown(h));
++-        AccessibilityNodeInfo button=h.find("■");assertNotNull("정지 접근성 노드가 없습니다\n"+evidence,button);assertTrue(evidence,button.isVisibleToUser());
+++        AccessibilityNodeInfo button=ControlDiagnostics.stopNode(h);assertNotNull("정지 접근성 노드가 없습니다\n"+evidence,button);assertTrue(evidence,button.isVisibleToUser());
++         long before=SystemClock.elapsedRealtime();try{assertTrue(evidence,button.performAction(AccessibilityNodeInfo.ACTION_CLICK));}finally{button.recycle();}
++         h.waitFor(()->!h.svc.running,1000,"실제 정지 버튼 중단 실패");assertTrue("정지 버튼 응답이 1초를 넘었습니다",SystemClock.elapsedRealtime()-before<=1000);
++     }
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Design32Test.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Design32Test.java
++@@ -0,0 +1,51 @@
+++package kr.yunseok.touchmacro;
+++
+++import android.app.*;import android.view.*;import android.widget.*;import android.graphics.*;
+++import androidx.test.ext.junit.runners.AndroidJUnit4;
+++import java.lang.reflect.*;import java.util.*;
+++import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Assert.*;
+++
+++/** 사용자에게 보이는 측정값·복귀 위치를 실제 Android 레이아웃에서 확인한다. */
+++@RunWith(AndroidJUnit4.class) public class Design32Test {
+++ final GuidedFlowTest h=new GuidedFlowTest();String savedWords;int savedTheme;
+++ @Before public void boot()throws Exception{h.boot();savedWords=Ui.prefs(h.a).getString("target_words","[]");savedTheme=Ui.prefs(h.a).getInt("theme",0);h.main(()->{SetupFlow.finished(h.a);h.svc.controller().close();});}
+++ @After public void end(){h.main(()->{for(View root:android.view.inspector.WindowInspector.getGlobalWindowViews()){Button cancel=root.findViewById(android.R.id.button2);Button done=root.findViewById(android.R.id.button1);if(root.isShown()&&cancel!=null)cancel.performClick();else if(root.isShown()&&done!=null)done.performClick();}Ui.prefs(h.a).edit().putString("target_words",savedWords).putInt("theme",savedTheme).commit();});h.end();}
+++ void invoke(String name){try{Method m=MainActivity.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(h.a);}catch(Exception e){throw new AssertionError(e);}}
+++ void tab(int n){try{Field f=MainActivity.class.getDeclaredField("tab");f.setAccessible(true);f.set(h.a,n);invoke("render");}catch(Exception e){throw new AssertionError(e);}}
+++ TextView text(View v,String s){if(v instanceof TextView&&s.contentEquals(((TextView)v).getText()))return (TextView)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){TextView t=text(((ViewGroup)v).getChildAt(i),s);if(t!=null)return t;}return null;}
+++ <T> T first(View v,Class<T> cls){if(cls.isInstance(v))return cls.cast(v);if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){T found=first(((ViewGroup)v).getChildAt(i),cls);if(found!=null)return found;}return null;}
+++ void measure(View v,int width){v.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));v.layout(0,0,width,v.getMeasuredHeight());}
+++ @Test public void mixedLineShortcutsShareTopBottomAndTextFits(){h.main(()->{
+++  Ui.prefs(h.a).edit().putString("target_words","[\"짧게\",\"교육용번들\\nAdobe 15\",\"English 123\"]").commit();LinearLayout host=new LinearLayout(h.a);TargetWords.fillShortcuts(h.a,host,()->{});measure(host,Ui.dp(h.a,300));
+++  HorizontalScrollView scroll=first(host,HorizontalScrollView.class);ViewGroup row=(ViewGroup)scroll.getChildAt(0);assertEquals(3,row.getChildCount());View a=row.getChildAt(0),b=row.getChildAt(1);
+++  assertEquals("한 줄과 두 줄 단축키 위 정렬",a.getTop(),b.getTop());assertEquals("한 줄과 두 줄 단축키 아래 정렬",a.getBottom(),b.getBottom());
+++  for(int i=0;i<row.getChildCount();i++){TextView t=(TextView)row.getChildAt(i);assertTrue(t.getLayout().getLineBottom(t.getLayout().getLineCount()-1)<=t.getHeight()-t.getCompoundPaddingTop()-t.getCompoundPaddingBottom()+1);}
+++ });}
+++ @Test public void watchRowsAreAlignedWithoutDividerChildrenOrRemovedHint(){h.main(()->tab(4));h.in.waitForIdleSync();h.main(()->{
+++  View root=h.a.getWindow().getDecorView();assertNull(text(root,"목록 탐지"));assertNotNull(text(root,"찾을 글자"));assertNull(text(root,"완료 후 10분 대기 · 새로고침 10초"));assertNull(text(root,"글자나 설정을 바꾼 뒤 다시 시작할 수 있습니다."));TextView a=text(root,"글자 · 매크로 설정"),b=text(root,"탐지 영역"),c=text(root,"실행 매크로");assertNotNull(a);assertNotNull(b);assertNotNull(c);
+++  View ra=(View)a.getParent().getParent(),rb=(View)b.getParent().getParent(),rc=(View)c.getParent().getParent();assertEquals(ra.getLeft(),rb.getLeft());assertEquals(ra.getRight(),rc.getRight());assertEquals(ra.getHeight(),rb.getHeight());assertEquals(rb.getHeight(),rc.getHeight());
+++  ViewGroup group=(ViewGroup)ra.getParent();for(int i=0;i<group.getChildCount();i++)assertTrue("설정 박스 밑 별도 구분선 없음",group.getChildAt(i).getClass()!=View.class);
+++ });}
+++ @Test public void rerenderAndResumeKeepCurrentScrollPosition(){
+++  h.main(()->{Macro m=new Macro();for(int i=0;i<18;i++)m.steps.add(new Step("TAP"));try{Field f=MainActivity.class.getDeclaredField("macro");f.setAccessible(true);f.set(h.a,m);}catch(Exception e){throw new AssertionError(e);}tab(1);});h.in.waitForIdleSync();
+++  final int[] before={0};h.main(()->{ScrollView s=first(h.a.getWindow().getDecorView(),ScrollView.class);s.scrollTo(0,Ui.dp(h.a,230));before[0]=s.getScrollY();assertTrue(before[0]>0);invoke("render");});h.in.waitForIdleSync();
+++  h.main(()->assertEquals("同 탭 재구성 위치 보존",before[0],first(h.a.getWindow().getDecorView(),ScrollView.class).getScrollY()));
+++ }
+++ @Test public void controlAndAccessibilityDialogsDoNotMoveSettingsPage(){
+++  h.main(()->tab(3));h.in.waitForIdleSync();final int[] y={0};h.main(()->{ScrollView s=first(h.a.getWindow().getDecorView(),ScrollView.class);s.scrollTo(0,Ui.dp(h.a,24));y[0]=s.getScrollY();invoke("controlSettings");});h.in.waitForIdleSync();
+++  h.main(()->{for(View r:android.view.inspector.WindowInspector.getGlobalWindowViews()){Button b=r.findViewById(android.R.id.button1);if(r.isShown()&&b!=null)b.performClick();}});h.in.waitForIdleSync();h.main(()->{assertEquals(y[0],first(h.a.getWindow().getDecorView(),ScrollView.class).getScrollY());invoke("accessibility");});h.in.waitForIdleSync();
+++  h.main(()->{for(View r:android.view.inspector.WindowInspector.getGlobalWindowViews()){Button b=r.findViewById(android.R.id.button2);if(r.isShown()&&b!=null)b.performClick();}});h.in.waitForIdleSync();h.main(()->assertEquals(y[0],first(h.a.getWindow().getDecorView(),ScrollView.class).getScrollY()));
+++ }
+++ @Test public void primaryPaletteHasReadableNavyTextOnYellowAndBothThemes(){h.main(()->{for(int theme:new int[]{1,2}){Ui.prefs(h.a).edit().putInt("theme",theme).commit();assertTrue("강조 버튼 글자 대비",contrast(Ui.onAccent(h.a),Ui.accent(h.a))>=4.5);assertTrue("본문 대비",contrast(Ui.ink(h.a),Ui.bg(h.a))>=7);}});}
+++ @Test public void runningControllerFoldsEveryButtonIntoLogo(){h.main(()->{try{
+++  FloatingController ctl=h.svc.controller();h.svc.running=true;ctl.show();ctl.minimize();Field f=FloatingController.class.getDeclaredField("panel");f.setAccessible(true);ViewGroup panel=(ViewGroup)f.get(ctl);ViewGroup row=(ViewGroup)panel.getChildAt(0);assertEquals("실행 중에도 접으면 로고 하나만",1,row.getChildCount());row.getChildAt(0).performClick();panel=(ViewGroup)f.get(ctl);row=(ViewGroup)panel.getChildAt(0);assertEquals("다시 누르면 전체 컨트롤",4,row.getChildCount());row.getChildAt(0).performClick();panel=(ViewGroup)f.get(ctl);assertEquals(1,((ViewGroup)panel.getChildAt(0)).getChildCount());h.svc.running=false;ctl.close();
+++ }catch(Exception e){h.svc.running=false;throw new AssertionError(e);}});}
+++ @Test public void tallWatchRowsStayInsideTheirParent(){h.main(()->tab(4));h.in.waitForIdleSync();h.main(()->{TextView caption=text(h.a.getWindow().getDecorView(),"실행 매크로");ViewGroup row=(ViewGroup)caption.getParent().getParent();ViewGroup group=(ViewGroup)row.getParent();TextView detail=(TextView)((ViewGroup)caption.getParent()).getChildAt(1);detail.setText("아주 긴 이름을 가진 매크로를 여러 줄로 보여 주어도 세 개의 상자가 같은 높이로 화면 안에 배치되어야 합니다");measure(group,Ui.dp(h.a,250));int height=group.getChildAt(0).getHeight();int bottom=0;for(int i=0;i<group.getChildCount();i++){View child=group.getChildAt(i);assertEquals(height,child.getHeight());assertTrue("이전 행과 겹치지 않음",child.getTop()>=bottom);assertTrue("상자 아래가 부모 밖으로 나가지 않음",child.getBottom()<=group.getHeight());bottom=child.getBottom();}});}
+++ @Test public void recreationKeepsSettingsTabAndScroll()throws Exception{
+++  h.main(()->{Macro macro=new Macro();macro.name="화면 복원 검증";for(int i=0;i<18;i++)macro.steps.add(new Step("TAP"));Store.save(h.a,macro);try{Field f=MainActivity.class.getDeclaredField("macro");f.setAccessible(true);f.set(h.a,macro);}catch(Exception e){throw new AssertionError(e);}tab(1);});h.in.waitForIdleSync();final int[] y={0};final MainActivity previous=h.a;
+++  h.main(()->{ScrollView scroll=first(h.a.getWindow().getDecorView(),ScrollView.class);scroll.scrollTo(0,Ui.dp(h.a,36));y[0]=scroll.getScrollY();assertTrue(y[0]>0);h.a.recreate();});
+++  h.waitFor(()->{h.main(()->{for(android.app.Activity candidate:androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED))if(candidate instanceof MainActivity&&candidate!=previous)h.a=(MainActivity)candidate;});return h.a!=previous;},6000,"새 Activity 복원");h.in.waitForIdleSync();h.main(()->{try{Field f=MainActivity.class.getDeclaredField("tab");f.setAccessible(true);assertEquals(1,f.getInt(h.a));assertEquals("첫 onResume에서도 스크롤 보존",y[0],first(h.a.getWindow().getDecorView(),ScrollView.class).getScrollY());}catch(Exception e){throw new AssertionError(e);}});
+++ }
+++ double lum(int c){double sum=0;int[] a={Color.red(c),Color.green(c),Color.blue(c)};double[] w={.2126,.7152,.0722};for(int i=0;i<3;i++){double n=a[i]/255.;sum+=w[i]*(n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4));}return sum;}
+++ double contrast(int a,int b){double x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+++}
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/DesignMatrix32Test.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/DesignMatrix32Test.java
++@@ -0,0 +1,22 @@
+++package kr.yunseok.touchmacro;
+++import android.app.*;import android.view.*;import android.widget.*;import android.text.Layout;import android.content.*;
+++import androidx.test.ext.junit.runners.AndroidJUnit4;import androidx.test.platform.app.InstrumentationRegistry;
+++import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Assert.*;import java.lang.reflect.*;
+++@RunWith(AndroidJUnit4.class) public class DesignMatrix32Test {
+++ final GuidedFlowTest h=new GuidedFlowTest();String words;int theme;MainActivity a;
+++ @Before public void boot()throws Exception{h.boot();words=Ui.prefs(h.a).getString("target_words","[]");theme=Ui.prefs(h.a).getInt("theme",0);int mode=Integer.parseInt(InstrumentationRegistry.getArguments().getString("designTheme","1"));h.main(()->{SetupFlow.finished(h.a);Ui.prefs(h.a).edit().putInt("theme",mode).putString("target_words","[\"Adobe\",\"교육용번들\\n다음 목록\",\"12345\",\"긴 이름을 가진 자주 쓰는 글자\"]").commit();Macro m=new Macro();m.name="내 매크로";Step s=new Step("TEXT_TAP");s.text="다음";m.steps.add(s);m.steps.add(new Step("TAP"));m.steps.add(new Step("BACK"));Store.save(h.a,m);WatchConfig p=WatchStore.load(h.a);p.rule.text="Adobe 교육용번들";p.repetitions=15;p.macroName=m.name;WatchStore.save(h.a,p);h.svc.controller().close();});a=(MainActivity)h.in.startActivitySync(new Intent(h.in.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));h.a=a;h.in.waitForIdleSync();h.main(()->h.svc.controller().close());}
+++ @After public void end(){h.main(()->{closeDialog();Ui.prefs(a).edit().putInt("theme",theme).putString("target_words",words).commit();h.svc.controller().close();});h.end();}
+++ void call(String name){try{Method m=MainActivity.class.getDeclaredMethod(name);m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new AssertionError(e);}}
+++ void tab(int t){try{Field f=MainActivity.class.getDeclaredField("tab");f.setAccessible(true);f.set(a,t);call("render");}catch(Exception e){throw new AssertionError(e);}}
+++ void closeDialog(){for(View r:android.view.inspector.WindowInspector.getGlobalWindowViews()){Button cancel=r.findViewById(android.R.id.button2),done=r.findViewById(android.R.id.button1);if(r.isShown()&&cancel!=null)cancel.performClick();else if(r.isShown()&&done!=null)done.performClick();}}
+++ void check(View v){if(v.getVisibility()!=View.VISIBLE)return;if(v instanceof TextView){TextView t=(TextView)v;Layout l=t.getLayout();if(l!=null&&t.length()>0&&t.getHeight()>0){int n=Math.min(l.getLineCount(),t.getMaxLines());if(n>0)assertTrue("글자 세로 잘림: "+t.getText(),l.getLineBottom(n-1)<=t.getHeight()-t.getCompoundPaddingTop()-t.getCompoundPaddingBottom()+1);}}if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)check(((ViewGroup)v).getChildAt(i));}
+++ String name(){android.content.res.Configuration c=a.getResources().getConfiguration();return "32_"+c.screenWidthDp+"x"+c.screenHeightDp+"_f"+c.fontScale+"_t"+Ui.prefs(a).getInt("theme",0);}
+++ void shot(String suffix)throws Exception{h.in.waitForIdleSync();h.main(()->{for(View r:android.view.inspector.WindowInspector.getGlobalWindowViews())if(r.isShown())check(r);});h.screenshot(name()+"_"+suffix+".png");}
+++ @Test public void allMainPagesDialogsAndOverlayFitCurrentViewport()throws Exception{
+++  for(int t:new int[]{4,1,0,3}){h.main(()->tab(t));shot("page"+t);}
+++  for(String method:new String[]{"themeChoice","controlSettings","accessibility","watchSettings","recognitionSettings","chooseStep"}){h.main(()->call(method));shot(method);h.main(this::closeDialog);h.in.waitForIdleSync();}
+++  h.main(()->{try{Field f=MainActivity.class.getDeclaredField("macro");f.setAccessible(true);Macro m=(Macro)f.get(a);Method edit=MainActivity.class.getDeclaredMethod("edit",Step.class);edit.setAccessible(true);edit.invoke(a,m.steps.get(0));}catch(Exception e){throw new AssertionError(e);}});shot("stepEdit");h.main(this::closeDialog);
+++  h.main(()->{FloatingController ctl=h.svc.controller();ctl.show();ctl.minimize();});shot("collapsed");
+++  h.main(()->{try{Field f=FloatingController.class.getDeclaredField("panel");f.setAccessible(true);ViewGroup panel=(ViewGroup)f.get(h.svc.controller());((ViewGroup)panel.getChildAt(0)).getChildAt(0).performClick();}catch(Exception e){throw new AssertionError(e);}});shot("expanded");
+++ }
+++}
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/KeepAliveLifecycle32Test.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/KeepAliveLifecycle32Test.java
++@@ -0,0 +1,12 @@
+++package kr.yunseok.touchmacro;
+++import android.app.*;import android.os.SystemClock;import androidx.test.ext.junit.runners.AndroidJUnit4;import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Assert.*;
+++@RunWith(AndroidJUnit4.class) public class KeepAliveLifecycle32Test {
+++ final GuidedFlowTest h=new GuidedFlowTest();
+++ @Before public void boot()throws Exception{h.boot();h.main(()->h.svc.controller().close());}
+++ @After public void end(){h.main(()->KeepAliveService.close(h.a));h.end();}
+++ boolean running(){ActivityManager am=(ActivityManager)h.a.getSystemService(android.content.Context.ACTIVITY_SERVICE);for(ActivityManager.RunningServiceInfo s:am.getRunningServices(100))if(s.service.getClassName().equals(KeepAliveService.class.getName()))return true;return false;}
+++ @Test public void pendingForegroundStartCanBeClosedAndReopenedWithoutTimeout(){
+++  h.main(()->{for(int i=0;i<12;i++){KeepAliveService.show(h.a);KeepAliveService.close(h.a);}});SystemClock.sleep(6500);assertFalse("취소한 서비스가 남지 않음",running());
+++  h.main(()->KeepAliveService.show(h.a));h.waitFor(this::running,4000,"서비스 재시작");h.main(()->{for(int i=0;i<12;i++){KeepAliveService.close(h.a);KeepAliveService.show(h.a);}KeepAliveService.close(h.a);});h.waitFor(()->!running(),4000,"서비스 종료");SystemClock.sleep(6500);assertFalse(running());assertFalse(h.a.isDestroyed());
+++ }
+++}
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrStallRecoveryTest.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrStallRecoveryTest.java
++@@ -36,7 +36,7 @@
++         h.end();
++         if(firstText.get()!=null)delayedText.trySetResult(firstText.get());
++         if(screenshotField!=null&&originalScreenshot!=null)screenshotField.set(h.svc,originalScreenshot);
++-        if(recognizerField!=null&&originalRecognizer!=null)recognizerField.set(h.svc,originalRecognizer);
+++        if(recognizerField!=null&&originalRecognizer!=null&&Proxy.isProxyClass(recognizerField.get(h.svc).getClass()))recognizerField.set(h.svc,originalRecognizer);
++     }
++     Field field(String name)throws Exception{Field f=MacroService.class.getDeclaredField(name);f.setAccessible(true);return f;}
++     Step text(){Step s=new Step("TEXT_TAP");s.text="안내 대상";s.match="EXACT";s.source="OCR";s.timeout=0;s.waitForever=true;s.immediate=true;s.after=0;return s;}
++@@ -57,6 +57,26 @@
++         screenshotField.set(h.svc,(MacroService.ScreenshotSource)(executor,callback)->{
++             if(captures.incrementAndGet()==1){firstCapture=callback;firstExecutor=executor;}else originalScreenshot.take(executor,callback);
++         });
+++    }
+++    @Test public void completedInternalFailureRetriesFreshImageWithoutExtraTouch()throws Exception{
+++        countCaptures();recognizerField.set(h.svc,Proxy.newProxyInstance(TextRecognizer.class.getClassLoader(),new Class<?>[]{TextRecognizer.class},(proxy,method,args)->{
+++            if(method.getName().equals("process")&&recognitions.incrementAndGet()==1)return Tasks.forException(new com.google.mlkit.common.MlKitException("injected internal engine failure",com.google.mlkit.common.MlKitException.INTERNAL));
+++            return method.invoke(originalRecognizer,args);
+++        }));start();h.waitFor(()->!h.svc.running,18000,"OCR 내부 오류 복구");assertEquals(h.svc.logText(),"완료",h.svc.status);assertEquals(2,captures.get());assertEquals(2,recognitions.get());assertEquals(1,taps.get());assertTrue(new ErrorJournal(h.a.getFilesDir()).read().contains("OCR_ENGINE_INTERNAL"));
+++    }
+++    void failEveryRecognition()throws Exception{
+++        countCaptures();recognizerField.set(h.svc,Proxy.newProxyInstance(TextRecognizer.class.getClassLoader(),new Class<?>[]{TextRecognizer.class},(proxy,method,args)->{
+++            if(method.getName().equals("process")){recognitions.incrementAndGet();return Tasks.forException(new com.google.mlkit.common.MlKitException("injected permanent internal failure",com.google.mlkit.common.MlKitException.INTERNAL));}return method.invoke(originalRecognizer,args);
+++        }));
+++    }
+++    @Test public void internalFailureWithSingleCheckDoesNotLoop()throws Exception{
+++        failEveryRecognition();Step s=text();s.waitForever=false;s.timeout=0;Macro m=new Macro();m.startDelay=0;m.steps.add(s);h.main(()->h.svc.start(m));h.waitFor(()->!h.svc.running,4000,"단일 확인 종료");assertEquals(1,recognitions.get());assertEquals(1,captures.get());assertEquals(0,taps.get());
+++    }
+++    @Test public void internalFailureHonorsFiniteDeadlineBeforeFreshCapture()throws Exception{
+++        failEveryRecognition();Step s=text();s.waitForever=false;s.timeout=100;Macro m=new Macro();m.startDelay=0;m.steps.add(s);h.main(()->h.svc.start(m));h.waitFor(()->!h.svc.running,4000,"유한 확인 종료");assertEquals("100ms 뒤 새 캡처 시작 금지",1,captures.get());assertEquals(1,recognitions.get());assertEquals(0,taps.get());
+++    }
+++    @Test public void repeatedInternalFailuresReplaceCompletedClientAndThenRecover()throws Exception{
+++        failEveryRecognition();start();h.waitFor(()->!h.svc.running,18000,"3회 내부 오류 후 엔진 재생성");assertEquals(h.svc.logText(),"완료",h.svc.status);assertEquals(3,recognitions.get());assertEquals(4,captures.get());assertEquals(1,taps.get());assertNotSame(originalRecognizer,recognizerField.get(h.svc));
++     }
++     @Test public void recognitionTimeoutWaitsForOneTaskThenFreshImageRecovers()throws Exception{
++         countCaptures();delayFirstRecognition();start();h.waitFor(()->firstText.get()!=null,18000,"첫 실제 OCR 결과 준비 실패");
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/SearchContains32Test.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/SearchContains32Test.java
++@@ -0,0 +1,21 @@
+++package kr.yunseok.touchmacro;
+++import android.os.SystemClock;import androidx.test.ext.junit.runners.AndroidJUnit4;import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Assert.*;
+++@RunWith(AndroidJUnit4.class) public class SearchContains32Test {
+++ final GuidedFlowTest h=new GuidedFlowTest();volatile int taps;
+++ @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->{h.entry.setAllCaps(false);h.entry.setTextSize(24);h.entry.setContentDescription("Adobe");h.entry.setText("어도비");h.entry.setOnClickListener(v->taps++);h.svc.controller().minimize();});}
+++ @After public void end(){h.end();}
+++ void verify(String source)throws Exception{
+++  Macro m=new Macro();m.name="포함 검색";m.startDelay=0;m.maxMinutes=0;Step s=new Step("TEXT_TAP");s.text="Adobe";s.source=source;s.match="EXACT";s.ignoreSpaces=false;s.ignoreCase=false;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
+++  h.main(()->h.svc.start(m));SystemClock.sleep(1500);assertEquals("어도비/접근성 설명으로 Adobe를 대신하지 않음",0,taps);
+++  h.main(()->h.entry.setText("AdobePro Creative 15"));h.waitFor(()->!h.svc.running,12000,"긴 문구 안 Adobe 포함 검색");assertEquals(1,taps);
+++  h.main(()->{h.entry.setText("상품 교육용 번들 15개");s.text="교육용번들";h.svc.start(m);});h.waitFor(()->!h.svc.running,12000,"한글 공백 포함 검색");assertEquals(2,taps);
+++  h.main(()->{h.entry.setText("주문 번호 12345개");s.text="12345";h.svc.start(m);});h.waitFor(()->!h.svc.running,12000,"숫자 포함 검색");assertEquals(3,taps);
+++ }
+++ @Test public void visibleScreenTextFindsSubstringWithLegacyExactSetting()throws Exception{verify("ACCESS");}
+++ @Test public void ocrFindsSubstringWithLegacyExactSetting()throws Exception{verify("OCR");}
+++ @Test public void ocrTouchesOnlyMatchedGlyphsInsideLongLine()throws Exception{
+++  final android.graphics.RectF expected=new android.graphics.RectF();final int[] wrong={0};
+++  h.main(()->{android.view.View canvas=new android.view.View(h.a){final android.graphics.Paint p=new android.graphics.Paint(3);@Override protected void onDraw(android.graphics.Canvas c){c.drawColor(android.graphics.Color.WHITE);p.setColor(android.graphics.Color.BLACK);p.setTypeface(getResources().getFont(R.font.nanum_gothic_bold));p.setTextSize(Ui.dp(h.a,20));String prefix="Order 123456789 ";float x=Ui.dp(h.a,24),y=Ui.dp(h.a,110);expected.set(x+p.measureText(prefix)-Ui.dp(h.a,3),y+p.ascent()-Ui.dp(h.a,3),x+p.measureText(prefix+"Adobe")+Ui.dp(h.a,3),y+p.descent()+Ui.dp(h.a,3));c.drawText(prefix+"AdobePro bundle",x,y,p);} @Override public boolean performClick(){return super.performClick();}};canvas.setOnTouchListener((v,e)->{if(e.getAction()==android.view.MotionEvent.ACTION_UP){v.performClick();if(expected.contains(e.getX(),e.getY()))taps++;else wrong[0]++;}return true;});h.a.setContentView(canvas);h.svc.controller().minimize();});h.in.waitForIdleSync();
+++  Macro m=new Macro();m.startDelay=0;Step s=new Step("TEXT_TAP");s.source="OCR";s.text="Adobe";s.timeout=5000;s.immediate=true;s.after=0;m.steps.add(s);h.main(()->h.svc.start(m));h.waitFor(()->!h.svc.running,12000,"긴 줄의 일부 글자 터치");assertEquals(1,taps);assertEquals("문구 전체 중심/다른 글자 터치 없음",0,wrong[0]);
+++ }
+++}
++--- 31차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ServiceLifecycleTest.java
+++++ 32차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ServiceLifecycleTest.java
++@@ -22,7 +22,7 @@
++     }
++     @After public void end(){h.end();}
++     Macro macro(){Macro m=new Macro();m.name="접근성 연결 수명 검사";m.startDelay=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=600000;s.after=0;m.steps.add(s);return m;}
++-    void start(){h.main(()->h.svc.start(macro()));h.waitFor(()->ControlDiagnostics.stopShown(h),3000,"실행 중 정지 컨트롤 표시 실패");}
+++    void start(){h.main(()->h.svc.start(macro()));ControlDiagnostics.expandControls(h);h.waitFor(()->ControlDiagnostics.stopShown(h),3000,"실행 중 정지 컨트롤 표시 실패");}
++     boolean shown(FloatingController c){boolean[] value={false};h.main(()->value[0]=c.shown());return value[0];}
++     void oldCallbacks(FloatingController c){h.main(()->{c.show();c.refresh();c.update();});}
++     void reconnect()throws Exception{
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java
++@@ -52,16 +52,15 @@
++   Context c=ctx();LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(0,0,0,0);box.setBackground(Ui.outline(c,Ui.card(c),12));box.setElevation(dp(2));box.setAlpha(Ui.prefs(owner).getInt("opacity",95)/100f);
++   LinearLayout r=row(box);
++   ImageButton logo=new ImageButton(c);logo.setImageResource(R.drawable.ic_macro);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setPadding(scaled(4),scaled(4),scaled(4),scaled(4));logo.setBackgroundColor(Color.TRANSPARENT);
++-  logo.setContentDescription(collapsed?"PXE 컨트롤 펼치기 · 길게 눌러 정지":"PXE 컨트롤 바로 접기");r.addView(logo,new LinearLayout.LayoutParams(scaled(48),scaled(48)));
+++  logo.setContentDescription(collapsed?"PXE 컨트롤 펼치기 · 길게 눌러 정지":"PXE 컨트롤 바로 접기");r.addView(logo,new LinearLayout.LayoutParams(scaled(44),scaled(44)));
++   logo.setOnClickListener(v->{if(recording){toast("녹화를 먼저 끝내세요");return;}collapsed=!collapsed;refresh();});logo.setOnLongClickListener(v->{owner.stop();return true;});drag(logo);
++   if(!collapsed||recording){
++    play=button(r,recording?"완료":!owner.running?"▶":owner.paused?"▶":"Ⅱ",()->{if(recording){endRecording();return;}if(owner.running)owner.togglePause();else try{startDetection();}catch(Exception e){toast(e.getMessage());}});
++-   updatePlay();play.setTextSize(recording?10:17);play.setTextColor(Ui.accent(c));
+++   updatePlay();play.setTextSize(recording?10:17);play.setTextColor(Ui.accentInk(c));
++    Button stop=button(r,"■",()->{owner.stop();if(recording)endRecording();});stop.setContentDescription("정지");stop.setTextSize(17);Ui.controlIcon(stop,R.drawable.pxe_control_stop);
++-   Button more=button(r,"⋮",()->{if(recording){endRecording();return;}moreMenu();});more.setTextSize(22);more.setContentDescription(recording?"녹화 끝내기":"컨트롤 더보기");
+++   Button more=button(r,"⋮",()->{if(recording){endRecording();return;}moreMenu();});Ui.controlIcon(more,R.drawable.pxe_more);more.setContentDescription(recording?"녹화 끝내기":"컨트롤 더보기");
++   }
++-  if(collapsed&&!recording&&owner.running){play=button(r,owner.paused?"▶":"Ⅱ",owner::togglePause);updatePlay();play.setTextSize(17);play.setTypeface(android.graphics.Typeface.DEFAULT);Button stop=button(r,"■",owner::stop);stop.setContentDescription("정지");stop.setTextSize(17);Ui.controlIcon(stop,R.drawable.pxe_control_stop);stop.setTextColor(Ui.accent(c));}
++-  params=layout(collapsed&&!recording?scaled(owner.running?144:48):scaled(192),scaled(48),true);int[] s=owner.size();params.x=Math.max(0,Math.min(s[0]-params.width,Ui.prefs(owner).getInt("panel_x",dp(6))));params.y=Math.max(dp(30),Math.min(s[1]-scaled(60),Ui.prefs(owner).getInt("panel_y",dp(95))));
+++  params=layout(collapsed&&!recording?scaled(44):scaled(176),scaled(44),true);int[] s=owner.size();params.x=Math.max(0,Math.min(s[0]-params.width,Ui.prefs(owner).getInt("panel_x",dp(6))));params.y=Math.max(dp(30),Math.min(s[1]-scaled(60),Ui.prefs(owner).getInt("panel_y",dp(95))));
++   panel=box;Ui.font(box);updatePlay();
++   // 시스템의 토큰 제거가 해제 콜백보다 먼저 도착하면 해당 연결을 종료합니다.
++   try{wm.addView(panel,params);}catch(WindowManager.BadTokenException error){panel=null;status=null;play=null;owner.overlayTokenInvalid(error);return;}
++@@ -80,7 +79,7 @@
++   case 6:try{owner.start(Store.load(owner));minimize();}catch(Exception e){toast(e.getMessage());}break;}});
++  }
++  private LinearLayout row(LinearLayout b){LinearLayout r=new LinearLayout(ctx());b.addView(r);return r;}
++- private Button button(LinearLayout r,String text,Runnable action){Button b=Ui.button(ctx(),text);b.setTextSize(10);b.setPadding(0,0,0,0);b.setBackgroundColor(Color.TRANSPARENT);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,scaled(48),1);p.setMargins(0,0,0,0);r.addView(b,p);b.setOnClickListener(v->action.run());return b;}
+++ private Button button(LinearLayout r,String text,Runnable action){Button b=Ui.button(ctx(),text);b.setTextSize(10);b.setPadding(0,0,0,0);b.setBackgroundColor(Color.TRANSPARENT);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,scaled(44),1);p.setMargins(0,0,0,0);r.addView(b,p);b.setOnClickListener(v->action.run());return b;}
++  @android.annotation.SuppressLint("ClickableViewAccessibility") private void drag(View v){v.setOnTouchListener(new View.OnTouchListener(){float sx,sy;int ox,oy;boolean moved;public boolean onTouch(View view,MotionEvent e){if(e.getActionMasked()==MotionEvent.ACTION_DOWN){sx=e.getRawX();sy=e.getRawY();ox=params.x;oy=params.y;moved=false;return false;}if(e.getActionMasked()==MotionEvent.ACTION_MOVE){moved|=Math.abs(e.getRawX()-sx)+Math.abs(e.getRawY()-sy)>dp(5);if(moved){int[] s=owner.size();params.x=Math.max(0,Math.min(s[0]-params.width,ox+(int)(e.getRawX()-sx)));params.y=Math.max(dp(24),Math.min(s[1]-Math.max(scaled(44),panel==null?scaled(44):panel.getHeight()),oy+(int)(e.getRawY()-sy)));if(panel!=null)wm.updateViewLayout(panel,params);return true;}}if(e.getActionMasked()==MotionEvent.ACTION_UP){Ui.prefs(owner).edit().putInt("panel_x",params.x).putInt("panel_y",params.y).apply();if(moved)return true;return false;}return false;}});}
++  public boolean prepareGesture(JSONArray strokes,int width,int height){
++   RectF box=panel==null||params==null||panel.getVisibility()!=View.VISIBLE?null:new RectF(params.x,params.y,params.x+panel.getWidth(),params.y+panel.getHeight());RectF hudBox=hud==null?null:hud.touchBounds();if(box==null&&hudBox==null)return false;
++@@ -120,7 +119,7 @@
++   else{if(mode==1){step.type="TEXT_CHECK";step.failure="STOP";}Macro macro=new Macro();macro.name="PXE 글자 모드";macro.startDelay=600;macro.maxMinutes=3;macro.steps.add(step);macro.validate();owner.restartWord(macro);}
++   if(!Ui.prefs(owner).edit().putString("word",text).putString("watch_config",watch.json().toString()).putBoolean("word_back",back).commit())throw new IllegalStateException("찾을 글자를 저장하지 못했습니다");
++  }
++- public static Step wordStep(Context c){Step s=new Step("TEXT_TAP");s.text=Ui.prefs(c).getString("word","확인");s.source=Ui.prefs(c).getString("word_source","AUTO");s.match="EXACT";s.ignoreSpaces=false;s.ignoreCase=false;s.failure=Ui.prefs(c).getBoolean("word_back",true)?"BACK_RETRY":"STOP";s.timeout=Ui.prefs(c).getInt("word_timeout",2000);s.retries=3;s.retryDelay=1000;return s;}
+++ public static Step wordStep(Context c){Step s=new Step("TEXT_TAP");s.text=Ui.prefs(c).getString("word","확인");s.source=Ui.prefs(c).getString("word_source","AUTO");s.match="CONTAINS";s.ignoreSpaces=true;s.ignoreCase=true;s.failure=Ui.prefs(c).getBoolean("word_back",true)?"BACK_RETRY":"STOP";s.timeout=Ui.prefs(c).getInt("word_timeout",2000);s.retries=3;s.retryDelay=1000;return s;}
++  private void actionMenu(){try{readyEdit();choices("동작 추가",new String[]{"화면에서 터치 위치 선택","곡선·멀티터치 한 동작 녹화","글자 찾아 터치","뒤로가기","대기 1초","홈","최근 앱"},i->{try{if(i==0){beginPoint();return;}if(i==1){beginRecording(true,-1);return;}if(i==2){wordDialog();return;}Step s=new Step(i==3?"BACK":i==4?"WAIT":i==5?"HOME":"RECENTS");if(i==4)s.duration=1000;Macro m=Store.load(owner);m.steps.add(s);Store.save(owner,m);refresh();owner.log("동작 추가");}catch(Exception e){toast(e.getMessage());}});}catch(Exception e){toast(e.getMessage());}}
++  private void sequenceDialog(){try{readyEdit();Macro m=Store.load(owner);String[] names=new String[m.steps.size()];for(int i=0;i<names.length;i++)names[i]=(i+1)+" · "+m.steps.get(i).name()+"\n"+m.steps.get(i).detail();choices("현재 동작 · 눌러 편집",names,i->choices((i+1)+"번 동작",new String[]{"여기서부터 실행","위로 이동","아래로 이동","복제","사용/사용 안 함","삭제","이 위치를 다시 녹화"},w->{try{Macro now=Store.load(owner);if(i>=now.steps.size())return;if(w==0){now.startAt=i+1;owner.start(now);return;}if(w==1&&i>0)Collections.swap(now.steps,i,i-1);if(w==2&&i<now.steps.size()-1)Collections.swap(now.steps,i,i+1);if(w==3)now.steps.add(i+1,new Step(now.steps.get(i).json()));if(w==4)now.steps.get(i).enabled=!now.steps.get(i).enabled;if(w==5)now.steps.remove(i);if(w==6){beginRecording(true,i);return;}now.startAt=1;Store.save(owner,now);refresh();}catch(Exception e){toast(e.getMessage());}}));}catch(Exception e){toast(e.getMessage());}}
++  private void saveDialog(){LinearLayout f=form();Macro m=Store.load(owner);EditText name=field(f,"저장 이름",m.name);dialog("현재 매크로 저장",f,"저장",()->{String n=name.getText().toString().trim();if(n.isEmpty())throw new IllegalArgumentException("이름을 입력하세요");m.name=n;Store.put(owner,m);owner.log("저장 완료");});}
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/KeepAliveService.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/KeepAliveService.java
++@@ -4,6 +4,7 @@
++ import android.os.IBinder;
++ public class KeepAliveService extends Service {
++  private static final int ID=20;
+++ private static boolean requested;private static KeepAliveService active;private boolean foreground;
++  public static Notification note(Context c,String status){
++   NotificationManager nm=(NotificationManager)c.getSystemService(NOTIFICATION_SERVICE);nm.createNotificationChannel(new NotificationChannel("nex_control","PXE 화면 위 컨트롤",NotificationManager.IMPORTANCE_LOW));
++   PendingIntent open=PendingIntent.getActivity(c,20,new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
++@@ -11,10 +12,15 @@
++   PendingIntent close=PendingIntent.getBroadcast(c,22,new Intent(c,StopReceiver.class).setAction("CLOSE"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
++   return new Notification.Builder(c,"nex_control").setSmallIcon(R.drawable.ic_stat_nex).setLargeIcon(Ui.brandBitmap(c)).setContentTitle("PXE · 화면 위 컨트롤").setContentText(status).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).addAction(new Notification.Action.Builder(null,"정지",stop).build()).addAction(new Notification.Action.Builder(null,"컨트롤 닫기",close).build()).build();
++  }
++- public static void show(Context c){c.startForegroundService(new Intent(c,KeepAliveService.class));}
+++ public static void show(Context c){if(requested)return;requested=true;try{c.startForegroundService(new Intent(c,KeepAliveService.class));}catch(RuntimeException e){requested=false;throw e;}}
++  public static void update(Context c,String s){((NotificationManager)c.getSystemService(NOTIFICATION_SERVICE)).notify(ID,note(c,s));}
++- public static void close(Context c){c.stopService(new Intent(c,KeepAliveService.class));}
++- @Override public int onStartCommand(Intent i,int flags,int startId){startForeground(ID,note(this,"준비 · 알림에서 정지할 수 있습니다"));return START_NOT_STICKY;}
+++ public static void close(Context c){requested=false;
+++  // 아직 onStartCommand가 오지 않은 foreground 시작 요청은 stopService로 취소하지 않는다.
+++  // 먼저 startForeground를 이행한 뒤 아래 onStartCommand에서 같은 startId를 종료한다.
+++  KeepAliveService service=active;if(service!=null&&service.foreground)service.stopSelf();
+++ }
+++ @Override public void onCreate(){super.onCreate();active=this;}
+++ @Override public int onStartCommand(Intent i,int flags,int startId){startForeground(ID,note(this,"준비 · 알림에서 정지할 수 있습니다"));foreground=true;if(!requested)stopSelfResult(startId);return START_NOT_STICKY;}
++  @Override public IBinder onBind(Intent i){return null;}
++- @Override public void onDestroy(){stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+++ @Override public void onDestroy(){foreground=false;if(active==this)active=null;stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
++ }
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java
++@@ -52,13 +52,13 @@
++     private volatile long pauseStartedAt=0,pausedTotalMs=0;
++     private volatile ExecutionMetrics executionMetrics=new ExecutionMetrics();
++     private final ArrayDeque<String> logs=new ArrayDeque<>();
++-    private TextRecognizer recognizer;
+++    private volatile TextRecognizer recognizer;
++     private int initialW,initialH;private long deadline;
++     private volatile boolean destroyed=false,connected=false;private boolean logUpdateQueued=false;
++     private ErrorJournal errorJournal;
++     private void notification(){if(controller!=null)controller.show();}
++     private void clearNotification(){}
++-    @Override protected void onServiceConnected(){if(controller!=null)controller.dispose();if(recognizer!=null)recognizer.close();connected=true;current=new java.lang.ref.WeakReference<>(this);errorJournal=new ErrorJournal(getFilesDir());wm=(WindowManager)getSystemService(WINDOW_SERVICE);controller=new FloatingController(this);recognizer=TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build());log("접근성 서비스 연결됨");}
+++    @Override protected synchronized void onServiceConnected(){if(controller!=null)controller.dispose();if(recognizer!=null)recognizer.close();connected=true;current=new java.lang.ref.WeakReference<>(this);errorJournal=new ErrorJournal(getFilesDir());wm=(WindowManager)getSystemService(WINDOW_SERVICE);controller=new FloatingController(this);recognizer=TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build());log("접근성 서비스 연결됨");}
++     boolean connectionActive(){return connected&&!destroyed&&get()==this;}
++     private void releaseConnection(String reason){
++         connected=false;if(get()==this)current=new java.lang.ref.WeakReference<>(null);stop();if(controller!=null)controller.dispose();if(!reason.isEmpty())log(reason);
++@@ -77,7 +77,7 @@
++     }
++     @Override public void onInterrupt(){stop();}
++     @Override public void onConfigurationChanged(android.content.res.Configuration cfg){super.onConfigurationChanged(cfg);if(running){stop();log("화면 방향 변경 · 정지");}if(controller!=null){controller.cancelRegion();if(controller.recording)controller.endRecording();controller.refresh();}}
++-    @Override public void onDestroy(){
+++    @Override public synchronized void onDestroy(){
++         destroyed=true;releaseConnection("");if(recognizer!=null)recognizer.close();worker.shutdownNow();screenReader.close();windowReader.close();super.onDestroy();
++     }
++     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
++@@ -344,7 +344,7 @@
++                 }
++                 if(armed){
++                     try{
++-                    watchPhase="글자 찾는 중";Step[] scopes=new Step[areaConfigs.length];for(int i=0;i<scopes.length;i++)scopes[i]=areaConfigs[i].rule;ScanFrame frame=new ScanFrame(p.targetPackage,OcrInput.union(scopes));
+++                    watchPhase="글자 찾는 중";Step[] scopes=new Step[areaConfigs.length];for(int i=0;i<scopes.length;i++)scopes[i]=areaConfigs[i].rule;ScanFrame frame=new ScanFrame(p.targetPackage,OcrInput.union(scopes),true);
++                     long scanRevision=pauseRevision.get();Hit hit=null;int selected=-1;boolean anyBlocked=false;
++                     for(int area=0;area<gates.length;area++){
++                         watchPhase=(area+1)+"순위 확인";recognitionStage("목록 탐지 "+(area+1)+"순위");Hit candidate=find(areaConfigs[area].rule,token,frame);ready(token);
++@@ -359,7 +359,7 @@
++                     if(!p.targetPackage.equals(foregroundPackage(token))){for(WatchGate gate:gates)gate.interruptAbsence();continue;}
++                     watchPhase=anyBlocked?"중복 차단 · 사라짐 대기":"글자 찾는 중";
++                     if(hit!=null){
++-                        ready(token);if(p.tapFound&&!areaConfigs[selected].rule.immediate)hit=find(areaConfigs[selected].rule,token,new ScanFrame(p.targetPackage));ready(token);if(scanRevision!=pauseRevision.get())continue;
+++                        ready(token);if(p.tapFound&&!areaConfigs[selected].rule.immediate)hit=find(areaConfigs[selected].rule,token,new ScanFrame(p.targetPackage,null,true));ready(token);if(scanRevision!=pauseRevision.get())continue;
++                         if(!p.targetPackage.equals(foregroundPackage(token))){for(WatchGate gate:gates)gate.interruptAbsence();continue;}
++                         if(hit!=null){
++                             if(p.preventDuplicate){WatchStore.blocked(this,areaConfigs[selected],true);gates[selected].reserve();}
++@@ -546,8 +546,8 @@
++         }while(true);
++     }
++     private static final class ScanFrame {
++-        final String targetPackage;final Step scope;com.google.mlkit.vision.text.Text text;OcrWordGeometry geometry;OcrInput input;ArrayList<Hit> accessible;
++-        ScanFrame(){this("");}ScanFrame(String targetPackage){this(targetPackage,null);}ScanFrame(String targetPackage,Step scope){this.targetPackage=targetPackage;this.scope=scope;}
+++        final String targetPackage;final Step scope;final boolean continuous;com.google.mlkit.vision.text.Text text;OcrWordGeometry geometry;OcrInput input;ArrayList<Hit> accessible;
+++        ScanFrame(){this("");}ScanFrame(String targetPackage){this(targetPackage,null);}ScanFrame(String targetPackage,Step scope){this(targetPackage,scope,false);}ScanFrame(String targetPackage,Step scope,boolean continuous){this.targetPackage=targetPackage;this.scope=scope;this.continuous=continuous;}
++         boolean covers(Step s){return input==null||input.covers(s);}
++     }
++     private Hit find(Step s,long token)throws Exception{return find(s,token,new ScanFrame());}
++@@ -574,7 +574,7 @@
++         RecognitionRequest(Bitmap bitmap,long revision,ExecutionMetrics measured,java.util.function.LongSupplier clock){this.bitmap=bitmap;this.revision=revision;this.measured=measured;this.clock=clock;}
++         void complete(com.google.mlkit.vision.text.Text text,Exception error){
++             if(!completed.compareAndSet(false,true))return;
++-            try{if(error==null&&text!=null)geometry=OcrWordGeometry.read(text,bitmap);}
+++            try{if(error==null&&text!=null)geometry=null; /* 포함 검색은 픽셀 자간 검사나 추가 OCR을 수행하지 않습니다. */}
++             catch(RuntimeException invalid){android.util.Log.w("PXE_OCR","원본 경계 분석 실패 · 기존 원문 판정 사용",invalid);}
++             finally{measured.endOcr(clock.getAsLong());if(!bitmap.isRecycled())bitmap.recycle();}
++             if(error==null)result.complete(text);else result.completeExceptionally(error);
++@@ -595,11 +595,16 @@
++             catch(ExecutionException e){Throwable cause=e.getCause();throw new IllegalStateException(cause.getMessage(),cause);}
++         }
++     }
+++    private static boolean internalOcrFailure(Throwable error){
+++        for(Throwable cause=error;cause!=null;cause=cause.getCause())if(cause instanceof com.google.mlkit.common.MlKitException&&((com.google.mlkit.common.MlKitException)cause).getErrorCode()==com.google.mlkit.common.MlKitException.INTERNAL)return true;
+++        return false;
+++    }
++     private com.google.mlkit.vision.text.Text recognizeText(long token,String targetPackage,ScanFrame frame,Step rule)throws Exception{
++-        long scanRevision=pauseRevision.get();
+++        long scanRevision=pauseRevision.get(),recognitionStarted=activeTime();int internalFailures=0;
++         try{
++             while(true){
++                 ready(token);
+++                if(internalFailures>0&&!frame.continuous&&!rule.waitForever&&(rule.timeout<=0||activeTime()-recognitionStarted>=rule.timeout))throw new IllegalStateException("설정한 대기 시간 안에 OCR 엔진이 복구되지 않았습니다");
++                 // 중단 후 다시 실행해도 끝나지 않은 인식 뒤에 새 이미지를 쌓지 않습니다.
++                 while(pendingRecognition.get()!=null){requireRecognitionTarget(targetPackage,token);recognitionPhase="OCR 인식 응답 복구 대기 · 계속 미응답이면 접근성을 껐다 켜세요 · 정지 가능";sleep(100,token);}
++                 if(scanRevision!=pauseRevision.get())throw new StaleCapture();
++@@ -612,12 +617,20 @@
++                         try{request.complete(done.isSuccessful()?done.getResult():null,done.isSuccessful()?null:done.isCanceled()?new IllegalStateException("한글 OCR 인식이 취소되었습니다"):done.getException());}
++                         finally{pendingRecognition.compareAndSet(request,null);}
++                     });
++-                }catch(Exception error){request.complete(null,error);pendingRecognition.compareAndSet(request,null);throw error;}
+++                }catch(Exception error){request.complete(null,error);pendingRecognition.compareAndSet(request,null);}
++                 try{
++                     // 대기용 future만 만료시켜 원래 Task의 완료와 이미지 해제는 보존합니다.
++                     com.google.mlkit.vision.text.Text text=awaitRecognition(request,targetPackage,token);
++                     ready(token);if(request.revision!=pauseRevision.get())throw new StaleCapture();frame.geometry=request.geometry;frame.input=input;return text;
++                 }catch(Exception error){
+++                    if(internalOcrFailure(error)){
+++                        internalFailures++;recordError("OCR_ENGINE_INTERNAL",android.util.Log.getStackTraceString(error));
+++                        if(!frame.continuous&&!rule.waitForever&&(rule.timeout<=0||activeTime()-recognitionStarted>=rule.timeout))throw error;
+++                        log("OCR 엔진 일시 오류 · 터치 없이 재인식 "+internalFailures+" · 정지 가능");
+++                        ready(token);if(scanRevision!=pauseRevision.get())throw new StaleCapture();
+++                        if(internalFailures%3==0){synchronized(this){check(token);if(scanRevision!=pauseRevision.get())throw new StaleCapture();TextRecognizer previous=recognizer;recognizer=TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build());previous.close();}}
+++                        long retryWait=Math.min(2000,200L*internalFailures);if(!frame.continuous&&!rule.waitForever&&rule.timeout>0)retryWait=Math.min(retryWait,Math.max(0,rule.timeout-(activeTime()-recognitionStarted)));sleep(retryWait,token);continue;
+++                    }
++                     if(error.getCause()!=null||!"한글 OCR 인식 응답 시간이 초과되었습니다".equals(error.getMessage()))throw error;
++                     recordError("OCR_RECOGNITION_TIMEOUT");log("OCR 인식 응답 지연 · 오래된 결과를 버리고 새 화면으로 복구 대기 · 정지 가능");
++                 }
++@@ -628,24 +641,11 @@
++     private Hit ocrHit(Step s,com.google.mlkit.vision.text.Text t){return ocrHit(s,t,null);}
++     private Hit ocrHit(Step s,com.google.mlkit.vision.text.Text t,OcrWordGeometry geometry){return ocrHit(s,t,geometry,null);}
++     private Hit ocrHit(Step s,com.google.mlkit.vision.text.Text t,OcrWordGeometry geometry,OcrInput input){
++-            TextRules.Prepared rule=TextRules.prepareExact(s.text);
+++            TextRules.Prepared rule=TextRules.prepareSearch(s.text);
++             ArrayList<Hit> candidates=new ArrayList<>();
++-            for(com.google.mlkit.vision.text.Text.TextBlock b:t.getTextBlocks()){
++-                int beforeBlock=candidates.size();
++-                for(com.google.mlkit.vision.text.Text.Line line:b.getLines()){
++-
++-                    if(geometry!=null&&geometry.appendMeasured(line,s.text,candidates))continue;
++-                    boolean elementMatch=false;
++-                    java.util.List<com.google.mlkit.vision.text.Text.Element> elements=line.getElements();
++-                    ArrayList<String> originals=new ArrayList<>(elements.size());for(com.google.mlkit.vision.text.Text.Element element:elements)originals.add(element.getText());
++-                    for(int[] span:TextRules.elementSpans(line.getText(),originals,s.text)){
++-                        Rect box=null;boolean complete=true;
++-                        for(int i=span[0];i<=span[1];i++){Rect part=elements.get(i).getBoundingBox();if(part==null){complete=false;break;}if(box==null)box=new Rect(part);else box.union(part);}
++-                        if(complete&&box!=null){candidates.add(new Hit(box,s.text));elementMatch=true;}
++-                    }
++-                    if(!elementMatch&&line.getBoundingBox()!=null&&rule.matches(line.getText()))candidates.add(new Hit(line.getBoundingBox(),line.getText()));
++-                }
++-                if(candidates.size()==beforeBlock&&(geometry==null||!geometry.measured(b)||s.text.indexOf('\n')>=0)&&b.getBoundingBox()!=null&&(input==null||!input.clippedWord(b.getBoundingBox()))&&rule.matches(b.getText()))candidates.add(new Hit(b.getBoundingBox(),b.getText()));
+++            for(com.google.mlkit.vision.text.Text.TextBlock block:t.getTextBlocks()){
+++                for(com.google.mlkit.vision.text.Text.Line line:block.getLines())appendSearchHits(rule,s.text,line.getText(),line.getElements(),candidates);
+++                {ArrayList<com.google.mlkit.vision.text.Text.Element> elements=new ArrayList<>();for(com.google.mlkit.vision.text.Text.Line line:block.getLines())elements.addAll(line.getElements());appendSearchHits(rule,s.text,block.getText(),elements,candidates);}
++             }
++             if(input!=null)candidates.removeIf(a->input.clippedWord(a.rect));
++             if(input!=null)for(int i=0;i<candidates.size();i++){Hit a=candidates.get(i);candidates.set(i,new Hit(input.screen(a.rect),a.text));}
++@@ -653,9 +653,32 @@
++             candidates.sort(Comparator.comparingInt((Hit a)->a.rect.top).thenComparingInt(a->a.rect.left));
++             return candidates.size()>=s.occurrence?candidates.get(s.occurrence-1):null;
++     }
+++    /** 줄바꿈 검색도 일치한 기호의 범위만 합친다. 블록 전체의 중심으로 추정하지 않는다. */
+++    private void appendSearchHits(TextRules.Prepared rule,String wanted,String content,java.util.List<com.google.mlkit.vision.text.Text.Element> elements,ArrayList<Hit> candidates){
+++        java.util.List<int[]> ranges=rule.spans(content);if(ranges.isEmpty())return;
+++        ArrayList<String> originals=new ArrayList<>();for(com.google.mlkit.vision.text.Text.Element element:elements)originals.add(element.getText());
+++        int[] starts=TextRules.elementStarts(content,originals);
+++        if(starts==null){for(com.google.mlkit.vision.text.Text.Element element:elements)if(rule.matches(element.getText()))appendUniqueHit(candidates,element.getBoundingBox(),wanted);return;}
+++        for(int[] range:ranges){Rect box=null;
+++            for(int i=0;i<elements.size();i++){
+++                com.google.mlkit.vision.text.Text.Element element=elements.get(i);if(starts[i]>=range[1]||starts[i]+element.getText().length()<=range[0])continue;
+++                int offset=starts[i];Rect piece=null;boolean mapped=!element.getSymbols().isEmpty();
+++                for(com.google.mlkit.vision.text.Text.Symbol symbol:element.getSymbols()){
+++                    int length=symbol.getText().length(),end=offset+length;
+++                    if(!element.getText().startsWith(symbol.getText(),offset-starts[i])){mapped=false;break;}
+++                    Rect bounds=symbol.getBoundingBox();if(offset<range[1]&&end>range[0]){if(bounds==null||bounds.isEmpty()){mapped=false;break;}if(piece==null)piece=new Rect(bounds);else piece.union(bounds);}offset=end;
+++                }
+++                if(offset!=starts[i]+element.getText().length())mapped=false;
+++                if(!mapped)piece=element.getBoundingBox();
+++                if(piece!=null&&!piece.isEmpty()){if(box==null)box=new Rect(piece);else box.union(piece);}
+++            }
+++            appendUniqueHit(candidates,box,wanted);
+++        }
+++    }
+++    private void appendUniqueHit(ArrayList<Hit> candidates,Rect box,String wanted){if(box==null||box.isEmpty())return;for(Hit hit:candidates)if(hit.rect.equals(box))return;candidates.add(new Hit(new Rect(box),wanted));}
++     private boolean inside(Step s,Rect r){if(r.isEmpty())return false;double x=r.exactCenterX()*100.0/initialW,y=r.exactCenterY()*100.0/initialH;return x>=s.left&&x<=s.right&&y>=s.top&&y<=s.bottom;}
++     private Hit accessibleHit(Step s,ArrayList<Hit> snapshot){
++-        TextRules.Prepared rule=TextRules.prepareExact(s.text);
+++        TextRules.Prepared rule=TextRules.prepareSearch(s.text);
++         ArrayList<Hit> list=new ArrayList<>();
++         for(Hit h:snapshot)if(inside(s,h.rect)&&rule.matches(h.text)){
++             boolean duplicate=false;for(Hit other:list)if(other.rect.equals(h.rect)){duplicate=true;break;}if(!duplicate)list.add(h);
++--- 31차/source/app/src/main/java/kr/yunseok/touchmacro/MainActivity.java
+++++ 32차/source/app/src/main/java/kr/yunseok/touchmacro/MainActivity.java
++@@ -17,6 +17,7 @@
++     private LinearLayout executionDock;private Button pauseContinue;
++     private String exportText="",exportMime="application/json";
++     private int blue,ink,muted;private int tab=4;
+++    private Ui.PageScroll pageScroll;private boolean pagePositionReady;private int renderedTab=-1;private final android.util.SparseIntArray pagePositions=new android.util.SparseIntArray();
++     private boolean testing=false,shownConnected=false;
++     private final Handler connectionUi=new Handler(Looper.getMainLooper());
++     private final Runnable watchConnection=new Runnable(){public void run(){if(!testing&&shownConnected!=(MacroService.get()!=null))render();if(!testing)updateDock();connectionUi.postDelayed(this,250);}};
++@@ -30,7 +31,11 @@
++         }catch(android.content.pm.PackageManager.NameNotFoundException unavailable){return "PXE";}
++     }
++     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
++-    @Override public void onCreate(Bundle b){setTheme(Ui.theme(this));super.onCreate(b);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);blue=Ui.accent(this);ink=Ui.ink(this);muted=Ui.muted(this);macro=Store.load(this);setTaskDescription(new ActivityManager.TaskDescription("PXE",Ui.brandBitmap(this),Ui.bg(this)));if(getIntent().getBooleanExtra("watch",false))tab=4;else if(getIntent().getBooleanExtra("settings",false))tab=3;render();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},201);}
+++    @Override protected void onSaveInstanceState(Bundle out){
+++        if(pageScroll!=null&&pagePositionReady&&renderedTab>=0)pagePositions.put(renderedTab,pageScroll.getScrollY());out.putInt("pxe_tab",tab);
+++        int[] keys=new int[pagePositions.size()],values=new int[keys.length];for(int i=0;i<keys.length;i++){keys[i]=pagePositions.keyAt(i);values[i]=pagePositions.valueAt(i);}out.putIntArray("pxe_scroll_tabs",keys);out.putIntArray("pxe_scroll_values",values);super.onSaveInstanceState(out);
+++    }
+++    @Override public void onCreate(Bundle b){setTheme(Ui.theme(this));super.onCreate(b);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);blue=Ui.accentInk(this);ink=Ui.ink(this);muted=Ui.muted(this);macro=Store.load(this);setTaskDescription(new ActivityManager.TaskDescription("PXE",Ui.brandBitmap(this),Ui.bg(this)));if(b!=null){tab=b.getInt("pxe_tab",4);int[] keys=b.getIntArray("pxe_scroll_tabs"),values=b.getIntArray("pxe_scroll_values");if(keys!=null&&values!=null)for(int i=0;i<Math.min(keys.length,values.length);i++)pagePositions.put(keys[i],values[i]);}else if(getIntent().getBooleanExtra("watch",false))tab=4;else if(getIntent().getBooleanExtra("settings",false))tab=3;render();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},201);}
++     @Override public void onResume(){super.onResume();if(macro==null)return;if(!testing&&MacroService.get()!=null&&MacroService.get().running){if(!MacroService.get().paused)MacroService.get().togglePause();MacroService.get().log("편집 화면 · 일시정지");}if(!testing)macro=Store.load(this);
++         String picked=getSharedPreferences("macros",0).getString("picked","");
++         if(!picked.isEmpty()){getSharedPreferences("macros",0).edit().remove("picked").apply();try{String[] xy=picked.split(",");Step s=new Step("TAP");s.x=Double.parseDouble(xy[0]);s.y=Double.parseDouble(xy[1]);macro.steps.add(s);save();testing=false;render();edit(s);}catch(Exception e){toast("좌표를 읽지 못했습니다");}}
++@@ -55,16 +60,17 @@
++ 
++     private void content(View v){v.setOnApplyWindowInsetsListener((view,insets)->{if(Build.VERSION.SDK_INT>=35){android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars());view.setPadding(view.getPaddingLeft(),bars.top,view.getPaddingRight(),bars.bottom);}return insets;});setContentView(v);v.post(()->{WindowInsetsController bars=getWindow().getInsetsController();if(bars!=null){int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;bars.setSystemBarsAppearance(Ui.dark(this)?0:mask,mask);}});}
++     private void render(){
++-        testing=false;dockProgress=null;dockTiming=null;detailTiming=null;detailPerformance=null;executionDock=null;pauseContinue=null;blue=Ui.accent(this);ink=Ui.ink(this);muted=Ui.muted(this);
+++        if(pageScroll!=null&&pagePositionReady&&renderedTab>=0)pagePositions.put(renderedTab,pageScroll.getScrollY());boolean changedTab=renderedTab!=tab;renderedTab=tab;
+++        testing=false;dockProgress=null;dockTiming=null;detailTiming=null;detailPerformance=null;executionDock=null;pauseContinue=null;blue=Ui.accentInk(this);ink=Ui.ink(this);muted=Ui.muted(this);
++         getWindow().setStatusBarColor(Ui.bg(this));getWindow().setNavigationBarColor(Ui.bg(this));
++         int lightBars=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;int barFlags=getWindow().getDecorView().getSystemUiVisibility();getWindow().getDecorView().setSystemUiVisibility(Ui.dark(this)?barFlags&~lightBars:barFlags|lightBars);
++-        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.VERTICAL);shell.setBackgroundColor(Ui.bg(this));
+++        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.VERTICAL);shell.setFocusableInTouchMode(true);shell.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);shell.setBackgroundColor(Ui.bg(this));
++         LinearLayout header=form();header.setPadding(dp(getResources().getConfiguration().screenWidthDp<360?16:24),dp(8),dp(getResources().getConfiguration().screenWidthDp<360?16:24),dp(8));shell.addView(header);
++         LinearLayout brand=row(header);brand.setGravity(Gravity.CENTER_VERTICAL);ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.ic_macro);mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);LinearLayout.LayoutParams markSize=new LinearLayout.LayoutParams(dp(30),dp(30));markSize.setMargins(0,0,dp(10),0);brand.addView(mark,markSize);TextView logo=text(brand,"PXE",19,ink);logo.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
++         boolean connected=MacroService.get()!=null;shownConnected=connected;
++         state=text(brand,connected?"연결됨":"연결하기",12,connected?blue:muted);state.setGravity(Gravity.CENTER);state.setMinHeight(dp(48));state.setPadding(dp(12),0,dp(12),0);state.setBackground(Ui.ripple(this,Color.TRANSPARENT,12));state.setFocusable(true);state.setContentDescription(connected?"접근성 연결됨 · 눌러 연결 설정":"접근성 연결 필요 · 눌러 연결 설정");state.setOnClickListener(v->accessibility());
++         Button shortcut=Ui.button(this,"단축창");shortcut.setTextSize(12);shortcut.setPadding(dp(12),dp(8),dp(12),dp(8));LinearLayout.LayoutParams shortcutSize=new LinearLayout.LayoutParams(-2,-2);shortcutSize.setMargins(dp(8),0,0,0);brand.addView(shortcut,shortcutSize);if(getResources().getConfiguration().screenWidthDp/getResources().getConfiguration().fontScale<300){logo.setTextSize(17);state.setPadding(dp(4),0,dp(4),0);state.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));shortcut.setPadding(dp(4),dp(8),dp(4),dp(8));shortcutSize.width=0;shortcutSize.weight=1;shortcutSize.leftMargin=dp(4);shortcut.setLayoutParams(shortcutSize);}shortcut.setOnClickListener(v->{if(service()){save();MacroService.get().showControls();moveTaskToBack(true);}});
++-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);page=form();page.setPadding(dp(getResources().getConfiguration().screenWidthDp<360?16:24),dp(12),dp(getResources().getConfiguration().screenWidthDp<360?16:24),dp(32));scroll.addView(page);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+++        Ui.PageScroll scroll=new Ui.PageScroll(this);pageScroll=scroll;pagePositionReady=false;scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);page=form();page.setPadding(dp(getResources().getConfiguration().screenWidthDp<360?16:24),dp(12),dp(getResources().getConfiguration().screenWidthDp<360?16:24),dp(32));scroll.addView(page);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
++         if(tab==0){
++             text(page,"글자 찾기",24,ink);text(page,"원하는 글자를 찾아 바로 터치하세요.",13,muted);space(page,16);
++             EditText word=new EditText(this);word.setText(Ui.prefs(this).getString("word","확인"));word.setHint("찾을 글자 입력");word.setSingleLine(false);word.setMaxLines(3);word.setHorizontallyScrolling(false);word.setSelectAllOnFocus(true);word.setTextSize(20);word.setTextColor(ink);word.setHintTextColor(muted);word.setPadding(dp(16),dp(16),dp(16),dp(16));word.setBackground(Ui.rounded(Ui.card(this),dp(14)));word.setMinHeight(dp(64));word.setContentDescription("찾을 글자 입력");page.addView(word,new LinearLayout.LayoutParams(-1,-2));
++@@ -79,7 +85,7 @@
++         }else if(tab==1){
++             LinearLayout heading=row(page);heading.setGravity(Gravity.CENTER_VERTICAL);heading.setBaselineAligned(false);((LinearLayout.LayoutParams)heading.getLayoutParams()).bottomMargin=dp(8);TextView name=text(heading,macro.name,23,ink);name.setMinLines(1);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));quietHalfFixed(heading,"더보기",this::macroMenu);
++             text(page,macro.steps.size()+"개 동작 · "+(macro.rounds==0?"무한 반복":macro.rounds+"회 반복"),12,muted);space(page,16);
++-            LinearLayout add=row(page);halfButton(add,"동작 추가",this::chooseStep);halfButton(add,"녹화",this::record);Button addAction=(Button)add.getChildAt(0);addAction.setBackground(Ui.ripple(this,blue,10));addAction.setTextColor(Ui.onAccent(this));
+++            LinearLayout add=row(page);halfButton(add,"동작 추가",this::chooseStep);halfButton(add,"녹화",this::record);Button addAction=(Button)add.getChildAt(0);addAction.setBackground(Ui.ripple(this,Ui.accent(this),10));addAction.setTextColor(Ui.onAccent(this));
++             space(page,12);list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);page.addView(list);refreshList();
++             space(page,12);settingRow(page,"반복 · 시간 설정",(macro.rounds==0?"무한":macro.rounds+"회")+" 반복 · 지연 시간 설정",this::settings);space(page,16);primary(page,"매크로 시작",this::start);
++         }else if(tab==2){
++@@ -96,19 +102,19 @@
++             settingsAction(resources,"실행 기록",this::logs);settingsAction(resources,"오류 기록",this::errorLogs);settingsAction(resources,"사용법",this::help);settingsAction(resources,"인식 테스트",this::testScreen);
++             space(page,12);text(page,installedVersionLabel(),11,muted);
++         }
++-        addStatusDock(shell);addNavigation(shell);content(shell);Ui.font(shell);Ui.enter(page);
+++        addStatusDock(shell);addNavigation(shell);content(shell);Ui.font(shell);shell.requestFocus();final int savedY=pagePositions.get(tab,0);scroll.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){public void onLayoutChange(View view,int l,int t,int r,int b,int ol,int ot,int or,int ob){if(b<=t)return;scroll.removeOnLayoutChangeListener(this);scroll.scrollTo(0,savedY);if(pageScroll==scroll)pagePositionReady=true;}});if(changedTab)Ui.enter(page);
++     }
++     // 실행 중에는 어느 탭에서도 정지·일시정지 상태와 조작을 바로 확인할 수 있습니다.
++     private void addStatusDock(LinearLayout shell){
++         executionDock=new LinearLayout(this);executionDock.setOrientation(LinearLayout.VERTICAL);executionDock.setPadding(dp(20),dp(8),dp(20),dp(8));executionDock.setBackgroundColor(Ui.soft(this));shell.addView(executionDock,new LinearLayout.LayoutParams(-1,-2));
++         dockProgress=text(executionDock,"",14,ink);((LinearLayout.LayoutParams)dockProgress.getLayoutParams()).bottomMargin=dp(4);dockProgress.setContentDescription("실행 상태");dockProgress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
++         dockTiming=text(executionDock,"",12,muted);((LinearLayout.LayoutParams)dockTiming.getLayoutParams()).bottomMargin=0;
++-        LinearLayout controls=row(executionDock);controls.setTag("실행 제어");
+++        LinearLayout controls=row(executionDock);controls.setTag("실행 제어");controls.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);controls.setBaselineAligned(false);
++         pauseContinue=button(controls,"일시정지",()->{MacroService svc=MacroService.get();if(svc==null||!svc.running)return;svc.togglePause();updateDock();});pauseContinue.setContentDescription("실행 일시정지 또는 계속 실행");pauseContinue.setLayoutParams(controlSize());
++         Button stop=button(controls,"정지",()->{MacroService svc=MacroService.get();if(svc!=null)svc.stop();updateDock();});stop.setContentDescription("실행 정지");stop.setLayoutParams(controlSize());buttonIcon(stop,R.drawable.pxe_control_stop);
++         updateDock();
++     }
++-    private LinearLayout.LayoutParams controlSize(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(4),dp(4),dp(4),0);return p;}
+++    private LinearLayout.LayoutParams controlSize(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.setMargins(dp(4),dp(4),dp(4),0);return p;}
++     private void buttonIcon(Button b,int resource){android.graphics.drawable.Drawable icon=androidx.appcompat.content.res.AppCompatResources.getDrawable(this,resource).mutate();icon.setTint(ink);icon.setBounds(0,0,dp(18),dp(18));b.setCompoundDrawablesRelative(icon,null,null,null);b.setCompoundDrawablePadding(dp(8));}
++     private void updateDock(){
++         MacroService svc=MacroService.get();if(detailTiming!=null)Ui.textIfChanged(detailTiming,svc==null?"접근성을 연결하면 실행 시간이 표시됩니다.":svc.timingText());if(detailPerformance!=null)Ui.textIfChanged(detailPerformance,svc==null?"실행하면 단계별 측정이 표시됩니다.":svc.performanceText());if(executionDock==null)return;
++@@ -128,24 +134,23 @@
++             ImageView icon=new ImageView(this);icon.setImageResource(icons[i]);icon.setColorFilter(active?blue:muted);icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);item.addView(icon,new LinearLayout.LayoutParams(dp(23),dp(23)));TextView label=text(item,labels[i],11,active?blue:muted);label.setPadding(0,dp(4),0,0);((LinearLayout.LayoutParams)label.getLayoutParams()).bottomMargin=0;label.setGravity(Gravity.CENTER);label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);item.setOnClickListener(v->{tab=chosen;render();});}
++     }
++     private void actionRow(LinearLayout parent,int icon,String title,String detail,boolean selected,Runnable action){
++-        LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(12),dp(12),dp(12),dp(12));r.setMinimumHeight(dp(detail.isEmpty()?56:72));r.setFocusable(true);r.setSelected(selected);r.setBackground(Ui.ripple(this,selected?Ui.soft(this):Ui.card(this),12));parent.addView(r,new LinearLayout.LayoutParams(-1,-2));
++-        ImageView symbol=new ImageView(this);symbol.setImageResource(icon);symbol.setColorFilter(selected?blue:muted);symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);LinearLayout.LayoutParams iconSize=new LinearLayout.LayoutParams(dp(26),dp(26));iconSize.setMargins(0,0,dp(16),0);r.addView(symbol,iconSize);
+++        LinearLayout r=new LinearLayout(this);r.setBaselineAligned(false);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(14),dp(14),dp(

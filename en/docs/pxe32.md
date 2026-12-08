@@ -1,0 +1,77 @@
+# PXE round 32 · Substring recognition and compact controls
+
+[한국어](../../32차/docs/차수설명.md)
+
+<a id="reading-level-1"></a>
+
+## LEVEL 1 - Beginner
+
+### Setup and purpose
+
+| Step | Action |
+|---|---|
+| 1 | Choose the target app and detection regions. |
+| 2 | Enter the substring to find. |
+| 3 | Connect an existing macro, set repeat/wait values, then start. |
+| 4 | Use the logo to expand controls before pausing or stopping. |
+
+This is a configured touch macro, not a general-purpose AI agent.
+
+<a id="reading-level-2"></a>
+
+## LEVEL 2 - Explorer
+
+### Detection order
+
+| Component | Behavior |
+|---|---|
+| Input | One term can match a substring of an OCR phrase. |
+| Priority | Configured text region and occurrence selection are preserved. |
+| Capture | The region union shares one screen capture and OCR result. Optional reconfirmation takes a fresh frame. |
+
+Text normalization handles layout whitespace and case. It does not translate between languages.
+
+<a id="reading-level-3"></a>
+
+## LEVEL 3 - Practitioner
+
+### Saved settings and operation
+
+| Setting | Contract |
+|---|---|
+| Duplicate control | Existing watch gate, wait and repeat options remain in use. |
+| Cancellation | generation and pauseRevision invalidate stale work; an OS gesture already sent cannot be undone. |
+
+[Build instructions](../../32차/source/빌드방법.txt). Android 11+ (minSdk 30), Java 17 and compileSdk 35. The release signing key is not included. Korean ML Kit text recognition 16.0.1 is declared in Gradle. Existing packages and signatures must be respected for updates.
+
+<a id="reading-level-4"></a>
+
+## LEVEL 4 - Advanced
+
+### Implementation boundaries
+
+| Implementation | Responsibility |
+|---|---|
+| WatchConfig | Persists the single detection rule, priority regions and the selected existing macro. |
+| MacroService.runWatch | Checks region priority and shares a ScanFrame over region union. |
+| TextRules | Maps normalized matches back to the original text and OCR coordinates. |
+| WatchGate | Controls duplicate handling and disappearance/re-arm behavior. |
+
+A selected hit can be reconfirmed on a new frame. Cancellation and target-app checks are retained; this is not a hard real-time guarantee.
+
+<a id="reading-level-5"></a>
+
+## LEVEL 5 - Expert
+
+### Evidence and limits
+
+| Round 32 check | Reported scope |
+|---|---|
+| Unit | 118 tests; 0 failures |
+| Android | 62 methods on a dedicated Android12 AVD |
+| OCR recovery | 12 methods covering delay, stale results, cancellation and client replacement |
+| Controlled repetition | 5 cycles, 75 OCR-triggered macro touches and 5 back actions |
+| Design | 78 captured screens across 6 configurations |
+| Not established | User-game success, BlueStacks operation, all-image accuracy and long-duration reliability |
+
+[Original test report](../../32차/검증_결과.md). These are the original producer reports for round 32. No device test, app installation or training is rerun by this publication. APK/install ZIP binaries stay outside this source-only release.
