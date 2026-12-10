@@ -1,0 +1,106 @@
+{
+  "48": [
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 938,
+      "firstTapAfterRevealMs": 1005,
+      "entryToFirstMs": 1943,
+      "entryTo15Ms": 18784,
+      "launchTo15Ms": 20555
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 961,
+      "firstTapAfterRevealMs": 742,
+      "entryToFirstMs": 1703,
+      "entryTo15Ms": 18538,
+      "launchTo15Ms": 19655
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 954,
+      "firstTapAfterRevealMs": 569,
+      "entryToFirstMs": 1523,
+      "entryTo15Ms": 17661,
+      "launchTo15Ms": 18742
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 937,
+      "firstTapAfterRevealMs": 480,
+      "entryToFirstMs": 1417,
+      "entryTo15Ms": 17681,
+      "launchTo15Ms": 18663
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 946,
+      "firstTapAfterRevealMs": 597,
+      "entryToFirstMs": 1543,
+      "entryTo15Ms": 17101,
+      "launchTo15Ms": 18221
+    }
+  ],
+  "49": [
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 918,
+      "firstTapAfterRevealMs": 771,
+      "entryToFirstMs": 1689,
+      "entryTo15Ms": 16120,
+      "launchTo15Ms": 16901
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 936,
+      "firstTapAfterRevealMs": 775,
+      "entryToFirstMs": 1711,
+      "entryTo15Ms": 16117,
+      "launchTo15Ms": 16943
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 909,
+      "firstTapAfterRevealMs": 723,
+      "entryToFirstMs": 1632,
+      "entryTo15Ms": 16074,
+      "launchTo15Ms": 16833
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 920,
+      "firstTapAfterRevealMs": 691,
+      "entryToFirstMs": 1611,
+      "entryTo15Ms": 16002,
+      "launchTo15Ms": 17000
+    },
+    {
+      "taps": 15,
+      "entries": 1,
+      "backs": 1,
+      "revealMs": 907,
+      "firstTapAfterRevealMs": 350,
+      "entryToFirstMs": 1257,
+      "entryTo15Ms": 15725,
+      "launchTo15Ms": 16754
+    }
+  ]
+}

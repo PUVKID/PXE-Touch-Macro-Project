@@ -1,0 +1,62 @@
+[
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "baa2ae69060c2414289afad81e3039e9176aa83e618ba12bbb2e559955d5ede9",
+    "after_sha256": "372f6d68c0c1768dd03c454514ed752b1d1c38e9ad1eeb1f9b966bf91db0d9c1"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/ExecutionMetrics.java",
+    "before_sha256": "9acfbd11302f7b8b91a92d0c70c1c9361d961b5cd66f5263516e169cdec3c9bb",
+    "after_sha256": "4416e3e5a1a8a63c204fda60bb5acd099ef3cd36316ec715331a6eb3a1fefcbc"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "before_sha256": "d60d93f05bb5407a09e478b8e9d035848b5061495c213d8eae0a086f38605387",
+    "after_sha256": "17c028692fe5015f88041c1b576e68b462220f07456a77d541e95bdddb3dfa1c"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MainActivity.java",
+    "before_sha256": "70a561b1540263b7afbc652a73c0d9af5d84f316a30ad3f1f9d38520ddd70439",
+    "after_sha256": "512785835b4df359f5ff54cf485b6737d1c2d7035d92e755491d792c67e0e0d6"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
+    "before_sha256": "14d4259d7a7b6c9ebfe19f3555b5f52fd49c5fcbbac46f0a7f4fe74a6af4ea0e",
+    "after_sha256": "ff99568485192e9e4c230545eb503e283786988ed0f57b909c0b7d4e5447e232"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/Ui.java",
+    "before_sha256": "32554b24e88d18dd7a457036b4d7a91e591caa4d14f0d00b2737053c2a070057",
+    "after_sha256": "a44daa724819226f8df7beaa898092f7aaf49e38969deb9f237b263276a1b976"
+  },
+  {
+    "path": "source/app/src/main/res/drawable/ic_launcher_foreground.xml",
+    "before_sha256": "39498cf99aae4207527b483f1a1cbe66650a3b9fc7dc6e956151a646580749a7",
+    "after_sha256": "1f1fa0a5e371a94bf3555b2f5dbed5671489ead33f88fa16051caa6ee1153c4d"
+  },
+  {
+    "path": "source/app/src/main/res/drawable/ic_macro.xml",
+    "before_sha256": "0bcd897e06d6cb3d76d33dba99c3b7d1af66f2004676eeabfb8b2e3d5bd8c205",
+    "after_sha256": "df985fff7b71c32e3899d5c0f862b102722d004e9afdb8572f545e98e916c7a0"
+  },
+  {
+    "path": "source/app/src/main/res/drawable/ic_stat_nex.xml",
+    "before_sha256": "4f5725266a5173c2caa92300f59887a56f392515b9087b7828e3ae96c9811188",
+    "after_sha256": "d2f1f1f764aa1d2e90d22b384b3d12facf109851b3aa7047ce8ff87767942bae"
+  },
+  {
+    "path": "source/app/src/main/res/values/astryx_colors.xml",
+    "before_sha256": "d8c2b435f203c9fd2fadc2462d620ad50ebaab0f27c3e9678b580cb67c70e68f",
+    "after_sha256": "eeccec928ca10f3b3adfaf8fd1ff0a0998b63760d726c5af0aa8820e52294f62"
+  },
+  {
+    "path": "source/app/src/main/res/values/nex_colors.xml",
+    "before_sha256": "9a8a51d4c08aac3bcf7e59e41cf925bc4ec917ed0b98b00aca5e395a3728b7dd",
+    "after_sha256": "fead235fe4cf2d7bf70777bf77b12d3f1f4fde54a67e6a80cc2d5a53512539fd"
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "2cec7794505a4290ff74ae682892944e3e6544be5a69b60f791fb0dc745806b8",
+    "after_sha256": "1444235a65df11ac0a93f272db297c2b383761451b00c59233ec6e26494b4f2c"
+  }
+]

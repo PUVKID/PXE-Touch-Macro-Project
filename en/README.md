@@ -154,3 +154,11 @@ Cancelling text editing preserves the current settings and execution. Opening th
 [Complete revision index · Korean](../docs/REVISION_INDEX.md) · [Korean project overview](../README.md) · [Current user guide · Korean](../31차/사용안내.md)
 
 The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB port 5047. User BlueStacks, games and the default ADB server were not operated. Long-running stability, the user's 15-repeat game completion time and a 99% recognition rate remain unverified.
+
+## Round 49 · Detection screen and run timing
+
+| Round | Materials | Reading levels | Comparison |
+| --- | --- | --- | --- |
+| 49 · 4.9.0 | [Source and test screens](../49%EC%B0%A8/README.md) | [LEVEL 1–5](docs/pxe49.md) | [Round 48 comparison](../docs/changes/pxe49.md) |
+
+**Round 48 (4.8.0) remains the final version.** Round 49 is a follow-up focused on the detection home, the floating controls, and timing diagnostics.
