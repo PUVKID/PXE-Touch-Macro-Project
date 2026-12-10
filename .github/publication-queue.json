@@ -113,6 +113,13 @@
       "not_before": "2026-12-19T09:00:00+09:00",
       "payload_commit": "e6bf36bbad10d1c9b34429dd6979b4bfa67a203d",
       "payload_sha256": "2bbc0a90368c59f654dc27ed0135bb502e8bdb111958e2852445e08c19d0f5ad"
+    },
+    {
+      "id": "pxe48-reviewed-source",
+      "date": "2026-12-19",
+      "not_before": "2026-12-19T09:00:00+09:00",
+      "payload_commit": "5b930f51b9e735ef810f347a44572d59eccd5889",
+      "payload_sha256": "2578053e38874420387f4b13a05c65660a91426e6353fe4e0df6874f4b754f12"
     }
   ]
 }
