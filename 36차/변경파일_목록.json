@@ -1,0 +1,58 @@
+[
+  {
+    "path": "source/README.md",
+    "before_sha256": "f3d1ce1587d88f8272c663a157eea701bc95b2d105fbbf07b9a646c9228582f0",
+    "after_sha256": "90c7e86ca5029a832c28e809366bf750d9779ffae0ccda4f1fe988d4866bf6a4",
+    "before_bytes": 1736,
+    "after_bytes": 531
+  },
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "ae983c62ed01575654c622d96b58b47d9434982441c9aa5f9b253f8215f1722b",
+    "after_sha256": "0ee21d5e39b5a71fbe534326997845f5b11dff3b4830989fbb89cc80e7dfeb92",
+    "before_bytes": 1724,
+    "after_bytes": 1724
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/OverlayWatch34Test.java",
+    "before_sha256": "cdbcb0654bb19ff2e9b2812a8df2c5b5d7df4d2a9cfc1440312678ed5e6f1cd4",
+    "after_sha256": "b1a1f073ae3b516b4d7f105bfca8137a6cdcf424dc8e74edd119df83937146f2",
+    "before_bytes": 7356,
+    "after_bytes": 7112
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/Widget36Test.java",
+    "before_sha256": null,
+    "after_sha256": "cfcd2257fc4ee25854f71d0d19497c24e712bbb0c887e4a1ece03f0a11252551",
+    "before_bytes": 0,
+    "after_bytes": 4607
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
+    "before_sha256": "e0c9ceaf73e3b642e1eaa11c5dd954af60735839263447fc1d5b54a0bc5f3284",
+    "after_sha256": "ce99e3aa140b0b846ae712af785bc2739fadba25d6071bbd88c2d3f54ca6f78a",
+    "before_bytes": 32627,
+    "after_bytes": 33956
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "before_sha256": "83602cf07295f8a8f397051a4aa852578b0d4bdd5cedcf2fe957e3a5db7d1fa2",
+    "after_sha256": "1de99f1745beeae8284ea1c324382769d15fb38c29f4f6303afffe97657f1207",
+    "before_bytes": 83934,
+    "after_bytes": 84273
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
+    "before_sha256": "2f3683a9839a6725f8bb69fde518efa580e98e026a0f6eaa1ed8182fbd6f82b4",
+    "after_sha256": "5fce8e8826ef9eb46a4bacf26c05446f0815f0f7a2dc07a58a822f62f94add4b",
+    "before_bytes": 12804,
+    "after_bytes": 13949
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "cc31225485298a6489a7fe84a56a6c13f5bcd7e5e9bb4bda3f60f6f679061c25",
+    "after_sha256": "fd7914a99863303684d8fd9ff19997d588e962a9c7203c7abb7cde32498a20da",
+    "before_bytes": 1322,
+    "after_bytes": 1322
+  }
+]
