@@ -2,5 +2,10 @@
 
 | Revision | Same-level details |
 |---|---|
+| 40차 | [LEVEL 2](../pxe40.md#reading-level-2) |
+
+
+| Revision | Same-level details |
+|---|---|
 | 32차 | [LEVEL 2](../pxe32.md#reading-level-2) |
 | 33차 | [LEVEL 2](../pxe33.md#reading-level-2) |
