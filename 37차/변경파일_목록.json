@@ -1,0 +1,44 @@
+[
+  {
+    "path": "source/README.md",
+    "before_sha256": "90c7e86ca5029a832c28e809366bf750d9779ffae0ccda4f1fe988d4866bf6a4",
+    "after_sha256": "598d23dade3f4efa5b0c8439d858f678ec72bcce63ff48cffa07232c57c924a0",
+    "before_bytes": 531,
+    "after_bytes": 531
+  },
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "0ee21d5e39b5a71fbe534326997845f5b11dff3b4830989fbb89cc80e7dfeb92",
+    "after_sha256": "080e54d6e675cabf854711c560d6604dc1515c97753e9607b6a9ba0a8f5287bb",
+    "before_bytes": 1724,
+    "after_bytes": 1724
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/InterruptRecovery37Test.java",
+    "before_sha256": null,
+    "after_sha256": "35bc7f1fb06ac66966fb0077e9fdc953430cf5f41aeb05c2bf7fd543c57ca0db",
+    "before_bytes": 0,
+    "after_bytes": 6550
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
+    "before_sha256": "ce99e3aa140b0b846ae712af785bc2739fadba25d6071bbd88c2d3f54ca6f78a",
+    "after_sha256": "5211a67f0600a9efaed50a29b4643f44a60fd394a1adc0d74a6f8419ca1d22fd",
+    "before_bytes": 33956,
+    "after_bytes": 34504
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "before_sha256": "1de99f1745beeae8284ea1c324382769d15fb38c29f4f6303afffe97657f1207",
+    "after_sha256": "e53ccd9b0db0cf3365c99c4f40e3cd586c5f4e606cf05855157bf6767f0dbf3d",
+    "before_bytes": 84273,
+    "after_bytes": 86457
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "fd7914a99863303684d8fd9ff19997d588e962a9c7203c7abb7cde32498a20da",
+    "after_sha256": "9be9ff187654977e41165ed97a3dede0564e07a55dcdb92f88aceb997b938cda",
+    "before_bytes": 1322,
+    "after_bytes": 1322
+  }
+]
