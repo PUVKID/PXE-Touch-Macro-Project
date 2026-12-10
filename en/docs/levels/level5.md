@@ -2,5 +2,10 @@
 
 | Revision | Same-level details |
 |---|---|
+| 35차 | [LEVEL 5](../pxe35.md#reading-level-5) |
+
+
+| Revision | Same-level details |
+|---|---|
 | 32차 | [LEVEL 5](../pxe32.md#reading-level-5) |
 | 33차 | [LEVEL 5](../pxe33.md#reading-level-5) |

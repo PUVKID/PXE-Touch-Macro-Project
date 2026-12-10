@@ -1,0 +1,972 @@
+ntext(),48)));if(!(b.getTag(R.id.pxe_control_icon) instanceof Integer))b.setForeground(focusRing(v.getContext()));b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{muted(v.getContext()),b.getTextColors().getDefaultColor()}));}if(v instanceof CompoundButton){CompoundButton b=(CompoundButton)v;b.setMinHeight(dp(v.getContext(),48));b.setButtonTintList(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{android.R.attr.state_checked},new int[]{}},new int[]{line(v.getContext()),accentInk(v.getContext()),muted(v.getContext())}));}if(v instanceof SeekBar)((SeekBar)v).setMinHeight(dp(v.getContext(),48));if(v instanceof CompoundButton||v instanceof SeekBar||v instanceof Spinner){v.setForeground(focusRing(v.getContext()));}if(v instanceof ListView){ListView list=(ListView)v;list.setSelector(ripple(v.getContext(),Color.TRANSPARENT,10));}if(v instanceof EditText){EditText e=(EditText)v;Context c=e.getContext();e.setBackground(controlStates(c,card(c),12));e.setPadding(Math.max(e.getPaddingLeft(),dp(c,16)),Math.max(e.getPaddingTop(),dp(c,12)),Math.max(e.getPaddingRight(),dp(c,16)),Math.max(e.getPaddingBottom(),dp(c,12)));e.setMinHeight(Math.max(e.getMinHeight(),dp(c,48)));}if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)font(((ViewGroup)v).getChildAt(i));}
++ public static void controlIcon(Button button,int resource){
++  if(Integer.valueOf(resource).equals(button.getTag(R.id.pxe_control_icon)))return;
++  button.setTag(R.id.pxe_control_icon,resource);button.setText("");button.setPadding(0,0,0,0);button.setMinWidth(0);button.setMinimumWidth(0);
++  Context c=button.getContext();android.graphics.drawable.Drawable icon=androidx.appcompat.content.res.AppCompatResources.getDrawable(c,resource).mutate();icon.setTint(ink(c));
++  android.graphics.drawable.Drawable centered=new android.graphics.drawable.Drawable(){public void draw(android.graphics.Canvas canvas){android.graphics.Rect b=getBounds();int size=Math.min(dp(c,20),Math.min(b.width(),b.height()));int x=b.centerX()-size/2,y=b.centerY()-size/2;icon.setBounds(x,y,x+size,y+size);icon.draw(canvas);}public void setAlpha(int alpha){icon.setAlpha(alpha);}public void setColorFilter(android.graphics.ColorFilter filter){icon.setColorFilter(filter);}public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}};
++  button.setForeground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{focusRing(c),centered}));
++ }
++ public static int onAccent(Context c){return 0xff17243b;}
++ // 선택값과 펼친 목록이 같은 글꼴·여백·줄바꿈 규칙을 사용합니다.
++ public static Spinner spinner(Context c,String[] labels,int selected){
++  Spinner spinner=new Spinner(c);spinner.setMinimumHeight(dp(c,48));
++  ArrayAdapter<String> adapter=new ArrayAdapter<String>(c,android.R.layout.simple_spinner_item,labels){
++   private View row(int position,View recycled,ViewGroup parent,boolean dropdown){
++    TextView text=(TextView)(dropdown?super.getDropDownView(position,recycled,parent):super.getView(position,recycled,parent));
++    font(text);text.setTextSize(14);text.setTextColor(ink(c));text.setSingleLine(false);text.setMaxLines(Integer.MAX_VALUE);text.setEllipsize(null);text.setHorizontallyScrolling(false);text.setMinHeight(dp(c,48));text.setGravity(Gravity.CENTER_VERTICAL);text.setPadding(dp(c,12),dp(c,12),dp(c,38),dp(c,12));
++    if(dropdown)text.setBackgroundColor(card(c));return text;
++   }
++   @Override public View getView(int p,View v,ViewGroup parent){return row(p,v,parent,false);}
++   @Override public View getDropDownView(int p,View v,ViewGroup parent){return row(p,v,parent,true);}
++  };
++  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(adapter);spinner.setSelection(Math.max(0,selected));android.graphics.drawable.Drawable arrow=androidx.appcompat.content.res.AppCompatResources.getDrawable(c,R.drawable.pxe_dropdown).mutate();arrow.setTint(muted(c));
++  android.graphics.drawable.LayerDrawable background=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{controlStates(c,card(c),12),arrow});background.setLayerSize(1,dp(c,18),dp(c,18));background.setLayerGravity(1,Gravity.END|Gravity.CENTER_VERTICAL);background.setLayerInset(1,0,0,dp(c,12),0);spinner.setBackgroundTintList(null);spinner.setBackground(background);return spinner;
++ }
++ // 기본 메뉴의 재활용 행도 긴 제목을 생략하지 않고 내용 높이로 측정합니다.
++ private static final class MenuAdapter extends BaseAdapter implements WrapperListAdapter {
++  private final ListAdapter source;
++  MenuAdapter(ListAdapter source){this.source=source;}
++  public ListAdapter getWrappedAdapter(){return source;}
++  public int getCount(){return source.getCount();}
++  public Object getItem(int p){return source.getItem(p);}
++  public long getItemId(int p){return source.getItemId(p);}
++  public boolean hasStableIds(){return source.hasStableIds();}
++  public boolean areAllItemsEnabled(){return source.areAllItemsEnabled();}
++  public boolean isEnabled(int p){return source.isEnabled(p);}
++  public int getItemViewType(int p){return source.getItemViewType(p);}
++  public int getViewTypeCount(){return source.getViewTypeCount();}
++  public void registerDataSetObserver(android.database.DataSetObserver o){source.registerDataSetObserver(o);}
++  public void unregisterDataSetObserver(android.database.DataSetObserver o){source.unregisterDataSetObserver(o);}
++  public View getView(int p,View recycled,ViewGroup parent){
++   View row=source.getView(p,recycled,parent);font(row);Context c=row.getContext();
++   TextView text=row instanceof TextView?(TextView)row:row.findViewById(android.R.id.text1);
++   if(text!=null){text.setSingleLine(false);text.setMaxLines(Integer.MAX_VALUE);text.setEllipsize(null);text.setHorizontallyScrolling(false);text.setTextSize(14);text.setTextColor(ink(c));text.setGravity(Gravity.CENTER_VERTICAL);text.setPadding(dp(c,20),dp(c,12),dp(c,20),dp(c,12));text.setMinHeight(dp(c,48));}
++   ViewGroup.LayoutParams size=row.getLayoutParams();if(size==null)size=new AbsListView.LayoutParams(-1,-2);size.height=ViewGroup.LayoutParams.WRAP_CONTENT;row.setLayoutParams(size);return row;
++  }
++ }
++ // 시스템 확인창은 세로 버튼의 전체 높이를 예약하지 않는 경우가 있어 본문도 직접 제한합니다.
++ private static final class DialogScroll extends ScrollView {
++  private final android.app.AlertDialog dialog;
++  private final android.graphics.Rect visibleFrame=new android.graphics.Rect();
++  DialogScroll(Context c,android.app.AlertDialog dialog){super(c);this.dialog=dialog;setClipToPadding(false);}
++  @Override protected void onMeasure(int widthSpec,int heightSpec){
++   dialog.getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
++   int available=visibleFrame.height();if(available<=0)available=getResources().getDisplayMetrics().heightPixels;
++   Button button=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);int actions=0;
++   if(button!=null&&button.getParent() instanceof View)actions=Math.max(((View)button.getParent()).getMinimumHeight(),((View)button.getParent()).getMeasuredHeight());
++   int limit=Math.max(dp(getContext(),48),available-actions-dp(getContext(),112));
++   if(View.MeasureSpec.getMode(heightSpec)!=View.MeasureSpec.UNSPECIFIED)limit=Math.min(limit,View.MeasureSpec.getSize(heightSpec));
++   super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(limit,View.MeasureSpec.AT_MOST));
++  }
++ }
++ private static int dialogTitleId=-1;
++ // framework alertTitle에는 공개 R.id가 없어 이름으로 한 번만 조회합니다. 없으면 제목 보정을 생략합니다.
++ @android.annotation.SuppressLint("DiscouragedApi")
++ private static synchronized int dialogTitleId(Context c){if(dialogTitleId==-1)dialogTitleId=c.getResources().getIdentifier("alertTitle","id","android");return dialogTitleId;}
++ public static void styleDialog(android.app.AlertDialog dialog){
++  Window window=dialog.getWindow();if(window==null)return;Context c=dialog.getContext();font(window.getDecorView());window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
++  ListView menu=dialog.getListView();if(menu!=null&&menu.getAdapter()!=null&&!(menu.getAdapter() instanceof MenuAdapter)){int checked=menu.getCheckedItemPosition();menu.setAdapter(new MenuAdapter(menu.getAdapter()));if(checked>=0)menu.setItemChecked(checked,true);}
++  View custom=dialog.findViewById(android.R.id.custom);
++  if(custom instanceof FrameLayout){FrameLayout host=(FrameLayout)custom;if(host.getChildCount()==1&&!(host.getChildAt(0) instanceof DialogScroll)){View body=host.getChildAt(0);host.removeView(body);DialogScroll scroll=new DialogScroll(c,dialog);if(body instanceof ScrollView){ScrollView old=(ScrollView)body;scroll.setPadding(old.getPaddingLeft(),old.getPaddingTop(),old.getPaddingRight(),old.getPaddingBottom());body=old.getChildAt(0);old.removeView(body);}scroll.addView(body,new ScrollView.LayoutParams(-1,-2));host.addView(scroll,new FrameLayout.LayoutParams(-1,-2));}}
++  int available=((WindowManager)c.getSystemService(Context.WINDOW_SERVICE)).getCurrentWindowMetrics().getBounds().width();window.setLayout(Math.min(dp(c,560),available-dp(c,32)),WindowManager.LayoutParams.WRAP_CONTENT);
++  int titleId=dialogTitleId(c);TextView title=titleId==0?null:dialog.findViewById(titleId);if(title!=null){title.setSingleLine(false);title.setMaxLines(Integer.MAX_VALUE);title.setEllipsize(null);title.setTextSize(18);}
++  TextView message=dialog.findViewById(android.R.id.message);if(message!=null){message.setTextColor(muted(c));message.setTextSize(14);message.setLineSpacing(0,1.2f);}
++  for(int id:new int[]{android.app.AlertDialog.BUTTON_POSITIVE,android.app.AlertDialog.BUTTON_NEGATIVE,android.app.AlertDialog.BUTTON_NEUTRAL}){Button b=dialog.getButton(id);if(b==null)continue;b.setMinHeight(dp(c,48));b.setPadding(dp(c,16),dp(c,10),dp(c,16),dp(c,10));b.setTextSize(14);b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setBackground(ripple(c,id==android.app.AlertDialog.BUTTON_POSITIVE?accent(c):Color.TRANSPARENT,12));b.setTextColor(id==android.app.AlertDialog.BUTTON_POSITIVE?onAccent(c):muted(c));}
++  // 시스템 ButtonBarLayout의 자동 방향 전환과 충돌하지 않도록 실제 버튼은 일반 행으로 옮깁니다.
++  Button positive=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);
++  if(positive!=null&&positive.getParent() instanceof LinearLayout){LinearLayout old=(LinearLayout)positive.getParent();LinearLayout actions=old;
++   if(old.getClass()!=LinearLayout.class&&old.getParent() instanceof ViewGroup){ViewGroup parent=(ViewGroup)old.getParent();int index=parent.indexOfChild(old);actions=new LinearLayout(c);actions.setId(old.getId());actions.setPadding(old.getPaddingLeft(),old.getPaddingTop(),old.getPaddingRight(),old.getPaddingBottom());actions.setBackground(old.getBackground());ViewGroup.LayoutParams position=old.getLayoutParams();while(old.getChildCount()>0){View child=old.getChildAt(0);old.removeViewAt(0);actions.addView(child);}parent.removeViewAt(index);parent.addView(actions,index,position);}
++   int panelWidth=Math.max(dp(c,48),Math.min(dp(c,560),available-dp(c,32))-dp(c,32));int naturalWidth=actions.getPaddingLeft()+actions.getPaddingRight();
++   for(int i=0;i<actions.getChildCount();i++){View child=actions.getChildAt(i);if(child instanceof Button){LinearLayout.LayoutParams size=(LinearLayout.LayoutParams)child.getLayoutParams();size.width=ViewGroup.LayoutParams.WRAP_CONTENT;size.height=ViewGroup.LayoutParams.WRAP_CONTENT;size.weight=0;child.setLayoutParams(size);if(child.getVisibility()!=View.GONE){child.measure(View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));naturalWidth+=child.getMeasuredWidth()+size.leftMargin+size.rightMargin;}}else if(child instanceof Space||child.getClass()==View.class)child.setVisibility(View.GONE);}
++   boolean stack=naturalWidth>panelWidth;actions.setOrientation(stack?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);actions.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);actions.setMinimumHeight(0);
++   for(int i=0;i<actions.getChildCount();i++){View child=actions.getChildAt(i);if(child instanceof Button){LinearLayout.LayoutParams size=(LinearLayout.LayoutParams)child.getLayoutParams();size.width=stack?ViewGroup.LayoutParams.MATCH_PARENT:ViewGroup.LayoutParams.WRAP_CONTENT;child.setLayoutParams(size);}}
++   actions.measure(View.MeasureSpec.makeMeasureSpec(panelWidth,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
++   actions.setMinimumHeight(actions.getMeasuredHeight());
++  }
++ }
++ public static final class EqualRows extends LinearLayout {
++  public EqualRows(Context c,boolean horizontal){super(c);setOrientation(horizontal?HORIZONTAL:VERTICAL);setBaselineAligned(false);setGravity(Gravity.CENTER_VERTICAL);}
++  @Override protected void onMeasure(int w,int h){
++   super.onMeasure(w,h);int height=0,count=0,margins=0;
++   for(int i=0;i<getChildCount();i++){View child=getChildAt(i);if(child.getVisibility()==GONE)continue;LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)child.getLayoutParams();height=Math.max(height,child.getMeasuredHeight());count++;margins+=p.topMargin+p.bottomMargin;}
++   int[] natural=new int[getChildCount()];
++   for(int i=0;i<getChildCount();i++){LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)getChildAt(i).getLayoutParams();natural[i]=p.height;if(getChildAt(i).getVisibility()!=GONE)p.height=height;}
++   // LinearLayout의 내부 전체 길이도 같은 높이로 다시 계산해야 세로 행이 밖으로 밀리지 않는다.
++   try{super.onMeasure(w,h);}finally{for(int i=0;i<getChildCount();i++)((LinearLayout.LayoutParams)getChildAt(i).getLayoutParams()).height=natural[i];}
++  }
++ }
++ public static final class PageScroll extends ScrollView {
++  public boolean holdPosition;
++  public PageScroll(Context c){super(c);setSmoothScrollingEnabled(false);}
++  @Override public boolean requestChildRectangleOnScreen(View child,android.graphics.Rect rect,boolean immediate){return !holdPosition&&super.requestChildRectangleOnScreen(child,rect,immediate);}
++ }
++ public static android.graphics.Bitmap brandBitmap(Context c){int s=dp(c,48);android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(s,s,android.graphics.Bitmap.Config.ARGB_8888);android.graphics.drawable.Drawable d=androidx.core.content.ContextCompat.getDrawable(c,R.drawable.ic_macro);d.setBounds(0,0,s,s);d.draw(new android.graphics.Canvas(b));return b;}
++ public static Button button(Context c,String text){Button b=new Button(c);b.setStateListAnimator(null);b.setElevation(0);b.setText(text);b.setAllCaps(false);b.setGravity(Gravity.CENTER);b.setTextColor(ink(c));b.setTextSize(14);b.setSingleLine(false);b.setMaxLines(Integer.MAX_VALUE);b.setEllipsize(null);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinimumHeight(dp(c,48));b.setPadding(dp(c,12),dp(c,10),dp(c,12),dp(c,10));b.setTextColor(new android.content.res.ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{muted(c),ink(c)}));b.setBackground(buttonBackground(c));font(b);return b;}
++}
+diff --git "a/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchArea.java" "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchArea.java"
+new file mode 100644
+index 0000000..c6bd415
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchArea.java"
+@@ -0,0 +1,11 @@
++package kr.yunseok.touchmacro;
++import org.json.JSONObject;
++/** A numbered, non-overlapping priority rectangle, in screen percentages. */
++public final class WatchArea {
++ public double left,top,right,bottom;
++ public WatchArea(double l,double t,double r,double b){left=l;top=t;right=r;bottom=b;}
++ public WatchArea(JSONObject o){this(o.optDouble("left"),o.optDouble("top"),o.optDouble("right"),o.optDouble("bottom"));}
++ public JSONObject json(){try{return new JSONObject().put("left",left).put("top",top).put("right",right).put("bottom",bottom);}catch(Exception e){throw new IllegalStateException(e);}}
++ public boolean overlaps(WatchArea other){return Math.max(left,other.left)<Math.min(right,other.right)&&Math.max(top,other.top)<Math.min(bottom,other.bottom);}
++ public void apply(Step s){s.left=left;s.top=top;s.right=right;s.bottom=bottom;}
++}
+diff --git "a/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchConfig.java" "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchConfig.java"
+new file mode 100644
+index 0000000..798f57a
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchConfig.java"
+@@ -0,0 +1,99 @@
++package kr.yunseok.touchmacro;
++
++import org.json.JSONObject;
++
++/** A saved detection profile. It owns no macro steps and never changes the user's macro. */
++public final class WatchConfig {
++    public final java.util.ArrayList<WatchArea> priorityAreas=new java.util.ArrayList<>();
++    public boolean anyText=false;
++    public final java.util.ArrayList<String> targetTexts=new java.util.ArrayList<>();
++    public Step rule = new Step("TEXT_WAIT");
++    public String macroName = "";
++    public int intervalSeconds = 10, repetitions = 15, entryMs = 1500, settleMs = 1500, returnMs = 1500, backCount = 1, maxMinutes = 0;
++    public int startMs=3000,repeatGapMs=1000,beforeBackMs=0,rearmMs=2000;
++    public int cooldownMs=600000;
++    public String targetPackage="";
++    public boolean preventDuplicate=false;
++    public String direction = "PULL_DOWN";
++    public boolean tapFound = true, waitForRefresh = true;
++    public WatchConfig() { rule.text="확인"; rule.timeout=0; rule.failure="STOP"; }
++    public WatchConfig(JSONObject o) {
++        this();
++        if(o.has("rule")) rule=new Step(o.optJSONObject("rule"));
++        rule.type="TEXT_WAIT";rule.timeout=0;
++        anyText=o.optBoolean("anyText",false);
++        org.json.JSONArray targets=o.optJSONArray("targetTexts");if(targets!=null){if(targets.length()>100)throw new IllegalArgumentException("찾을 글자는 최대 100개입니다");for(int i=0;i<targets.length();i++)targetTexts.add(targets.optString(i,""));}
++        if(anyText&&!targetTexts.isEmpty())setTargetInput(String.join("\n",targetTexts));
++        macroName=o.optString("macroName","");intervalSeconds=o.optInt("intervalSeconds",10);
++        repetitions=o.optInt("repetitions",15);entryMs=o.optInt("entryMs",1500);
++        startMs=o.optInt("startMs",3000);repeatGapMs=o.optInt("repeatGapMs",1000);beforeBackMs=o.optInt("beforeBackMs",0);rearmMs=o.optInt("rearmMs",2000);
++        cooldownMs=o.optInt("cooldownMs",600000);
++        org.json.JSONArray areas=o.optJSONArray("priorityAreas");if(areas!=null){if(areas.length()>6)throw new IllegalArgumentException("우선순위 영역은 최대 6개입니다");for(int i=0;i<areas.length();i++)priorityAreas.add(new WatchArea(areas.optJSONObject(i)));}
++        targetPackage=o.optString("targetPackage","");preventDuplicate=o.optBoolean("preventDuplicate",false);
++        settleMs=o.optInt("settleMs",1500);returnMs=o.optInt("returnMs",1500);
++        backCount=o.optInt("backCount",1);maxMinutes=o.optInt("maxMinutes",0);
++        direction=o.optString("direction","PULL_DOWN");tapFound=o.optBoolean("tapFound",true);waitForRefresh=o.optBoolean("waitForRefresh",true);
++        // This requested workflow is the new preset; retain the old word, region and macro.
++        if(!o.has("repetitions")){intervalSeconds=10;tapFound=true;waitForRefresh=true;}
++    }
++    public JSONObject json() {
++        org.json.JSONArray areas=new org.json.JSONArray();for(WatchArea area:priorityAreas)areas.put(area.json());
++        org.json.JSONArray targets=new org.json.JSONArray();for(String text:targetTexts)targets.put(text);
++        try{return new JSONObject().put("anyText",anyText).put("targetTexts",targets).put("priorityAreas",areas).put("rule",rule.json()).put("macroName",macroName)
++            .put("intervalSeconds",intervalSeconds).put("repetitions",repetitions).put("entryMs",entryMs).put("settleMs",settleMs).put("returnMs",returnMs)
++            .put("startMs",startMs).put("repeatGapMs",repeatGapMs).put("beforeBackMs",beforeBackMs).put("rearmMs",rearmMs).put("targetPackage",targetPackage).put("preventDuplicate",preventDuplicate)
++            .put("cooldownMs",cooldownMs)
++            .put("backCount",backCount).put("maxMinutes",maxMinutes).put("direction",direction).put("tapFound",tapFound).put("waitForRefresh",waitForRefresh);
++        }catch(Exception e){throw new IllegalStateException(e);}
++    }
++    public void validate() {
++        if(anyText){
++            if(!targetTexts.isEmpty())setTargetInput(String.join("\n",targetTexts));
++            if(targetTexts.isEmpty()||targetTexts.size()>100)throw new IllegalArgumentException("찾을 글자를 1~100개 입력하세요");
++            for(String text:targetTexts){if(text==null||text.trim().isEmpty()||text.length()>200)throw new IllegalArgumentException("글자 하나는 1~200자로 입력하세요");Step check=new Step(rule.json());check.text=text;check.match="CONTAINS";check.validate(1);}
++            rule.text=targetTexts.get(0);
++        }
++        rule.validate(1);
++        if(priorityAreas.size()>6)throw new IllegalArgumentException("우선순위 영역은 최대 6개입니다");
++        for(int i=0;i<priorityAreas.size();i++){Step s=new Step(rule.json());priorityAreas.get(i).apply(s);s.validate(1);for(int j=0;j<i;j++)if(priorityAreas.get(i).overlaps(priorityAreas.get(j)))throw new IllegalArgumentException("우선순위 영역은 서로 겹치지 않게 그려 주세요");}
++        if(intervalSeconds<1||intervalSeconds>86400)throw new IllegalArgumentException("새로고침 간격은 1~86400초입니다");
++        if(repetitions<1||repetitions>100000)throw new IllegalArgumentException("매크로 반복은 1~100000회입니다");
++        if(entryMs<300||entryMs>60000||settleMs<300||settleMs>60000||returnMs<300||returnMs>60000)throw new IllegalArgumentException("화면 대기는 0.3~60초입니다");
++        if(startMs<0||startMs>600000||repeatGapMs<0||repeatGapMs>600000||beforeBackMs<0||beforeBackMs>600000||rearmMs<1000||rearmMs>60000)throw new IllegalArgumentException("단계 대기는 0~600초, 사라짐 확인은 1~60초입니다");
++        if(cooldownMs<0||cooldownMs>86400000)throw new IllegalArgumentException("완료 후 대기는 0~86400초입니다");
++        if(!targetPackage.isEmpty()&&!targetPackage.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+"))throw new IllegalArgumentException("대상 앱을 다시 지정하세요");
++        if(backCount<1||backCount>10)throw new IllegalArgumentException("뒤로가기는 1~10회입니다");
++        if(maxMinutes<0||maxMinutes>1440)throw new IllegalArgumentException("탐지 제한 시간은 0~1440분입니다");
++        if(!direction.equals("PULL_DOWN")&&!direction.equals("SCROLL_DOWN"))throw new IllegalArgumentException("새로고침 방향을 확인하세요");
++    }
++    public void validateMacro(Macro m) {
++        m.validate();
++        boolean active=false;for(Step s:m.steps)if(s.enabled)active=true;
++        if(!active)throw new IllegalArgumentException("실행할 동작을 한 개 이상 켜 주세요");
++    }
++    public Macro prepareMacro(Macro original) {
++        validate();
++        Macro m=new Macro(original.json());
++        m.rounds=repetitions;m.startAt=1;m.gap=repeatGapMs;m.startDelay=0;
++        validateMacro(m);return m;
++    }
++    /** Area order precedes word order; every word shares one scan result. */
++    public java.util.List<String> effectiveTexts(){return anyText?new java.util.ArrayList<>(targetTexts):java.util.Collections.singletonList(rule.text);}
++    public String targetInput(){return anyText?String.join("\n",targetTexts):rule.text;}
++    public String targetSummary(){if(!anyText)return rule.text;String first=targetTexts.isEmpty()?"글자를 설정하세요":targetTexts.get(0);return "여러 글자 "+targetTexts.size()+"개 · "+first+(targetTexts.size()>1?" 외 "+(targetTexts.size()-1)+"개":"");}
++    public void setTargetInput(String input){
++        if(!anyText){rule.text=input.trim();return;}
++        java.util.ArrayList<String> parsed=new java.util.ArrayList<>();java.util.HashSet<String> keys=new java.util.HashSet<>();
++        for(String line:input.split("\\R")){String word=line.trim();if(word.isEmpty())continue;String key=TextRules.searchKey(word);if(key.isEmpty())continue;if(keys.add(key))parsed.add(word);}
++        if(parsed.isEmpty()||parsed.size()>100)throw new IllegalArgumentException("찾을 글자를 1~100개 입력하세요");
++        for(String word:parsed)if(word.length()>200)throw new IllegalArgumentException("글자 하나는 1~200자로 입력하세요");
++        targetTexts.clear();targetTexts.addAll(parsed);rule.text=targetTexts.get(0);
++    }
++    public void selectSingleText(String text){anyText=false;targetTexts.clear();rule.text=text;}
++    public WatchConfig forText(String text){WatchConfig copy=new WatchConfig(json());copy.selectSingleText(text);if(anyText)copy.rule.match="CONTAINS";return copy;}
++    public String lockKey(){return targetPackage+"|"+rule.text+"|"+rule.match+"|"+rule.source+"|"+rule.occurrence+"|"+rule.left+","+rule.top+","+rule.right+","+rule.bottom;}
++    public int areaCount(){return priorityAreas.isEmpty()?1:priorityAreas.size();}
++    public WatchConfig areaConfig(int index){WatchConfig p=new WatchConfig(json());if(!priorityAreas.isEmpty()){priorityAreas.get(index).apply(p.rule);p.rule.occurrence=1;}p.priorityAreas.clear();return p;}
++    public double swipeStartY(){return direction.equals("PULL_DOWN")?30:ScrollMotion.START_Y;}
++    public double swipeEndY(){return direction.equals("PULL_DOWN")?75:ScrollMotion.END_Y;}
++}
+diff --git "a/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchGate.java" "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchGate.java"
+new file mode 100644
+index 0000000..b73c0f1
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchGate.java"
+@@ -0,0 +1,20 @@
++package kr.yunseok.touchmacro;
++
++/** Reserve before entering. Only repeated, stable absence can release the reservation. */
++public final class WatchGate {
++    private boolean blocked;
++    private long absentSince=-1;
++    private int absentScans;
++    public WatchGate(boolean blocked){this.blocked=blocked;}
++    public boolean blocked(){return blocked;}
++    public void reserve(){blocked=true;interruptAbsence();}
++    public void interruptAbsence(){absentSince=-1;absentScans=0;}
++    public boolean observe(boolean present,long now,int minimumAbsenceMs){
++        if(!blocked)return present;
++        if(present){interruptAbsence();return false;}
++        if(absentSince<0)absentSince=now;
++        absentScans++;
++        if(absentScans>=2&&now-absentSince>=minimumAbsenceMs){blocked=false;interruptAbsence();}
++        return false;
++    }
++}
+diff --git "a/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchStore.java" "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchStore.java"
+new file mode 100644
+index 0000000..5899616
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WatchStore.java"
+@@ -0,0 +1,19 @@
++package kr.yunseok.touchmacro;
++import android.content.Context;
++import org.json.JSONObject;
++public final class WatchStore {
++    public static boolean blocked(Context c,WatchConfig p){return Ui.prefs(c).getStringSet("watch_locks",java.util.Collections.emptySet()).contains(p.lockKey())||Ui.prefs(c).getString("watch_lock","").equals(p.lockKey());}
++    public static void blocked(Context c,WatchConfig p,boolean value){
++        android.content.SharedPreferences.Editor e=Ui.prefs(c).edit();java.util.HashSet<String> locks=new java.util.HashSet<>(Ui.prefs(c).getStringSet("watch_locks",java.util.Collections.emptySet()));
++        String old=Ui.prefs(c).getString("watch_lock","");if(!old.isEmpty())locks.add(old);
++        if(value)locks.add(p.lockKey());else locks.remove(p.lockKey());e.putStringSet("watch_locks",locks).remove("watch_lock");
++        if(!e.commit())throw new IllegalStateException("중복 방지 상태를 저장하지 못했습니다");
++    }
++    public static WatchConfig load(Context c){try{return new WatchConfig(new JSONObject(Ui.prefs(c).getString("watch_config","{}")));}catch(Exception e){return new WatchConfig();}}
++    public static void save(Context c,WatchConfig p){p.validate();Ui.prefs(c).edit().putString("watch_config",p.json().toString()).apply();}
++    public static Macro resolve(Context c,WatchConfig p){
++        Macro m=p.macroName.isEmpty()?Store.load(c):Store.library(c).get(p.macroName);
++        if(m==null)throw new IllegalArgumentException("선택한 매크로가 없습니다. 탐지 설정에서 다시 선택하세요");
++        return p.prepareMacro(m);
++    }
++}
+diff --git "a/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WindowPackages.java" "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WindowPackages.java"
+new file mode 100644
+index 0000000..dcf43ab
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/java/kr/yunseok/touchmacro/WindowPackages.java"
+@@ -0,0 +1,39 @@
++package kr.yunseok.touchmacro;
++
++import java.util.*;
++
++/** 노드를 읽지 않고, 실제 활성 창과 그 창에서 받은 패키지 이벤트를 대조합니다. */
++final class WindowPackages {
++    static final int APPLICATION=1, ACCESSIBILITY_OVERLAY=4;
++    static final class Window {
++        final int id,type;final boolean active,focused;
++        Window(int id,int type,boolean active,boolean focused){this.id=id;this.type=type;this.active=active;this.focused=focused;}
++    }
++    private static final class Entry {
++        final String name;final long time;
++        Entry(String name,long time){this.name=name;this.time=time;}
++    }
++    private final LinkedHashMap<Integer,Entry> entries=new LinkedHashMap<>();
++    synchronized void observe(int id,String name,long time){
++        if(id<0||name==null||name.isEmpty())return;
++        Entry previous=entries.get(id);if(previous!=null&&time<=previous.time)return;
++        put(id,new Entry(name,time));
++    }
++    synchronized void remove(int id,long time){
++        Entry previous=entries.get(id);if(previous!=null&&time<previous.time)return;
++        put(id,new Entry("",time));
++    }
++    private void put(int id,Entry entry){entries.remove(id);entries.put(id,entry);while(entries.size()>128)entries.remove(entries.keySet().iterator().next());}
++    synchronized String resolve(List<Window> windows,String ownPackage){
++        Window active=null,focused=null;
++        for(Window window:windows){
++            if(window.active){if(active!=null)return "";active=window;}
++            if(window.focused&&window.type==APPLICATION){if(focused!=null)return "";focused=window;}
++        }
++        if(active==null)return "";
++        // 자신의 단축창이 활성화됐을 때만 뒤의 입력 초점 창을 확인합니다.
++        if(active.type==ACCESSIBILITY_OVERLAY){Entry overlay=entries.get(active.id);if(overlay==null||!overlay.name.equals(ownPackage))return "";active=focused;}
++        if(active==null||active.type!=APPLICATION)return "";
++        Entry entry=entries.get(active.id);return entry==null?"":entry.name;
++    }
++}
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/ic_launcher_foreground.xml" "b/35\354\260\250/source/app/src/main/res/drawable/ic_launcher_foreground.xml"
+new file mode 100644
+index 0000000..f066457
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/ic_launcher_foreground.xml"
+@@ -0,0 +1,3 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><group android:scaleX="1.35" android:scaleY="1.35" android:translateX="21.6" android:translateY="21.6"><path android:fillColor="#00000000" android:strokeColor="#F5C84C" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,25C11,15 21,10 29,13L35,17M30,18L36,18L35,12"/>
++<path android:fillColor="#00000000" android:strokeColor="#F0F4FA" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M36,23C37,33 27,38 19,35L13,31M18,30L12,30L13,36"/>
++<path android:fillColor="#F5C84C" android:pathData="M22,19.5L29,24L22,28.5Z"/></group></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/ic_macro.xml" "b/35\354\260\250/source/app/src/main/res/drawable/ic_macro.xml"
+new file mode 100644
+index 0000000..9dac102
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/ic_macro.xml"
+@@ -0,0 +1,3 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#17243B" android:pathData="M12,0H36Q48,0 48,12V36Q48,48 36,48H12Q0,48 0,36V12Q0,0 12,0Z"/><path android:fillColor="#00000000" android:strokeColor="#F5C84C" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,25C11,15 21,10 29,13L35,17M30,18L36,18L35,12"/>
++<path android:fillColor="#00000000" android:strokeColor="#F0F4FA" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M36,23C37,33 27,38 19,35L13,31M18,30L12,30L13,36"/>
++<path android:fillColor="#F5C84C" android:pathData="M22,19.5L29,24L22,28.5Z"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/ic_stat_nex.xml" "b/35\354\260\250/source/app/src/main/res/drawable/ic_stat_nex.xml"
+new file mode 100644
+index 0000000..a4e9a22
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/ic_stat_nex.xml"
+@@ -0,0 +1,3 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,25C11,15 21,10 29,13L35,17M30,18L36,18L35,12"/>
++<path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M36,23C37,33 27,38 19,35L13,31M18,30L12,30L13,36"/>
++<path android:fillColor="#FFFFFF" android:pathData="M22,19.5L29,24L22,28.5Z"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/nex_dialog_dark.xml" "b/35\354\260\250/source/app/src/main/res/drawable/nex_dialog_dark.xml"
+new file mode 100644
+index 0000000..7d0b539
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/nex_dialog_dark.xml"
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/astryx_surface_dark"/><corners android:radius="16dp"/></shape>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/nex_dialog_light.xml" "b/35\354\260\250/source/app/src/main/res/drawable/nex_dialog_light.xml"
+new file mode 100644
+index 0000000..9b6b083
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/nex_dialog_light.xml"
+@@ -0,0 +1 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/astryx_surface_light"/><corners android:radius="16dp"/></shape>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_accessibility.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_accessibility.xml"
+new file mode 100644
+index 0000000..25cdb97
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_accessibility.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,2A2,2 0,1 0,12 6A2,2 0,1 0,12 2M3,9L12,11L21,9M12,11V15M8,22L10,15H14L16,22"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_chevron.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_chevron.xml"
+new file mode 100644
+index 0000000..d6a3c7b
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_chevron.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9,5L16,12L9,19"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_control_pause.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_control_pause.xml"
+new file mode 100644
+index 0000000..5341085
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_control_pause.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FF171A20" android:pathData="M6,4h4v16H6z M14,4h4v16h-4z"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_control_play.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_control_play.xml"
+new file mode 100644
+index 0000000..73002ef
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_control_play.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FF171A20" android:pathData="M4,4v16l16,-8z"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_control_stop.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_control_stop.xml"
+new file mode 100644
+index 0000000..115f931
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_control_stop.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FF171A20" android:pathData="M4,4h16v16H4z"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_dropdown.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_dropdown.xml"
+new file mode 100644
+index 0000000..8acb5aa
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_dropdown.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#00000000" android:strokeColor="#17243B" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,9L12,15L18,9"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_eye.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_eye.xml"
+new file mode 100644
+index 0000000..32436b6
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_eye.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M2,12Q12,-2 22,12Q12,26 2,12M15,12A3,3 0,1 0,9 12A3,3 0,1 0,15 12"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_focus.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_focus.xml"
+new file mode 100644
+index 0000000..ff708b3
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_focus.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,3H5Q3,3 3,5V8M16,3H19Q21,3 21,5V8M3,16V19Q3,21 5,21H8M21,16V19Q21,21 19,21H16"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_help.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_help.xml"
+new file mode 100644
+index 0000000..58c4e48
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_help.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,2A10,10 0,1 0,12 22A10,10 0,1 0,12 2M9,9A3,3 0,1 1,14 11L12,13V14M12,17V18"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_more.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_more.xml"
+new file mode 100644
+index 0000000..7e91242
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_more.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#17243B" android:pathData="M12,4a2,2 0,1 0,0 4a2,2 0,1 0,0 -4M12,10a2,2 0,1 0,0 4a2,2 0,1 0,0 -4M12,16a2,2 0,1 0,0 4a2,2 0,1 0,0 -4"/></vector>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_scan.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_scan.xml"
+new file mode 100644
+index 0000000..aa60790
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_scan.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,3H5Q3,3 3,5V8M16,3H19Q21,3 21,5V8M3,16V19Q3,21 5,21H8M21,16V19Q21,21 19,21H16M7,9H17M7,12H14M7,15H16"/></vector>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_settings.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_settings.xml"
+new file mode 100644
+index 0000000..c93b537
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_settings.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M4,6H20M4,12H20M4,18H20"/><path android:fillColor="#FFFFFF" android:strokeColor="#101B24" android:strokeWidth="1.8" android:pathData="M7,6m-2.5,0a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0M16,12m-2.5,0a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0M9,18m-2.5,0a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0"/></vector>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_steps.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_steps.xml"
+new file mode 100644
+index 0000000..b1c1e36
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_steps.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5,4H19Q21,4 21,6V18Q21,20 19,20H5Q3,20 3,18V6Q3,4 5,4ZM7,8H8M12,8H17M7,12H8M12,12H17M7,16H8M12,16H17"/></vector>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_sun.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_sun.xml"
+new file mode 100644
+index 0000000..a240d7f
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_sun.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,7A5,5 0,1 0,12 17A5,5 0,1 0,12 7M12,1V3M12,21V23M1,12H3M21,12H23M4,4L6,6M18,18L20,20M4,20L6,18M18,6L20,4"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_text.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_text.xml"
+new file mode 100644
+index 0000000..496e0e4
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_text.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,5H20M12,5V20M8,20H16M4,5V8M20,5V8"/></vector>
+\ No newline at end of file
+diff --git "a/35\354\260\250/source/app/src/main/res/drawable/pxe_warning.xml" "b/35\354\260\250/source/app/src/main/res/drawable/pxe_warning.xml"
+new file mode 100644
+index 0000000..95fbdef
+--- /dev/null
++++ "b/35\354\260\250/source/app/src/main/res/drawable/pxe_warning.xml"
+@@ -0,0 +1 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="@android:color/transparent" android:strokeColor="#101B24" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,3L23,21H1ZM12,9V14M12,17V18"/></vector>
+diff --git "a/35\354\260\250/source/app/src/main/res/font/nanum_gothic_bold.ttf" "b/35\354\260\250/source/app/src/main/res/font/nanum_gothic_bold.ttf"
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7abf01e338ee36eefce0b3b844a0201d0752305
+GIT binary patch
+literal 4642244
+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
+zdmc^*9

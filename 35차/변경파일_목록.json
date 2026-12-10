@@ -1,0 +1,51 @@
+[
+  {
+    "path": "source/README.md",
+    "before_sha256": "fb89553afb0a71dd69f64b27e3a8ed02637f1f3f4c93865885f222820ffa67d9",
+    "after_sha256": "f3d1ce1587d88f8272c663a157eea701bc95b2d105fbbf07b9a646c9228582f0",
+    "before_bytes": 1753,
+    "after_bytes": 1736
+  },
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "27e15024ac8ad93cfd453f57ea06b0256ce61c25a149c742de3581cd693bf65c",
+    "after_sha256": "ae983c62ed01575654c622d96b58b47d9434982441c9aa5f9b253f8215f1722b",
+    "before_bytes": 1739,
+    "after_bytes": 1724
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/EntrySpeed35Test.java",
+    "before_sha256": null,
+    "after_sha256": "8a0ecb2db4ee102574ead3480a5cc919a75c2a3c98060c8c1a056613b5c03f58",
+    "before_bytes": 0,
+    "after_bytes": 4658
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "before_sha256": "f6e7337172762189b86dd3020ca1b905bd11a255bccfbe7a38f3c1d165e78aec",
+    "after_sha256": "83602cf07295f8a8f397051a4aa852578b0d4bdd5cedcf2fe957e3a5db7d1fa2",
+    "before_bytes": 83252,
+    "after_bytes": 83934
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MainActivity.java",
+    "before_sha256": "e8014a3d714716677c75731bf200975c6de85707945ccf0ebd11e9af92e41d53",
+    "after_sha256": "70a561b1540263b7afbc652a73c0d9af5d84f316a30ad3f1f9d38520ddd70439",
+    "before_bytes": 70870,
+    "after_bytes": 70710
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "3084c15865310c028eb7d3caa17b9a23c3d540936dc2c036831cbac7019c2dcb",
+    "after_sha256": "cc31225485298a6489a7fe84a56a6c13f5bcd7e5e9bb4bda3f60f6f679061c25",
+    "before_bytes": 1351,
+    "after_bytes": 1322
+  },
+  {
+    "path": "source/빌드방법.txt",
+    "before_sha256": "e18d6ec107bc78d1789bd67d1427dd80f174c74a2f9d1c0a608debcf717a9a00",
+    "after_sha256": "8d0253993ce372933ff0f5839adbe85153f1ceb23d9767c132b060564e2dcea0",
+    "before_bytes": 1472,
+    "after_bytes": 1458
+  }
+]
