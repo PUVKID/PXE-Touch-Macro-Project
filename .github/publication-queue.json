@@ -18,8 +18,8 @@
     },
     {
       "id": "pxe34-recovery-ocr",
-      "date": "2026-12-17",
-      "not_before": "2026-12-17T09:00:00+09:00",
+      "date": "2026-12-16",
+      "not_before": "2026-12-16T09:00:00+09:00",
       "payload_commit": "2087d24a661aee7ce6532bef567bf697c080a279",
       "payload_sha256": "b154bf5efffa11a0bf22148a35bf59c3e24ff188929505c9fb05553debf0a54d"
     }
