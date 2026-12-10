@@ -2,5 +2,10 @@
 
 | Revision | Same-level details |
 |---|---|
+| 47차 | [LEVEL 1](../pxe47.md#reading-level-1) |
+
+
+| Revision | Same-level details |
+|---|---|
 | 32차 | [LEVEL 1](../pxe32.md#reading-level-1) |
 | 33차 | [LEVEL 1](../pxe33.md#reading-level-1) |
