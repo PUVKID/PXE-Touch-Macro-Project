@@ -15,6 +15,13 @@
       "not_before": "2026-12-08T09:00:00+09:00",
       "payload_commit": "4bf4a3105d3ad6434ac6760ba64851d1fac50977",
       "payload_sha256": "b0b0d8e01f2046fb725dd08c73cc829da22596e5f85208a4511f6e1fd9838ef5"
+    },
+    {
+      "id": "pxe34-recovery-ocr",
+      "date": "2026-12-17",
+      "not_before": "2026-12-17T09:00:00+09:00",
+      "payload_commit": "2087d24a661aee7ce6532bef567bf697c080a279",
+      "payload_sha256": "b154bf5efffa11a0bf22148a35bf59c3e24ff188929505c9fb05553debf0a54d"
     }
   ]
 }
