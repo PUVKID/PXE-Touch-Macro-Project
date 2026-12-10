@@ -1,0 +1,17 @@
+[
+  {
+    "path": "PXE_34차_v3.4.0_공용.apk",
+    "bytes": 32783475,
+    "sha256": "bd1fd5fcd81eee6d30951bfbd75b580a7b740e45e76417aef85887603c142b86"
+  },
+  {
+    "path": "PXE_34차_전체소스.zip",
+    "bytes": 2904128,
+    "sha256": "2fdeb738d57c1aec558ca30af74f3ac39b441ee939a9ac56c74eb29ae0c12f58"
+  },
+  {
+    "path": "PXE_34차_v3.4.0_공용.zip",
+    "bytes": 14983261,
+    "sha256": "106c9ae8cbc37516303ed145b0c2658e34b23c4ac36381d6ee47ed83f6b6befd"
+  }
+]

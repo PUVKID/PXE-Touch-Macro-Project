@@ -1,5 +1,13 @@
 **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
 
+## Round 34 · screen-delay recovery and OCR input
+
+| Revision | Files | Details | Comparison |
+|---|---|---|---|
+| 34차 | [Source](../34차/) | [LEVEL 1–5](docs/pxe34.md) | [Compare](../34차/docs/차수비교.md) |
+
+
+
 ## Rounds32–33 · substring and multiple-term detection
 
 | Revision | Files | Details | Comparison |
