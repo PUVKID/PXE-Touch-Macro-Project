@@ -11,6 +11,30 @@ def safe_path(value):
  if not value or p.is_absolute() or '..'in p.parts or '\\'in value or ':'in value or value!=p.as_posix() or any(x.lower()=='.git'for x in p.parts):raise ValueError('Unsafe publication path')
  if value.startswith('.github/') or value.startswith('scripts/queued_publication') or value.startswith('tests/test_queued_publication'):raise ValueError('Payload cannot replace publication controls')
  return p
+# A verified presentation prefix sits outside the reviewed source bytes.
+READER_HEADERS = {
+ "README.md": "14a6fb584bca4895b04554a3bacc8e3d1c401f1b3d3903fc3b04d785080f593a",
+ "docs/REVISION_INDEX.md": "02442607d3ee0a04dbcac67a7b3932b4f751c5f48c09223cb490bb6871b2af56",
+ "docs/읽기안내/레벨1.md": "814b960df56f5636d805dee716a08d4be5a8de86e4e21dfafce186f15f20f4d2",
+ "docs/읽기안내/레벨2.md": "88cb7add376f11b73703c66a28eea795bb858e931c14ea71599e59a278268599",
+ "docs/읽기안내/레벨3.md": "08f4f52939d29a2fc2accc86981185f12c8822e8bcb32c75a72b0212546db20b",
+ "docs/읽기안내/레벨4.md": "8a6b161025b5e16bb7d52e428d9c2325204298a4279b06a1d2f9429501ca7c44",
+ "docs/읽기안내/레벨5.md": "e4e1dc96e383b45574586d888a618c948b51aafc81d103636493cdf599afdc9d",
+ "en/README.md": "8b13fefb15a83210fd3e8cff3540d28aaac74979409458e347b21570b8a45bdd",
+ "en/docs/levels/level1.md": "109349c4a40174caee5634d10013425868085099e7ca9402696bf0367b04587b",
+ "en/docs/levels/level2.md": "368ff94cd0a2bb4fe2f25214d8e0ba1074287874d43cb20b3f88e7f222656d4a",
+ "en/docs/levels/level3.md": "65a69acb9d7c6b4012f36b2881ef004eef11ec5de2353918daf4dac987a44e8d",
+ "en/docs/levels/level4.md": "d6db0e4e8e427d2137745d36bdbdb99bd58efc8c3f989c2f87c78acf57f0f9fb",
+ "en/docs/levels/level5.md": "4e5d6d76596b9488c49a8bb4451f03f0d2a5a3732b50dbfee6f8d8890125367d"
+}
+def document_parts(name, data):
+ if data is None or name not in READER_HEADERS:
+  return b'', data
+ marker = b'<!-- ky-reader:end -->\n\n'
+ head, found, body = data.partition(marker)
+ if found and sha(head + marker) == READER_HEADERS[name]:
+  return head + marker, body
+ return b'', data
 def plan_files(root,payload):
  result=[];seen=set();total=0
  if not 0<len(payload['files'])<=1000:raise ValueError('Invalid payload file count')
@@ -22,10 +46,11 @@ def plan_files(root,payload):
   if not target.resolve().is_relative_to(root.resolve()):raise ValueError('Publication escaped repository')
   d=base64.b64decode(row['content_base64'],validate=True);total+=len(d)
   if len(d)>5*1024**2 or total>50*1024**2 or sha(d)!=row['sha256']:raise ValueError('Payload bytes mismatch or too large')
-  current=sha(target.read_bytes())if target.is_file()else None
+  header,body=document_parts(name,target.read_bytes() if target.is_file() else None)
+  current=sha(body) if body is not None else None
   if current==row['sha256']:continue
   if current!=row['before_sha256']:raise ValueError('Concurrent change: '+name)
-  result.append((target,d))
+  result.append((target,header+d))
  return result
 def due_entries(config,calendar,state,now):
  if not re.fullmatch(r'PUVKID/[A-Za-z0-9_.-]+',config['repository']):raise ValueError('Unapproved repository')

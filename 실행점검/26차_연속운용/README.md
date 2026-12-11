@@ -1,3 +1,9 @@
+<!-- ky-reader:start -->
+<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=%EC%8B%A4%ED%96%89%EC%A0%90%EA%B2%80%2F26%EC%B0%A8_%EC%97%B0%EC%86%8D%EC%9A%B4%EC%9A%A9%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
+<p align="center"><a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
+<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<!-- ky-reader:end -->
+
 # PXE 26차 추가 연속 운용 검증
 
 **같은 최종 APK를 대상으로 짧은 연속 운용을 추가 검사했습니다.** 제품 코드는 바꾸지 않았고, 검사 APK에만 아래 하네스를 추가했습니다. 기존 단위 106개·기기 89개 근거에 새로운 기기 검사 2개를 보탰습니다. 이 결과는 실제 게임이나 수년 연속 운용의 무오류 보장이 아닙니다.
