@@ -4,7 +4,7 @@ import android.graphics.Rect;import android.view.*;import org.json.*;import java
  final GuidedFlowTest h=new GuidedFlowTest();
  @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->h.svc.start(waiting()));h.waitFor(()->h.find("1/15")!=null,5000,"HUD 준비");}
  @After public void end(){h.end();}
- Macro waiting(){Macro m=new Macro();m.rounds=15;m.startDelay=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=60000;s.after=0;m.steps.add(s);return m;}
+ Macro waiting(){Macro m=new Macro();m.rounds=15;m.startDelay=0;Step s=new Step("WAIT");s.duration=60000;s.after=0;m.steps.add(s);return m;}
  Object field(Object o,String n){try{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
  View panel(){return (View)field(h.svc.controller(),"panel");}RunHud hud(){return (RunHud)field(h.svc.controller(),"hud");}View hudView(){return (View)field(hud(),"view");}
  boolean touchable(Object o){return (((WindowManager.LayoutParams)field(o,"params")).flags&WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)==0;}

@@ -9,7 +9,7 @@ public final class WatchConfig {
     public final java.util.ArrayList<String> targetTexts=new java.util.ArrayList<>();
     public Step rule = new Step("TEXT_WAIT");
     public String macroName = "";
-    public int intervalSeconds = 10, repetitions = 15, entryMs = 1500, settleMs = 1500, returnMs = 1500, backCount = 1, maxMinutes = 0;
+    public int intervalSeconds = 10, repetitions = 15, entryMs = 1500, settleMs = 1500, returnMs = 1500, backCount = 1;
     public int startMs=3000,repeatGapMs=1000,beforeBackMs=0,rearmMs=2000;
     public int cooldownMs=600000;
     public String targetPackage="";
@@ -31,7 +31,7 @@ public final class WatchConfig {
         org.json.JSONArray areas=o.optJSONArray("priorityAreas");if(areas!=null){if(areas.length()>6)throw new IllegalArgumentException("우선순위 영역은 최대 6개입니다");for(int i=0;i<areas.length();i++)priorityAreas.add(new WatchArea(areas.optJSONObject(i)));}
         targetPackage=o.optString("targetPackage","");preventDuplicate=o.optBoolean("preventDuplicate",false);
         settleMs=o.optInt("settleMs",1500);returnMs=o.optInt("returnMs",1500);
-        backCount=o.optInt("backCount",1);maxMinutes=o.optInt("maxMinutes",0);
+        backCount=o.optInt("backCount",1);
         direction=o.optString("direction","PULL_DOWN");tapFound=o.optBoolean("tapFound",true);waitForRefresh=o.optBoolean("waitForRefresh",true);
         // This requested workflow is the new preset; retain the old word, region and macro.
         if(!o.has("repetitions")){intervalSeconds=10;tapFound=true;waitForRefresh=true;}
@@ -43,7 +43,7 @@ public final class WatchConfig {
             .put("intervalSeconds",intervalSeconds).put("repetitions",repetitions).put("entryMs",entryMs).put("settleMs",settleMs).put("returnMs",returnMs)
             .put("startMs",startMs).put("repeatGapMs",repeatGapMs).put("beforeBackMs",beforeBackMs).put("rearmMs",rearmMs).put("targetPackage",targetPackage).put("preventDuplicate",preventDuplicate)
             .put("cooldownMs",cooldownMs)
-            .put("backCount",backCount).put("maxMinutes",maxMinutes).put("direction",direction).put("tapFound",tapFound).put("waitForRefresh",waitForRefresh);
+            .put("backCount",backCount).put("maxMinutes",0).put("direction",direction).put("tapFound",tapFound).put("waitForRefresh",waitForRefresh);
         }catch(Exception e){throw new IllegalStateException(e);}
     }
     public void validate() {
@@ -63,7 +63,7 @@ public final class WatchConfig {
         if(cooldownMs<0||cooldownMs>86400000)throw new IllegalArgumentException("완료 후 대기는 0~86400초입니다");
         if(!targetPackage.isEmpty()&&!targetPackage.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+"))throw new IllegalArgumentException("대상 앱을 다시 지정하세요");
         if(backCount<1||backCount>10)throw new IllegalArgumentException("뒤로가기는 1~10회입니다");
-        if(maxMinutes<0||maxMinutes>1440)throw new IllegalArgumentException("탐지 제한 시간은 0~1440분입니다");
+
         if(!direction.equals("PULL_DOWN")&&!direction.equals("SCROLL_DOWN"))throw new IllegalArgumentException("새로고침 방향을 확인하세요");
     }
     public void validateMacro(Macro m) {

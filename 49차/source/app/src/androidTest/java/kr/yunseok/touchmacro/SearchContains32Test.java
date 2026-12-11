@@ -5,7 +5,7 @@ import android.os.SystemClock;import androidx.test.ext.junit.runners.AndroidJUni
  @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->{h.entry.setAllCaps(false);h.entry.setTextSize(24);h.entry.setContentDescription("Adobe");h.entry.setText("어도비");h.entry.setOnClickListener(v->taps++);h.svc.controller().minimize();});}
  @After public void end(){h.end();}
  void verify(String source)throws Exception{
-  Macro m=new Macro();m.name="포함 검색";m.startDelay=0;m.maxMinutes=0;Step s=new Step("TEXT_TAP");s.text="Adobe";s.source=source;s.match="EXACT";s.ignoreSpaces=false;s.ignoreCase=false;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
+  Macro m=new Macro();m.name="포함 검색";m.startDelay=0;Step s=new Step("TEXT_TAP");s.text="Adobe";s.source=source;s.match="EXACT";s.ignoreSpaces=false;s.ignoreCase=false;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
   h.main(()->h.svc.start(m));SystemClock.sleep(1500);assertEquals("어도비/접근성 설명으로 Adobe를 대신하지 않음",0,taps);
   h.main(()->h.entry.setText("AdobePro Creative 15"));h.waitFor(()->!h.svc.running,12000,"긴 문구 안 Adobe 포함 검색");assertEquals(1,taps);
   h.main(()->{h.entry.setText("상품 교육용 번들 15개");s.text="교육용번들";h.svc.start(m);});h.waitFor(()->!h.svc.running,12000,"한글 공백 포함 검색");assertEquals(2,taps);

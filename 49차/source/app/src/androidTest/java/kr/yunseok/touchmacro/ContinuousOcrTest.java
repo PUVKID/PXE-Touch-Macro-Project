@@ -26,7 +26,7 @@ import static org.junit.Assert.*;
     }
     @After public void end()throws Exception{h.end();if(source!=null&&original!=null)source.set(h.svc,original);}
     Step text(String value,String mode){Step s=new Step("TEXT_TAP");s.text=value;s.match="EXACT";s.source=mode;s.timeout=0;s.waitForever=true;s.immediate=true;s.after=60000;return s;}
-    void start(Step... steps){Macro m=new Macro();m.name="계속 기다리기 검증";m.startDelay=0;m.maxMinutes=0;for(Step s:steps)m.steps.add(s);h.main(()->h.svc.start(m));}
+    void start(Step... steps){Macro m=new Macro();m.name="계속 기다리기 검증";m.startDelay=0;for(Step s:steps)m.steps.add(s);h.main(()->h.svc.start(m));}
     void delayFirst()throws Exception{source.set(h.svc,(MacroService.ScreenshotSource)(executor,callback)->{if(captures.incrementAndGet()==1){callbackExecutor=executor;delayed=callback;}else original.take(executor,callback);});}
     void releaseDelayed(){h.main(()->original.take(callbackExecutor,delayed));}
     @Test public void delayedTextThenNextTextRunsWithoutSavedSixtySecondDelay()throws Exception{

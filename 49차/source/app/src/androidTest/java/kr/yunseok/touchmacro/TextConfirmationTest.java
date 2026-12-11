@@ -46,7 +46,7 @@ import static org.junit.Assert.*;
     }
     Field field(String name)throws Exception{Field f=MacroService.class.getDeclaredField(name);f.setAccessible(true);return f;}
     Step text(){Step s=new Step("TEXT_TAP");s.text="안내 대상";s.match="EXACT";s.source="OCR";s.timeout=6000;s.waitForever=true;s.immediate=false;s.after=0;return s;}
-    void start(Step step){Macro m=new Macro();m.name="글자 재확인 대기 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(step);h.main(()->h.svc.start(m));}
+    void start(Step step){Macro m=new Macro();m.name="글자 재확인 대기 검사";m.startDelay=0;m.steps.add(step);h.main(()->h.svc.start(m));}
     String evidence(){return "캡처="+captures.get()+", OCR="+recognitions.get()+", 터치="+taps.get()+", 실행="+h.svc.running+"\n재확인="+confirmationText.get()+"\n"+h.svc.progressText()+"\n"+h.svc.logText();}
     void confirmActualMissingFrame(){
         h.waitFor(()->confirmationText.get()!=null,18000,"두 번째 실제 OCR 결과가 없습니다");

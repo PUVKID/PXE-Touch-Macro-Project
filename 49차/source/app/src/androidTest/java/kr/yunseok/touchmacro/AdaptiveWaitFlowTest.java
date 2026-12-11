@@ -46,7 +46,7 @@ import static org.junit.Assert.*;
         step.timeout=4000;step.after=after;return step;
     }
     Macro macro(boolean adaptive,Step... steps)throws Exception {
-        Macro value=new Macro();value.name="적응 대기 실제 전환 검사";value.startDelay=0;value.gap=0;value.maxMinutes=0;
+        Macro value=new Macro();value.name="적응 대기 실제 전환 검사";value.startDelay=0;value.gap=0;
         for(Step step:steps)value.steps.add(step);
         org.json.JSONObject stored=value.json();stored.put("adaptiveWait",adaptive);return new Macro(stored);
     }

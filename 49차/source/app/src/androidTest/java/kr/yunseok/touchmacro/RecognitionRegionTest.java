@@ -46,7 +46,7 @@ import static org.junit.Assert.*;
     }
     Field field(String name)throws Exception{Field value=MacroService.class.getDeclaredField(name);value.setAccessible(true);return value;}
     Step text(){Step value=new Step("TEXT_TAP");value.text="안내 대상";value.match="EXACT";value.source="OCR";value.timeout=0;value.immediate=true;value.after=0;return value;}
-    Macro macro(Step step){Macro value=new Macro();value.name="실제 OCR 영역 검사";value.startDelay=0;value.maxMinutes=0;value.steps.add(step);return value;}
+    Macro macro(Step step){Macro value=new Macro();value.name="실제 OCR 영역 검사";value.startDelay=0;value.steps.add(step);return value;}
     Rect bounds(){Rect[] result={null};h.main(()->result[0]=h.bounds(h.entry));return result[0];}
     void region(Step step,Rect rectangle){int[] size=h.svc.size();step.left=rectangle.left*100.0/size[0];step.top=rectangle.top*100.0/size[1];step.right=rectangle.right*100.0/size[0];step.bottom=rectangle.bottom*100.0/size[1];}
     String normalized(String value){return value.replaceAll("\\s+","").toLowerCase(java.util.Locale.ROOT);}

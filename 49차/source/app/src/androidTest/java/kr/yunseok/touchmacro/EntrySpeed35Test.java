@@ -26,6 +26,14 @@ public class EntrySpeed35Test {
     }
 
     @Test public void delayedEntryTextStartsFifteenRealOcrTapsWithoutFixedEntryWait() throws Exception {
+        runFifteen(false);
+    }
+
+    @Test public void expandedWidgetStaysVisibleForFifteenTaps() throws Exception {
+        runFifteen(true);
+    }
+
+    private void runFifteen(boolean expanded) throws Exception {
         final int configuredEntryMs = 5000;
         final long revealDelayMs = 900;
         int[] size = h.svc.size();
@@ -86,11 +94,19 @@ public class EntrySpeed35Test {
         watch.intervalSeconds = 60;
         watch.cooldownMs = 600000;
 
+        ExpandedWidgetTrace trace = expanded ? new ExpandedWidgetTrace(h) : null;
+        if (trace != null) trace.open(watch);
+        try {
         long launchAt = SystemClock.elapsedRealtime();
         h.main(() -> {
             Store.put(h.a, macro);
             h.svc.startWatch(watch);
         });
+        if (trace != null) {
+            h.waitFor(() -> entries.get() == 1 && revealedAt[0] != 0, 10000, "목록 진입과 첫 글자 표시");
+            h.screenshot("expanded49_first.png");
+            h.waitFor(() -> taps.get() > 0, 6000, "펼친 상태 첫 터치");
+        }
         h.waitFor(() -> h.svc.watchCompleted == 1, 120000, "진입, 실제 OCR 터치 15회, 뒤로가기");
         assertEquals(1, entries.get());
         assertEquals(15, taps.get());
@@ -98,11 +114,13 @@ public class EntrySpeed35Test {
         assertTrue("글자가 나타나기 전에는 터치하지 않음", revealedAt[0] >= entryAt[0] + revealDelayMs && tapTimes[0] >= revealedAt[0]);
         assertTrue("설정한 5초 진입 대기를 거치면 안 됨: " + (tapTimes[0] - entryAt[0]), tapTimes[0] - entryAt[0] < configuredEntryMs);
         assertTrue("켜져 있던 접근성 서비스 유지", h.svc.running);
+        if(trace!=null) trace.verify();
         android.util.Log.i("PXE_ENTRY35_QA", "taps=" + taps.get() + " entries=" + entries.get()
             + " backs=" + backs.get() + " revealMs=" + (revealedAt[0] - entryAt[0])
             + " firstTapAfterRevealMs=" + (tapTimes[0] - revealedAt[0])
             + " entryToFirstMs=" + (tapTimes[0] - entryAt[0])
             + " entryTo15Ms=" + (tapTimes[14] - entryAt[0])
             + " launchTo15Ms=" + (tapTimes[14] - launchAt));
+        } finally { if(trace!=null)trace.close(); }
     }
 }

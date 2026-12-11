@@ -47,7 +47,7 @@ import static org.junit.Assert.*;
         });in.waitForIdleSync();SystemClock.sleep(500);
         Rect[] actionRect={null},entryRect={null};main(()->{actionRect[0]=bounds(action);detail.dismiss();});in.waitForIdleSync();main(()->entryRect[0]=bounds(entry));
         main(()->detail.setOnDismissListener(d->{backs++;if(backs==1)firstBack=SystemClock.elapsedRealtime();}));
-        int[] size=svc.size();Macro m=new Macro();m.name="15회 검증 매크로";m.rounds=15;m.startAt=2;m.startDelay=0;m.gap=0;m.maxMinutes=1;
+        int[] size=svc.size();Macro m=new Macro();m.name="15회 검증 매크로";m.rounds=15;m.startAt=2;m.startDelay=0;m.gap=0;
         Step wait=new Step("WAIT");wait.duration=1;wait.after=0;m.steps.add(wait);
         Step tap=new Step("TAP");tap.x=actionRect[0].exactCenterX()*100/size[0];tap.y=actionRect[0].exactCenterY()*100/size[1];tap.duration=70;tap.after=30;m.steps.add(tap);
         WatchConfig p=new WatchConfig();p.cooldownMs=10000;p.preventDuplicate=false;p.repeatGapMs=0;p.rule.text="예약 가능";p.rule.source="ACCESS";p.rule.match="EXACT";p.rule.left=(entryRect[0].left-2)*100.0/size[0];p.rule.top=(entryRect[0].top-2)*100.0/size[1];p.rule.right=(entryRect[0].right+2)*100.0/size[0];p.rule.bottom=(entryRect[0].bottom+2)*100.0/size[1];p.macroName=m.name;p.entryMs=300;p.settleMs=300;p.returnMs=300;

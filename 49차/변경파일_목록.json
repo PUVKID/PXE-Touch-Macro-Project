@@ -5,29 +5,174 @@
     "after_sha256": "372f6d68c0c1768dd03c454514ed752b1d1c38e9ad1eeb1f9b966bf91db0d9c1"
   },
   {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/AdaptiveWaitBenchmarkTest.java",
+    "before_sha256": "8afa02b075ba053d1c56407b338ef7952f8db4f0a2bd0b8edab0ec1ced32c1c4",
+    "after_sha256": "fff0584acc4cc62665c164d0b1efeaa230f6cee6c6135682245bfc5f6f89dce9"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/AdaptiveWaitFlowTest.java",
+    "before_sha256": "e9232e6075170f0eb68b0cc806aba2153a17e1610da05701b101188f96536cd5",
+    "after_sha256": "1863849c460c6f4e1ad4fb9af7a5ea6e746dad84492521ee0a4445991cd717e2"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/AnyText33FlowTest.java",
+    "before_sha256": "3d48059070849a66d72690ec0aab080d21fd7649a794817ba42679ad2809c316",
+    "after_sha256": "5bc2f24dc381d89e01feaa4f3d53b5f1634c4feb14aa46850e37e2bc07a58d9b"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/ContinuousOcrTest.java",
+    "before_sha256": "034efba24f09572a234f0e1e0a63131ee0587ad4c112275378a49936577dc4cf",
+    "after_sha256": "bac886cd1708347716d44c8f1c2d0f91672aa84f7fc18ab8ad9807e2acda0f03"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/Control28Test.java",
+    "before_sha256": "a4af485df7842b1305d71b9065c70e94814ab54f9f511dd5a661de841e394f7f",
+    "after_sha256": "9a43ff08ed22b51037f788dfb9094283385b436eb9a24ced9beeb01270ed24d2"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlVisibilityTest.java",
+    "before_sha256": "01c75e3019bd1108e1f369b33de5f6617a07fc37758176b0deef99879a5908cc",
+    "after_sha256": "e363a1ea5da484cde93447443587987ab703b69bd910603c1992098f39d4e59c"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/DeviceFlowTest.java",
+    "before_sha256": "c85cdc292aff577f632062a64053fa8a1048b186f06435feca8aba91d00d2e69",
+    "after_sha256": "95a8286de65ef0a6c924f57eaa383ecef823deec0665cca81548030ff95a073e"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/EntrySpeed35Test.java",
+    "before_sha256": "8a0ecb2db4ee102574ead3480a5cc919a75c2a3c98060c8c1a056613b5c03f58",
+    "after_sha256": "6415938363760d731ff9ba2273474fa8e69d36122fadd2bc264a6e235c3c0df7"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/ExpandedWidgetTrace.java",
+    "before_sha256": null,
+    "after_sha256": "e8228a9e18302087d6f52fa8f5be82c2e76f466f3ee085df141fe6ad62a52e34"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/GestureLease33Test.java",
+    "before_sha256": "bdf0d593f1dcbbadd17923f221c1a8a9ea42a8e4b67535a86f11392be6303cf4",
+    "after_sha256": "0a8044540b492fa3f1311039fc5c763b2951bc9e5d9a5d6b8c7326ecef547f2b"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/NexFeatureTest.java",
+    "before_sha256": "f33bfc48f979d6aefe1909fced91a6015a0c19e3f89ac01784016d1b693c98ad",
+    "after_sha256": "b69c85fc8f38c9424b10452bb09a72c11d41215fdbc1a622ff2ad2d1a54d7f6e"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrAccuracyCorpusTest.java",
+    "before_sha256": "a1d85276f0a4f3fb0918a8f0e967390ee963bb7ae2434780e13987c8093753e0",
+    "after_sha256": "379401b89758f47b1be2a773cd0e22c2c110857028f40d36cc0972748d2c69ca"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrStallRecoveryTest.java",
+    "before_sha256": "75e703a15fedc125175e9dd04410428b9b6a526841e3682c93eaada3d458f12d",
+    "after_sha256": "1490d1c9f968efd82c8a8d771430393a9a74d3a0e2a3ed8aa2c5a440d67896e3"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/PxeRedesignTest.java",
+    "before_sha256": "d0c6cbd083f7764e2d83066dd759250b48b855ae437b1b89aecf79c51a216534",
+    "after_sha256": "7531e5cbb39686deeeb2c915f68dc4397ccccba8feb6b60ec6975b308a12e9e7"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionModeTest.java",
+    "before_sha256": "09479cb99da13033ff7b785382e95c5e7c8b297b2e30c1f011c455179609f9a2",
+    "after_sha256": "0c2f2187d33a1589b22ea90f422749ebeb3d2255b29e922d4958bba792d7f69d"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionRegionTest.java",
+    "before_sha256": "740fc8bc0bafae3cde9850acf0d8f64388aa0c450d2cd80497a94812be02e7d9",
+    "after_sha256": "937f0c38c65ab56befac0d7d60ab1c4611debd5b4775c888016f5a60c3b025c6"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/SearchContains32Test.java",
+    "before_sha256": "f502de5dc163a55d0466bae95de48ad8a56016fab03616c23a1e1e01513a27a2",
+    "after_sha256": "83bd88966ebbbb2e46445b44a95a477058a45dbc79538946c7063235594f453d"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/ServiceLifecycleTest.java",
+    "before_sha256": "c91147e02f8c0d65e8fafa9944a82aa356f595145a61059a8cff624b4e021568",
+    "after_sha256": "c7f2bef03e8017395523352ee309c529f77e911d86e04d18c58040b4d1b87982"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/SmallTextFlow31Test.java",
+    "before_sha256": "00b2a3560b22f7e64b7392e263d8cb764dd393d183250fb4f7c3c51c4cc81b44",
+    "after_sha256": "147c40a3b7ab55817eb8da49a6c5004f95d8c6d74d5ef239feed9212c15ca468"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/StrictRecognition28Test.java",
+    "before_sha256": "31fa5ae64f2586fc4c82c5b6514d5a0e17304595d27d516fce74e3842aa9184f",
+    "after_sha256": "614cc05dfd7145f75c8caba796c3c1d0d7ff1a95e2a5a8b1fd138c35f83e38e8"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/Sustained26Test.java",
+    "before_sha256": "0d4162baf94540d57af4103ded40dd5c1ad07085d12f4ba9b4c46c24256798ed",
+    "after_sha256": "7f4d3bf7c3ed363587b8602c2371dfefa3c8825f0107ce1c812c6705f905124b"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/TargetWords28Test.java",
+    "before_sha256": "70184b867a7abb585de6775b02dfcc028ee6d1bbed4cd4c852b941e9ad1140b4",
+    "after_sha256": "2a900cf90a5feb601ab3485bb18a981bde2d75ac10c1d4c9bac3dac72355b402"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/TextConfirmationTest.java",
+    "before_sha256": "8ba07f89c2a065a69a3b8498965f7714d5fea15831c23ae50b23611b52489cd8",
+    "after_sha256": "63accb9a2c1dd71ce918ac813e753aeca4be729517744a216e8213a0778bafb7"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/UnlimitedRun49Test.java",
+    "before_sha256": null,
+    "after_sha256": "8ec3a6575d84b1a092f2f8a770e7851306f7c902a1c4b2b216b51ddecb0a1b13"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/WatchFlowTest.java",
+    "before_sha256": "9f901881216a5652fa099dabcd9599eb0869ad4798500eed2ac8380a6e240578",
+    "after_sha256": "ed00b525aa2a67ca16f786de38e3242db86b6e1edc7a8c1926c451842c925737"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/WatchPresetTest.java",
+    "before_sha256": "bf583c4635220d5dc144cb15a5b83eff981c94a150e34ca54ae9b947dac93278",
+    "after_sha256": "35e641fc393d8227b214edff08d9066d7c941121f3f734960f4345b1bf5ab662"
+  },
+  {
     "path": "source/app/src/main/java/kr/yunseok/touchmacro/ExecutionMetrics.java",
     "before_sha256": "9acfbd11302f7b8b91a92d0c70c1c9361d961b5cd66f5263516e169cdec3c9bb",
     "after_sha256": "4416e3e5a1a8a63c204fda60bb5acd099ef3cd36316ec715331a6eb3a1fefcbc"
   },
   {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
+    "before_sha256": "3298dbb865be6aacb92a413460e7816b5fd87d16a3434da367422f05702fa41b",
+    "after_sha256": "2cef3c3a19048359c6f9b5c7536c0f47b1059241c7aafcc037ad56f80f00eca6"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/Macro.java",
+    "before_sha256": "ae8adee1628e8984e81fd1e8da82e8b207e58cc01f9bf102012db473cb516977",
+    "after_sha256": "b69ff4010c92a571416ce5b8fa474a942e973dbaac2dfdd0e48248c635d1e709"
+  },
+  {
     "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
     "before_sha256": "d60d93f05bb5407a09e478b8e9d035848b5061495c213d8eae0a086f38605387",
-    "after_sha256": "17c028692fe5015f88041c1b576e68b462220f07456a77d541e95bdddb3dfa1c"
+    "after_sha256": "3a8eccd85da4c2ab97d9a864f24b112b8e7fea578e663ae93e473a6c4f0b97fd"
   },
   {
     "path": "source/app/src/main/java/kr/yunseok/touchmacro/MainActivity.java",
     "before_sha256": "70a561b1540263b7afbc652a73c0d9af5d84f316a30ad3f1f9d38520ddd70439",
-    "after_sha256": "512785835b4df359f5ff54cf485b6737d1c2d7035d92e755491d792c67e0e0d6"
+    "after_sha256": "0c5880f3bd11c33dc26a524844ffe887ed02f50bf3bbc2bac948c7426befcd43"
   },
   {
     "path": "source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
     "before_sha256": "14d4259d7a7b6c9ebfe19f3555b5f52fd49c5fcbbac46f0a7f4fe74a6af4ea0e",
-    "after_sha256": "ff99568485192e9e4c230545eb503e283786988ed0f57b909c0b7d4e5447e232"
+    "after_sha256": "0b7cdf773120766af2c48e67aedbb58545d059bdd30dfa9fb37dc679b7be9399"
   },
   {
     "path": "source/app/src/main/java/kr/yunseok/touchmacro/Ui.java",
     "before_sha256": "32554b24e88d18dd7a457036b4d7a91e591caa4d14f0d00b2737053c2a070057",
     "after_sha256": "a44daa724819226f8df7beaa898092f7aaf49e38969deb9f237b263276a1b976"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/WatchConfig.java",
+    "before_sha256": "2246782b74944065c38c14a025cd656227e4792db13b79e06bd15d97c574ca6a",
+    "after_sha256": "c51125efd6143286077bf4a6648f9e31996f9051d252d09a6ce6da524dd4de1d"
   },
   {
     "path": "source/app/src/main/res/drawable/ic_launcher_foreground.xml",
@@ -53,6 +198,11 @@
     "path": "source/app/src/main/res/values/nex_colors.xml",
     "before_sha256": "9a8a51d4c08aac3bcf7e59e41cf925bc4ec917ed0b98b00aca5e395a3728b7dd",
     "after_sha256": "fead235fe4cf2d7bf70777bf77b12d3f1f4fde54a67e6a80cc2d5a53512539fd"
+  },
+  {
+    "path": "source/app/src/test/java/kr/yunseok/touchmacro/ContinuousWaitTest.java",
+    "before_sha256": "162d0adc161932a35c15723d008cf6f587c2b850c5bfaa2f0851093057d7f407",
+    "after_sha256": "4cf6d5d59065152b2fef28c23d1f7fe80f798bb6f06089df03ea00ab4b173b42"
   },
   {
     "path": "source/tools/project_paths.py",

@@ -23,7 +23,7 @@ import static org.junit.Assert.*;
         boolean[] hidden={false};h.main(()->{try{View panel=(View)ControlDiagnostics.field(h.svc.controller(),"panel");hidden[0]=Boolean.FALSE.equals(ControlDiagnostics.field(h.svc.controller(),"visible"))&&panel!=null&&panel.getVisibility()==View.GONE;}catch(Exception error){throw new RuntimeException(error);}});
         assertTrue("실제 미완료 설정 재개가 숨김 상태를 만들지 못했습니다\n"+ControlDiagnostics.capture(h,"setup-hidden"),hidden[0]);h.fixture();
     }
-    Macro macro(){Macro m=new Macro();m.name="정지 컨트롤 표시 검사";m.startDelay=0;m.maxMinutes=0;Step step=new Step("TEXT_WAIT");step.text="진단 화면에 없는 글자";step.source="ACCESS";step.waitForever=true;step.immediate=true;step.timeout=0;step.after=0;m.steps.add(step);return m;}
+    Macro macro(){Macro m=new Macro();m.name="정지 컨트롤 표시 검사";m.startDelay=0;Step step=new Step("TEXT_WAIT");step.text="진단 화면에 없는 글자";step.source="ACCESS";step.waitForever=true;step.immediate=true;step.timeout=0;step.after=0;m.steps.add(step);return m;}
     void assertStopAndClick(String name){
         ControlDiagnostics.expandControls(h);
         long deadline=SystemClock.elapsedRealtime()+3000;

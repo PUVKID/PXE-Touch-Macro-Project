@@ -55,7 +55,7 @@ import static org.junit.Assert.*;
         return "font_sp=24, font_scale="+h.a.getResources().getConfiguration().fontScale+", density_dpi="+h.a.getResources().getDisplayMetrics().densityDpi+", glyph_count="+count+", min_ink="+minWidth+"x"+minHeight+", "+sizes;
     }
     void measure(boolean adaptive)throws Exception {
-        Macro value=new Macro();value.name="실제 OCR 15회 비교";value.startDelay=0;value.gap=0;value.rounds=15;value.maxMinutes=0;
+        Macro value=new Macro();value.name="실제 OCR 15회 비교";value.startDelay=0;value.gap=0;value.rounds=15;
         for(String label:labels){Step step=new Step("TEXT_TAP");step.text=label;step.match="EXACT";step.source="OCR";step.timeout=12000;step.after=2000;value.steps.add(step);}
         org.json.JSONObject stored=value.json();stored.put("adaptiveWait",adaptive);Macro run=new Macro(stored);
         final String[] glyph={""};h.main(()->glyph[0]=glyphMetrics());int[] screen=h.svc.size();report("PXE16_BENCHMARK_GEOMETRY screen="+screen[0]+"x"+screen[1]+", "+glyph[0]);

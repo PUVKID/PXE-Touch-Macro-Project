@@ -55,7 +55,7 @@ public class MacroService extends AccessibilityService {
     private volatile ExecutionMetrics executionMetrics=new ExecutionMetrics();
     private final ArrayDeque<String> logs=new ArrayDeque<>();
     private volatile TextRecognizer recognizer;private volatile OcrInput lastOcrInput;
-    private int initialW,initialH;private long deadline;
+    private int initialW,initialH;
     private volatile boolean destroyed=false,connected=false;private boolean logUpdateQueued=false;
     private ErrorJournal errorJournal;
     private void notification(){if(controller!=null)controller.show();}
@@ -234,7 +234,7 @@ public class MacroService extends AccessibilityService {
     public void pickPoint(){ui.post(()->controller.beginPoint());}
     public int[] size(){android.util.DisplayMetrics m=new android.util.DisplayMetrics();wm.getDefaultDisplay().getRealMetrics(m);return new int[]{m.widthPixels,m.heightPixels};}
     public synchronized void togglePause(){if(!running)return;paused=!paused;if(paused)pauseStartedAt=SystemClock.elapsedRealtime();else if(pauseStartedAt>0){long duration=SystemClock.elapsedRealtime()-pauseStartedAt;pausedTotalMs+=duration;if(watching)watchNextRefresh+=duration;pauseStartedAt=0;}pauseRevision.incrementAndGet();log(paused?"일시정지":"계속 실행");}
-    public String clockText(){if(watching&&!watchPhase.equals("매크로 실행")){long seconds=Math.max(0,(watchNextRefresh-SystemClock.elapsedRealtime()+999)/1000);return "탐지 "+watchCompleted+"회 · "+watchPhase+" · 새로고침 "+seconds+"초";}if(!running)return Store.load(this).steps.size()+"개 동작 · "+(controller!=null&&controller.recording?"녹화 중":"준비");long elapsed=Math.max(0,SystemClock.elapsedRealtime()-startedAt)/1000;String time=String.format(Locale.KOREA,"%02d:%02d:%02d",elapsed/3600,elapsed/60%60,elapsed%60);if(deadline>0){long rem=Math.max(0,deadline-SystemClock.elapsedRealtime())/1000;return time+" · 남은 "+String.format(Locale.KOREA,"%02d:%02d",rem/60,rem%60);}return time;}
+    public String clockText(){if(watching&&!watchPhase.equals("매크로 실행")){long seconds=Math.max(0,(watchNextRefresh-SystemClock.elapsedRealtime()+999)/1000);return "탐지 "+watchCompleted+"회 · "+watchPhase+" · 새로고침 "+seconds+"초";}if(!running)return Store.load(this).steps.size()+"개 동작 · "+(controller!=null&&controller.recording?"녹화 중":"준비");long elapsed=Math.max(0,SystemClock.elapsedRealtime()-startedAt)/1000;String time=String.format(Locale.KOREA,"%02d:%02d:%02d",elapsed/3600,elapsed/60%60,elapsed%60);return time;}
     public void replayRecorded(Step step,Runnable complete){
         try{GestureDescription g=description(GesturePaths.forStep(step),size()[0],size()[1],0);if(!dispatchGesture(g,new GestureResultCallback(){@Override public void onCompleted(GestureDescription d){complete.run();}@Override public void onCancelled(GestureDescription d){log("녹화 제스처 재생 취소");complete.run();}},ui)){log("녹화 제스처 재생 불가");complete.run();}}catch(Exception e){log("재생 실패 · "+e.getMessage());complete.run();}
     }
@@ -284,7 +284,6 @@ public class MacroService extends AccessibilityService {
     public synchronized void stop(){generation.incrementAndGet();if(running)finishStats();running=false;paused=false;watching=false;watchPhase="";clearNotification();log("정지");}
     private void check(long token)throws Exception {
         if(token!=generation.get()||!connectionActive())throw new CancellationException();
-        if(deadline>0&&SystemClock.elapsedRealtime()>deadline)throw new IllegalStateException("최대 실행 시간에 도달했습니다");
         if(!((PowerManager)getSystemService(POWER_SERVICE)).isInteractive())throw new IllegalStateException("화면이 꺼져 실행을 중단했습니다");
         if(((KeyguardManager)getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked())throw new IllegalStateException("잠금 화면에서는 실행할 수 없습니다");
         int[] s=size();if(initialW>0&&(initialW!=s[0]||initialH!=s[1]))throw new IllegalStateException("화면 방향이 바뀌었습니다. 같은 방향에서 다시 실행하세요");
@@ -328,8 +327,8 @@ public class MacroService extends AccessibilityService {
     @SuppressWarnings("deprecation") private void run(Macro m,long token){
         PowerManager.WakeLock lock=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(Ui.prefs(this).getBoolean("keep_screen",true)?PowerManager.SCREEN_DIM_WAKE_LOCK:PowerManager.PARTIAL_WAKE_LOCK,"PXE:run");
         try{
-            if(!resetStats(token))return;hudRound=0;hudTotal=m.rounds;int[] sz=size();initialW=sz[0];initialH=sz[1];watchCompleted=0;deadline=m.maxMinutes==0?0:SystemClock.elapsedRealtime()+m.maxMinutes*60000L;
-            lock.acquire(m.maxMinutes==0?24*60*60000L:m.maxMinutes*60000L+10000);
+            if(!resetStats(token))return;hudRound=0;hudTotal=m.rounds;int[] sz=size();initialW=sz[0];initialH=sz[1];watchCompleted=0;
+            lock.acquire();
             prepareDetectionWidgets(m,null,token);
             liveAction="시작 대기";log("시작까지 "+Times.label(m.startDelay));configuredSleep(m.startDelay,token);
             runSequence(m,token);
@@ -398,11 +397,9 @@ public class MacroService extends AccessibilityService {
     }
     @SuppressWarnings("deprecation") private void runWatch(WatchConfig p,Macro m,long token){
         PowerManager.WakeLock lock=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(Ui.prefs(this).getBoolean("keep_screen",true)?PowerManager.SCREEN_DIM_WAKE_LOCK:PowerManager.PARTIAL_WAKE_LOCK,"PXE:watch");
-        long overall=0;
         try{
             if(!resetStats(token))return;hudRound=0;hudTotal=m.rounds;int[] sz=size();initialW=sz[0];initialH=sz[1];
-            overall=p.maxMinutes==0?0:startedAt+p.maxMinutes*60000L;deadline=overall;
-            lock.acquire(p.maxMinutes==0?24*60*60000L:p.maxMinutes*60000L+10000);
+            lock.acquire();
             prepareDetectionWidgets(m,p,token);
             log("탐지 시작까지 "+Times.label(p.startMs)+" · 원하는 앱으로 이동하세요");sleep(p.startMs,token);
             watchNextRefresh=SystemClock.elapsedRealtime()+p.intervalSeconds*1000L;
@@ -451,7 +448,6 @@ public class MacroService extends AccessibilityService {
                         if(hit!=null){
                             for(WatchGate gate:gates)gate.interruptAbsence();
                             lastRecognizedAt=System.currentTimeMillis();hudRound=0;currentPriority=selected/wordsPerArea+1;cycleStartedAt=SystemClock.elapsedRealtime();executionMetrics.beginCycle(activeTime());watchPhase="매크로 실행";liveAction="글자 터치 · 들어가기";log((selected/wordsPerArea+1)+"순위에서 발견 · "+areaConfigs[selected].rule.text+" → "+m.name+" "+p.repetitions+"회");
-                            deadline=m.watchDeadline(SystemClock.elapsedRealtime(),overall);
                             String entryTarget="";
                             if(p.tapFound){
                                 Step first=nextEnabled(m,m.startAt-2);
@@ -475,14 +471,14 @@ public class MacroService extends AccessibilityService {
                             }
                             configuredSleep(m.startDelay,token);runSequence(m,token,entryTarget,p.targetPackage);
                             lastAction="매크로 "+p.repetitions+"회 완료";liveAction="전체 반복 완료 → 뒤로가기 대기";sleep(p.beforeBackMs,token);
-                            ready(token);deadline=overall;watchPhase="뒤로가기";log("매크로 완료 · 탐지 화면으로 뒤로가기");
+                            ready(token);watchPhase="뒤로가기";log("매크로 완료 · 탐지 화면으로 뒤로가기");
                             for(int i=0;i<p.backCount;i++){global(GLOBAL_ACTION_BACK,token);lastAction="뒤로가기 "+(i+1)+"/"+p.backCount+"회 완료";watchPhase="뒤로가기 완료 · 목록 대기";sleep(p.returnMs,token);}
                             executionMetrics.endCycle(activeTime());lastCycleMs=SystemClock.elapsedRealtime()-cycleStartedAt;cycleStartedAt=0;currentPriority=0;
                             boolean waitRefresh=p.waitForRefresh||p.preventDuplicate;watchCompleted++;armed=!waitRefresh;if(waitRefresh)watchNextRefresh=SystemClock.elapsedRealtime()+p.cooldownMs;
                             watchPhase=waitRefresh?"완료 후 쉬는 중":"글자 찾는 중";log("탐지 "+watchCompleted+"회 완료 · 한 바퀴 "+String.format(Locale.KOREA,"%.1f초",lastCycleMs/1000.0)+" · "+(waitRefresh?"다음 새로고침 대기":"바로 다시 탐지"));
                         }
                     }
-                    }catch(StaleCapture|TargetChanged|GestureInterrupted e){deadline=overall;cycleStartedAt=0;currentPriority=0;watchPhase="글자 찾는 중";liveAction="대상 화면 다시 확인";for(WatchGate gate:gates)gate.interruptAbsence();if(e instanceof GestureInterrupted)sleep(150,token);continue;}
+                    }catch(StaleCapture|TargetChanged|GestureInterrupted e){cycleStartedAt=0;currentPriority=0;watchPhase="글자 찾는 중";liveAction="대상 화면 다시 확인";for(WatchGate gate:gates)gate.interruptAbsence();if(e instanceof GestureInterrupted)sleep(150,token);continue;}
                 }
                 long remaining=Math.max(1,watchNextRefresh-SystemClock.elapsedRealtime());
                 sleep(Math.min(armed?100:2000,remaining),token);

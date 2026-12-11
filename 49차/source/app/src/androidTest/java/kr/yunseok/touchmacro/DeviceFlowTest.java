@@ -21,7 +21,7 @@ public class DeviceFlowTest {
  private TextView find(View v,String t){if(v instanceof TextView&&((TextView)v).getText().toString().equals(t))return (TextView)v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){TextView result=find(g.getChildAt(i),t);if(result!=null)return result;}}return null;}
  private boolean has(String text){final boolean[] result={false};main(()->result[0]=find(activity.getWindow().getDecorView(),text)!=null);return result[0];}
  private Step textStep(String source,String target){Step s=new Step("TEXT_TAP");s.text=target;s.source=source;s.match="EXACT";s.after=100;s.timeout=4000;return s;}
- private Macro macro(Step... steps){Macro m=new Macro();m.startDelay=100;m.maxMinutes=2;for(Step s:steps)m.steps.add(s);return m;}
+ private Macro macro(Step... steps){Macro m=new Macro();m.startDelay=100;for(Step s:steps)m.steps.add(s);return m;}
  private void start(Macro m){main(()->svc.start(m));}
  private void done(){long until=SystemClock.elapsedRealtime()+30000;while(svc.running&&SystemClock.elapsedRealtime()<until)SystemClock.sleep(100);assertFalse("Macro never finished: "+svc.logText(),svc.running);SystemClock.sleep(200);}
  private void completed(){done();assertEquals(svc.logText(),"완료",svc.status);}

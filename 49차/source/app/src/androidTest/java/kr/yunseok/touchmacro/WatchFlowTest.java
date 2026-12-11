@@ -25,8 +25,8 @@ import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Asser
             activity.setContentView(box);svc.showControls();svc.controller().minimize();
         });in.waitForIdleSync();SystemClock.sleep(600);
         Rect[] region={null},button={null};main(()->{region[0]=bounds(target);button[0]=bounds(action);});int[] size=svc.size();
-        Macro m=new Macro();m.name="탐지 검증";m.startDelay=0;m.maxMinutes=1;Step tap=new Step("TAP");tap.x=button[0].exactCenterX()*100.0/size[0];tap.y=button[0].exactCenterY()*100.0/size[1];tap.after=200;m.steps.add(tap);
-        WatchConfig p=new WatchConfig();p.cooldownMs=2000;p.preventDuplicate=false;p.repetitions=1;p.tapFound=false;p.rule.text="감지 대상";p.rule.match="EXACT";p.rule.source="ACCESS";p.rule.left=5;p.rule.right=95;p.rule.top=(region[0].top+10)*100.0/size[1];p.rule.bottom=(region[0].bottom-10)*100.0/size[1];p.intervalSeconds=3;p.waitForRefresh=true;p.settleMs=300;p.returnMs=300;p.maxMinutes=1;
+        Macro m=new Macro();m.name="탐지 검증";m.startDelay=0;Step tap=new Step("TAP");tap.x=button[0].exactCenterX()*100.0/size[0];tap.y=button[0].exactCenterY()*100.0/size[1];tap.after=200;m.steps.add(tap);
+        WatchConfig p=new WatchConfig();p.cooldownMs=2000;p.preventDuplicate=false;p.repetitions=1;p.tapFound=false;p.rule.text="감지 대상";p.rule.match="EXACT";p.rule.source="ACCESS";p.rule.left=5;p.rule.right=95;p.rule.top=(region[0].top+10)*100.0/size[1];p.rule.bottom=(region[0].bottom-10)*100.0/size[1];p.intervalSeconds=3;p.waitForRefresh=true;p.settleMs=300;p.returnMs=300;
         main(()->Store.save(activity,m));main(()->svc.startWatch(p));SystemClock.sleep(4100);assertEquals("Outside-region accessibility text triggered",0,taps);main(()->svc.stop());
         // Only the canvas text is inside the region: this proves the OCR path triggers the macro.
         p.rule.source="OCR";main(()->svc.startWatch(p));waitFor(()->svc.watchCompleted>=1,30000,"No OCR-triggered macro/back cycle");assertEquals(1,taps);assertEquals(1,backs);assertTrue(svc.watching);assertTrue(svc.controller().isCollapsed());

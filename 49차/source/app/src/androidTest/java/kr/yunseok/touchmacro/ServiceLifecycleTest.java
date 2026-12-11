@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
         h.waitFor(()->MacroService.get()!=null&&MacroService.get()!=previous,12000,"새 접근성 서비스 연결 실패");h.svc=MacroService.get();h.fixture();
     }
     @After public void end(){h.end();}
-    Macro macro(){Macro m=new Macro();m.name="접근성 연결 수명 검사";m.startDelay=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=600000;s.after=0;m.steps.add(s);return m;}
+    Macro macro(){Macro m=new Macro();m.name="접근성 연결 수명 검사";m.startDelay=0;Step s=new Step("WAIT");s.duration=600000;s.after=0;m.steps.add(s);return m;}
     void start(){h.main(()->h.svc.start(macro()));ControlDiagnostics.expandControls(h);h.waitFor(()->ControlDiagnostics.stopShown(h),3000,"실행 중 정지 컨트롤 표시 실패");}
     boolean shown(FloatingController c){boolean[] value={false};h.main(()->value[0]=c.shown());return value[0];}
     void oldCallbacks(FloatingController c){h.main(()->{c.show();c.refresh();c.update();});}

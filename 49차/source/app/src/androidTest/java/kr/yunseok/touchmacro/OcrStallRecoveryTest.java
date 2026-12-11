@@ -40,7 +40,7 @@ import static org.junit.Assert.*;
     }
     Field field(String name)throws Exception{Field f=MacroService.class.getDeclaredField(name);f.setAccessible(true);return f;}
     Step text(){Step s=new Step("TEXT_TAP");s.text="안내 대상";s.match="EXACT";s.source="OCR";s.timeout=0;s.waitForever=true;s.immediate=true;s.after=0;return s;}
-    void start(){Macro m=new Macro();m.name="인식 지연 복구 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(text());h.main(()->h.svc.start(m));}
+    void start(){Macro m=new Macro();m.name="인식 지연 복구 검사";m.startDelay=0;m.steps.add(text());h.main(()->h.svc.start(m));}
     void countCaptures()throws Exception{
         screenshotField.set(h.svc,(MacroService.ScreenshotSource)(executor,callback)->{captures.incrementAndGet();originalScreenshot.take(executor,callback);});
     }
@@ -122,7 +122,7 @@ import static org.junit.Assert.*;
             if(recognitions.incrementAndGet()!=2)return actual;
             actual.addOnSuccessListener(firstText::set).addOnFailureListener(delayedText::trySetException);return delayedText.getTask();
         }));
-        Step step=text();step.immediate=false;Macro m=new Macro();m.name="재확인 대상 전환 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(step);
+        Step step=text();step.immediate=false;Macro m=new Macro();m.name="재확인 대상 전환 검사";m.startDelay=0;m.steps.add(step);
         h.main(()->h.svc.start(m));h.waitFor(()->firstText.get()!=null,18000,"두 번째 실제 OCR 시작 실패");
         assertEquals(2,captures.get());assertEquals(2,recognitions.get());
         h.main(()->h.a.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
@@ -139,7 +139,7 @@ import static org.junit.Assert.*;
             // 대상 창을 아직 모르는 유한 대기에서는 새 OCR이나 다른 앱 터치를 시작하지 않습니다.
             window.set(h.svc,(MacroService.WindowSource)java.util.Collections::emptyList);
             Step finite=text();finite.immediate=false;finite.waitForever=false;finite.timeout=400;
-            Macro bounded=new Macro();bounded.name="미확정 대상 유한 대기 검사";bounded.startDelay=0;bounded.maxMinutes=0;bounded.steps.add(finite);
+            Macro bounded=new Macro();bounded.name="미확정 대상 유한 대기 검사";bounded.startDelay=0;bounded.steps.add(finite);
             h.main(()->h.svc.start(bounded));h.waitFor(()->!h.svc.running,2000,"미확정 대상에서 유한 timeout이 지켜지지 않았습니다");
             assertEquals(2,captures.get());assertEquals(2,recognitions.get());assertEquals(0,taps.get());
             assertTrue(h.svc.logText(),h.svc.logText().contains("대상 앱 확인 시간이 초과"));
@@ -148,7 +148,7 @@ import static org.junit.Assert.*;
     @Test public void finiteTargetChangeDoesNotBackRetryOnAnotherApp()throws Exception{
         h.main(()->h.entry.setText("아직 나타나지 않은 글자"));countCaptures();delayFirstRecognition();
         Step step=text();step.immediate=false;step.waitForever=false;step.timeout=400;step.failure="BACK_RETRY";step.retries=2;step.retryDelay=300;
-        Macro m=new Macro();m.name="유한 대기 대상 전환 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(step);
+        Macro m=new Macro();m.name="유한 대기 대상 전환 검사";m.startDelay=0;m.steps.add(step);
         h.main(()->h.svc.start(m));h.waitFor(()->firstText.get()!=null,18000,"유한 대기의 첫 실제 OCR 준비 실패");
         h.main(()->h.a.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         h.waitFor(()->"com.android.settings".equals(h.svc.activePackage()),5000,"Settings 대상 전환 실패");

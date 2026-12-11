@@ -19,6 +19,18 @@ public class ContinuousWaitTest {
     }
     @Test(expected=IllegalArgumentException.class) public void branchCannotHideMissingBranchForever(){Step step=new Step("TEXT_BRANCH");step.text="확인";step.waitForever=true;step.validate(1);}
     @Test(expected=IllegalArgumentException.class) public void coordinateActionCannotEnableTextImmediate(){Step step=new Step("TAP");step.immediate=true;step.validate(1);}
-    @Test public void explicitUnlimitedWaitHasNoHiddenThirtyMinuteWatchDeadline(){Macro m=new Macro();m.maxMinutes=0;Step s=new Step("TEXT_WAIT");s.text="다음";s.waitForever=true;m.steps.add(s);assertEquals(0,m.watchDeadline(1000,0));assertEquals(5000,m.watchDeadline(1000,5000));m.maxMinutes=2;assertEquals(121000,m.watchDeadline(1000,0));}
-    @Test public void oldUnlimitedWatchSequenceKeepsExistingThirtyMinuteBoundary(){Macro m=new Macro();m.maxMinutes=0;m.steps.add(new Step("WAIT"));assertEquals(1801000,m.watchDeadline(1000,0));}
+    @Test public void oldMacroTimeLimitIsDiscardedOnImport() throws Exception {
+        Macro macro=new Macro();
+        macro.steps.add(new Step("WAIT"));
+        Macro imported=new Macro(macro.json().put("maxMinutes",30));
+        assertEquals(0,imported.json().getInt("maxMinutes"));
+        assertEquals(1,imported.rounds);
+    }
+    @Test public void oldWatchTimeLimitIsDiscardedOnImport() throws Exception {
+        WatchConfig watch=new WatchConfig();
+        watch.repetitions=15;
+        WatchConfig imported=new WatchConfig(watch.json().put("maxMinutes",1));
+        assertEquals(0,imported.json().getInt("maxMinutes"));
+        assertEquals(15,imported.repetitions);
+    }
 }

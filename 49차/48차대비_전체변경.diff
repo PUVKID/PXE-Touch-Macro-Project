@@ -9,6 +9,692 @@
   // 휴대전화용은 ARM64, PC용은 ARM64와 x86_64를 함께 포함합니다.
   lint { disable 'ChromeOsAbiSupport' }
   testBuildType 'release'
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/AdaptiveWaitBenchmarkTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/AdaptiveWaitBenchmarkTest.java
+@@ -55,7 +55,7 @@
+         return "font_sp=24, font_scale="+h.a.getResources().getConfiguration().fontScale+", density_dpi="+h.a.getResources().getDisplayMetrics().densityDpi+", glyph_count="+count+", min_ink="+minWidth+"x"+minHeight+", "+sizes;
+     }
+     void measure(boolean adaptive)throws Exception {
+-        Macro value=new Macro();value.name="실제 OCR 15회 비교";value.startDelay=0;value.gap=0;value.rounds=15;value.maxMinutes=0;
++        Macro value=new Macro();value.name="실제 OCR 15회 비교";value.startDelay=0;value.gap=0;value.rounds=15;
+         for(String label:labels){Step step=new Step("TEXT_TAP");step.text=label;step.match="EXACT";step.source="OCR";step.timeout=12000;step.after=2000;value.steps.add(step);}
+         org.json.JSONObject stored=value.json();stored.put("adaptiveWait",adaptive);Macro run=new Macro(stored);
+         final String[] glyph={""};h.main(()->glyph[0]=glyphMetrics());int[] screen=h.svc.size();report("PXE16_BENCHMARK_GEOMETRY screen="+screen[0]+"x"+screen[1]+", "+glyph[0]);
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/AdaptiveWaitFlowTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/AdaptiveWaitFlowTest.java
+@@ -46,7 +46,7 @@
+         step.timeout=4000;step.after=after;return step;
+     }
+     Macro macro(boolean adaptive,Step... steps)throws Exception {
+-        Macro value=new Macro();value.name="적응 대기 실제 전환 검사";value.startDelay=0;value.gap=0;value.maxMinutes=0;
++        Macro value=new Macro();value.name="적응 대기 실제 전환 검사";value.startDelay=0;value.gap=0;
+         for(Step step:steps)value.steps.add(step);
+         org.json.JSONObject stored=value.json();stored.put("adaptiveWait",adaptive);return new Macro(stored);
+     }
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/AnyText33FlowTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/AnyText33FlowTest.java
+@@ -16,8 +16,8 @@
+  @Test public void realOcrMultipleWordsAndAreasShareOneCapture()throws Exception{WatchConfig p=config("OCR","불가능단어\nAdobe");h.main(()->lower.setText("없는 대상"));h.in.waitForIdleSync();h.screenshot("33_single_capture_fixture.png");source=MacroService.class.getDeclaredField("screenshotSource");source.setAccessible(true);original=(MacroService.ScreenshotSource)source.get(h.svc);source.set(h.svc,(MacroService.ScreenshotSource)(executor,callback)->{captures.incrementAndGet();original.take(executor,callback);});start(p);h.waitFor(()->topTaps==1,20000,"실제 OCR 두 번째 검색어");assertEquals(0,bottomTaps);assertEquals("검색어별 추가 캡처 없음",1,captures.get());assertEquals(2,priority());}
+  @Test public void sixthPriorityCanSelectOneOfManyWords()throws Exception{WatchConfig p=config("ACCESS","다른검색어\nAdobe");h.main(()->{p.priorityAreas.clear();for(int i=0;i<5;i++)p.priorityAreas.add(new WatchArea(0,5+i*3,8,7+i*3));p.priorityAreas.add(area(h.entry));});start(p);h.waitFor(()->topTaps==1,8000,"6순위 검색어 선택");assertEquals(6,priority());assertEquals(0,bottomTaps);}
+  @Test public void rejectedEntryRestoresUnlimitedWatchBudgetAndDoesNotReserveWord()throws Exception{
+-  WatchConfig p=config("ACCESS","교육용번들\nAdobe");p.preventDuplicate=true;Macro m=Store.library(h.a).get(p.macroName);m.maxMinutes=1;h.main(()->{Store.put(h.a,m);for(int a=0;a<p.areaCount();a++)for(String word:p.effectiveTexts())WatchStore.blocked(h.a,p.areaConfig(a).forText(word),false);});
++  WatchConfig p=config("ACCESS","교육용번들\nAdobe");p.preventDuplicate=true;Macro m=Store.library(h.a).get(p.macroName);h.main(()->{Store.put(h.a,m);for(int a=0;a<p.areaCount();a++)for(String word:p.effectiveTexts())WatchStore.blocked(h.a,p.areaConfig(a).forText(word),false);});
+   Field field=MacroService.class.getDeclaredField("windowSource");field.setAccessible(true);MacroService.WindowSource window=(MacroService.WindowSource)field.get(h.svc);java.util.concurrent.atomic.AtomicBoolean rejected=new java.util.concurrent.atomic.AtomicBoolean();
+-  try{field.set(h.svc,(MacroService.WindowSource)()->{if(rejected.get()||"매크로 실행".equals(h.svc.watchPhase)){rejected.set(true);return java.util.Collections.emptyList();}return window.read();});start(p);h.waitFor(rejected::get,8000,"진입 직전 대상 창 거절을 재현하지 못함");SystemClock.sleep(300);Field budget=MacroService.class.getDeclaredField("deadline");budget.setAccessible(true);Field cycle=MacroService.class.getDeclaredField("cycleStartedAt");cycle.setAccessible(true);assertEquals("무제한 탐지에 매크로 제한이 남음",0,budget.getLong(h.svc));assertEquals(0,cycle.getLong(h.svc));assertEquals(0,priority());assertEquals(0,topTaps+bottomTaps);assertEquals(0,h.svc.watchCompleted);assertTrue(h.svc.running);assertFalse(WatchStore.blocked(h.a,p.areaConfig(0).forText("교육용번들")));}finally{h.main(()->h.svc.stop());field.set(h.svc,window);}
++  try{field.set(h.svc,(MacroService.WindowSource)()->{if(rejected.get()||"매크로 실행".equals(h.svc.watchPhase)){rejected.set(true);return java.util.Collections.emptyList();}return window.read();});start(p);h.waitFor(rejected::get,8000,"진입 직전 대상 창 거절을 재현하지 못함");SystemClock.sleep(300);Field cycle=MacroService.class.getDeclaredField("cycleStartedAt");cycle.setAccessible(true);assertEquals(0,cycle.getLong(h.svc));assertEquals(0,priority());assertEquals(0,topTaps+bottomTaps);assertEquals(0,h.svc.watchCompleted);assertTrue(h.svc.running);assertFalse(WatchStore.blocked(h.a,p.areaConfig(0).forText("교육용번들")));}finally{h.main(()->h.svc.stop());field.set(h.svc,window);}
+  }
+ }
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ContinuousOcrTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ContinuousOcrTest.java
+@@ -26,7 +26,7 @@
+     }
+     @After public void end()throws Exception{h.end();if(source!=null&&original!=null)source.set(h.svc,original);}
+     Step text(String value,String mode){Step s=new Step("TEXT_TAP");s.text=value;s.match="EXACT";s.source=mode;s.timeout=0;s.waitForever=true;s.immediate=true;s.after=60000;return s;}
+-    void start(Step... steps){Macro m=new Macro();m.name="계속 기다리기 검증";m.startDelay=0;m.maxMinutes=0;for(Step s:steps)m.steps.add(s);h.main(()->h.svc.start(m));}
++    void start(Step... steps){Macro m=new Macro();m.name="계속 기다리기 검증";m.startDelay=0;for(Step s:steps)m.steps.add(s);h.main(()->h.svc.start(m));}
+     void delayFirst()throws Exception{source.set(h.svc,(MacroService.ScreenshotSource)(executor,callback)->{if(captures.incrementAndGet()==1){callbackExecutor=executor;delayed=callback;}else original.take(executor,callback);});}
+     void releaseDelayed(){h.main(()->original.take(callbackExecutor,delayed));}
+     @Test public void delayedTextThenNextTextRunsWithoutSavedSixtySecondDelay()throws Exception{
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Control28Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Control28Test.java
+@@ -13,7 +13,7 @@
+  final GuidedFlowTest h=new GuidedFlowTest();
+  @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->Ui.prefs(h.a).edit().putBoolean("hud_expanded",false).putInt("hud_x",30).putInt("hud_y",1500).putInt("hud_opacity",95).putString("word_match","EXACT").apply());}
+  @After public void end(){h.end();}
+- Macro waiting(int rounds,int duration){Macro m=new Macro();m.name="제어 검증";m.rounds=rounds;m.startDelay=0;m.gap=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=duration;s.after=0;m.steps.add(s);return m;}
++ Macro waiting(int rounds,int duration){Macro m=new Macro();m.name="제어 검증";m.rounds=rounds;m.startDelay=0;m.gap=0;Step s=new Step("WAIT");s.duration=duration;s.after=0;m.steps.add(s);return m;}
+  AccessibilityNodeInfo desc(AccessibilityNodeInfo node,String value){if(node==null)return null;if(value.contentEquals(node.getContentDescription()==null?"":node.getContentDescription()))return AccessibilityNodeInfo.obtain(node);for(int i=0;i<node.getChildCount();i++){AccessibilityNodeInfo child=node.getChild(i),found=desc(child,value);if(child!=null)child.recycle();if(found!=null)return found;}return null;}
+  AccessibilityNodeInfo desc(String value){for(AccessibilityWindowInfo w:h.auto.getWindows()){AccessibilityNodeInfo root=w.getRoot(),found=desc(root,value);if(root!=null)root.recycle();if(found!=null)return found;}return null;}
+  void control(String name){h.waitFor(()->{AccessibilityNodeInfo n=desc(name);if(n==null)return false;n.recycle();return true;},4000,"제어 없음 "+name);AccessibilityNodeInfo n=desc(name);assertTrue(name,n.performAction(AccessibilityNodeInfo.ACTION_CLICK));n.recycle();h.in.waitForIdleSync();}
+@@ -24,7 +24,7 @@
+  }
+  @Test public void newWordStartsWithoutPressingStop()throws Exception{
+   AtomicInteger taps=new AtomicInteger();h.main(()->{h.entry.setText("새 글자");h.entry.setOnClickListener(v->taps.incrementAndGet());});h.in.waitForIdleSync();
+-  Macro old=new Macro();old.name="이전 글자 대기";old.startDelay=0;old.maxMinutes=0;Step s=new Step("TEXT_TAP");s.text="이전 글자";s.source="ACCESS";s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;old.steps.add(s);
++  Macro old=new Macro();old.name="이전 글자 대기";old.startDelay=0;Step s=new Step("TEXT_TAP");s.text="이전 글자";s.source="ACCESS";s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;old.steps.add(s);
+   h.waitFor(()->h.find("새 글자")!=null,4000,"실제 새 글자 fixture 없음");
+   h.main(()->h.svc.start(old));h.waitFor(()->h.svc.running,4000,"이전 실행 시작");SystemClock.sleep(350);
+ 
+@@ -42,7 +42,7 @@
+  @Test public void macroTapPassesThroughHudAtSamePosition()throws Exception{
+   AtomicInteger touches=new AtomicInteger();h.main(()->{h.entry.setOnClickListener(v->touches.incrementAndGet());h.svc.start(waiting(15,60000));});h.waitFor(()->h.find("1/15")!=null,5000,"진행 위젯 없음");
+   Rect[] button={null};h.main(()->button[0]=h.bounds(h.entry));AccessibilityNodeInfo counter=h.find("1/15");Rect start=new Rect();counter.getBoundsInScreen(start);counter.recycle();h.drag(start.exactCenterX(),start.exactCenterY(),button[0].exactCenterX(),button[0].exactCenterY());SystemClock.sleep(300);
+-  int[] size=h.svc.size();Macro m=new Macro();m.startDelay=0;m.maxMinutes=0;Step tap=new Step("TAP");tap.x=button[0].exactCenterX()*100.0/size[0];tap.y=button[0].exactCenterY()*100.0/size[1];tap.duration=70;tap.after=0;m.steps.add(tap);h.main(()->h.svc.restart(m));h.waitFor(()->touches.get()==1&&!h.svc.running,6000,"위젯이 자동 터치를 가로챔");assertEquals(1,touches.get());
++  int[] size=h.svc.size();Macro m=new Macro();m.startDelay=0;Step tap=new Step("TAP");tap.x=button[0].exactCenterX()*100.0/size[0];tap.y=button[0].exactCenterY()*100.0/size[1];tap.duration=70;tap.after=0;m.steps.add(tap);h.main(()->h.svc.restart(m));h.waitFor(()->touches.get()==1&&!h.svc.running,6000,"위젯이 자동 터치를 가로챔");assertEquals(1,touches.get());
+  }
+  @Test public void rotatingScreenKeepsHudInsideAndStopsExecution()throws Exception{
+   h.main(()->h.svc.start(waiting(15,60000)));h.waitFor(()->h.find("1/15")!=null,5000,"진행 위젯 없음");
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlVisibilityTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ControlVisibilityTest.java
+@@ -23,7 +23,7 @@
+         boolean[] hidden={false};h.main(()->{try{View panel=(View)ControlDiagnostics.field(h.svc.controller(),"panel");hidden[0]=Boolean.FALSE.equals(ControlDiagnostics.field(h.svc.controller(),"visible"))&&panel!=null&&panel.getVisibility()==View.GONE;}catch(Exception error){throw new RuntimeException(error);}});
+         assertTrue("실제 미완료 설정 재개가 숨김 상태를 만들지 못했습니다\n"+ControlDiagnostics.capture(h,"setup-hidden"),hidden[0]);h.fixture();
+     }
+-    Macro macro(){Macro m=new Macro();m.name="정지 컨트롤 표시 검사";m.startDelay=0;m.maxMinutes=0;Step step=new Step("TEXT_WAIT");step.text="진단 화면에 없는 글자";step.source="ACCESS";step.waitForever=true;step.immediate=true;step.timeout=0;step.after=0;m.steps.add(step);return m;}
++    Macro macro(){Macro m=new Macro();m.name="정지 컨트롤 표시 검사";m.startDelay=0;Step step=new Step("TEXT_WAIT");step.text="진단 화면에 없는 글자";step.source="ACCESS";step.waitForever=true;step.immediate=true;step.timeout=0;step.after=0;m.steps.add(step);return m;}
+     void assertStopAndClick(String name){
+         ControlDiagnostics.expandControls(h);
+         long deadline=SystemClock.elapsedRealtime()+3000;
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/DeviceFlowTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/DeviceFlowTest.java
+@@ -21,7 +21,7 @@
+  private TextView find(View v,String t){if(v instanceof TextView&&((TextView)v).getText().toString().equals(t))return (TextView)v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){TextView result=find(g.getChildAt(i),t);if(result!=null)return result;}}return null;}
+  private boolean has(String text){final boolean[] result={false};main(()->result[0]=find(activity.getWindow().getDecorView(),text)!=null);return result[0];}
+  private Step textStep(String source,String target){Step s=new Step("TEXT_TAP");s.text=target;s.source=source;s.match="EXACT";s.after=100;s.timeout=4000;return s;}
+- private Macro macro(Step... steps){Macro m=new Macro();m.startDelay=100;m.maxMinutes=2;for(Step s:steps)m.steps.add(s);return m;}
++ private Macro macro(Step... steps){Macro m=new Macro();m.startDelay=100;for(Step s:steps)m.steps.add(s);return m;}
+  private void start(Macro m){main(()->svc.start(m));}
+  private void done(){long until=SystemClock.elapsedRealtime()+30000;while(svc.running&&SystemClock.elapsedRealtime()<until)SystemClock.sleep(100);assertFalse("Macro never finished: "+svc.logText(),svc.running);SystemClock.sleep(200);}
+  private void completed(){done();assertEquals(svc.logText(),"완료",svc.status);}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/EntrySpeed35Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/EntrySpeed35Test.java
+@@ -1,108 +1,126 @@
+-package kr.yunseok.touchmacro;
+-
+-import android.app.AlertDialog;
+-import android.graphics.Rect;
+-import android.os.SystemClock;
+-import android.view.View;
+-import android.widget.Button;
+-import android.widget.LinearLayout;
+-import androidx.test.ext.junit.runners.AndroidJUnit4;
+-import org.junit.*;
+-import org.junit.runner.RunWith;
+-import java.util.concurrent.atomic.AtomicInteger;
+-import static org.junit.Assert.*;
+-
+-@RunWith(AndroidJUnit4.class)
+-public class EntrySpeed35Test {
+-    private final GuidedFlowTest h = new GuidedFlowTest();
+-
+-    @Before public void boot() throws Exception {
+-        h.boot();
+-        h.fixture();
+-    }
+-
+-    @After public void close() {
+-        h.end();
+-    }
+-
+-    @Test public void delayedEntryTextStartsFifteenRealOcrTapsWithoutFixedEntryWait() throws Exception {
+-        final int configuredEntryMs = 5000;
+-        final long revealDelayMs = 900;
+-        int[] size = h.svc.size();
+-        Rect[] entryBounds = new Rect[1];
+-        long[] entryAt = new long[1], revealedAt = new long[1], tapTimes = new long[15];
+-        AtomicInteger entries = new AtomicInteger(), taps = new AtomicInteger(), backs = new AtomicInteger();
+-        h.main(() -> {
+-            h.entry.setText("Adobe");
+-            entryBounds[0] = h.bounds(h.entry);
+-            LinearLayout body = new LinearLayout(h.a);
+-            body.setPadding(40, 100, 40, 100);
+-            Button action = new Button(h.a);
+-            action.setText("실행 확인");
+-            action.setVisibility(View.INVISIBLE);
+-            action.setOnClickListener(v -> {
+-                int n = taps.get();
+-                if (n < tapTimes.length) tapTimes[n] = SystemClock.elapsedRealtime();
+-                taps.incrementAndGet();
+-            });
+-            body.addView(action, new LinearLayout.LayoutParams(-1, Ui.dp(h.a, 80)));
+-            h.detail = new AlertDialog.Builder(h.a).setTitle("검사 작업 화면").setView(body).create();
+-            h.detail.setOnDismissListener(d -> backs.incrementAndGet());
+-            h.entry.setOnClickListener(v -> {
+-                entryAt[0] = SystemClock.elapsedRealtime();
+-                entries.incrementAndGet();
+-                h.detail.show();
+-                action.postDelayed(() -> {
+-                    revealedAt[0] = SystemClock.elapsedRealtime();
+-                    action.setVisibility(View.VISIBLE);
+-                }, revealDelayMs);
+-            });
+-        });
+-
+-        Macro macro = new Macro();
+-        macro.name = "35차 15회 속도 측정";
+-        Step step = new Step("TEXT_TAP");
+-        step.text = "실행 확인";
+-        step.source = "OCR";
+-        step.waitForever = true;
+-        step.after = 0;
+-        macro.steps.add(step);
+-        WatchConfig watch = new WatchConfig();
+-        watch.rule.text = "Adobe";
+-        watch.rule.source = "OCR";
+-        watch.rule.immediate = true;
+-        Rect area = entryBounds[0];
+-        watch.rule.left = (area.left - 2) * 100.0 / size[0];
+-        watch.rule.top = (area.top - 2) * 100.0 / size[1];
+-        watch.rule.right = (area.right + 2) * 100.0 / size[0];
+-        watch.rule.bottom = (area.bottom + 2) * 100.0 / size[1];
+-        watch.targetPackage = h.a.getPackageName();
+-        watch.macroName = macro.name;
+-        watch.startMs = 0;
+-        watch.entryMs = configuredEntryMs;
+-        watch.repetitions = 15;
+-        watch.repeatGapMs = 0;
+-        watch.returnMs = 300;
+-        watch.intervalSeconds = 60;
+-        watch.cooldownMs = 600000;
+-
+-        long launchAt = SystemClock.elapsedRealtime();
+-        h.main(() -> {
+-            Store.put(h.a, macro);
+-            h.svc.startWatch(watch);
+-        });
+-        h.waitFor(() -> h.svc.watchCompleted == 1, 120000, "진입, 실제 OCR 터치 15회, 뒤로가기");
+-        assertEquals(1, entries.get());
+-        assertEquals(15, taps.get());
+-        assertEquals(1, backs.get());
+-        assertTrue("글자가 나타나기 전에는 터치하지 않음", revealedAt[0] >= entryAt[0] + revealDelayMs && tapTimes[0] >= revealedAt[0]);
+-        assertTrue("설정한 5초 진입 대기를 거치면 안 됨: " + (tapTimes[0] - entryAt[0]), tapTimes[0] - entryAt[0] < configuredEntryMs);
+-        assertTrue("켜져 있던 접근성 서비스 유지", h.svc.running);
+-        android.util.Log.i("PXE_ENTRY35_QA", "taps=" + taps.get() + " entries=" + entries.get()
+-            + " backs=" + backs.get() + " revealMs=" + (revealedAt[0] - entryAt[0])
+-            + " firstTapAfterRevealMs=" + (tapTimes[0] - revealedAt[0])
+-            + " entryToFirstMs=" + (tapTimes[0] - entryAt[0])
+-            + " entryTo15Ms=" + (tapTimes[14] - entryAt[0])
+-            + " launchTo15Ms=" + (tapTimes[14] - launchAt));
+-    }
+-}
++package kr.yunseok.touchmacro;
++
++import android.app.AlertDialog;
++import android.graphics.Rect;
++import android.os.SystemClock;
++import android.view.View;
++import android.widget.Button;
++import android.widget.LinearLayout;
++import androidx.test.ext.junit.runners.AndroidJUnit4;
++import org.junit.*;
++import org.junit.runner.RunWith;
++import java.util.concurrent.atomic.AtomicInteger;
++import static org.junit.Assert.*;
++
++@RunWith(AndroidJUnit4.class)
++public class EntrySpeed35Test {
++    private final GuidedFlowTest h = new GuidedFlowTest();
++
++    @Before public void boot() throws Exception {
++        h.boot();
++        h.fixture();
++    }
++
++    @After public void close() {
++        h.end();
++    }
++
++    @Test public void delayedEntryTextStartsFifteenRealOcrTapsWithoutFixedEntryWait() throws Exception {
++        runFifteen(false);
++    }
++
++    @Test public void expandedWidgetStaysVisibleForFifteenTaps() throws Exception {
++        runFifteen(true);
++    }
++
++    private void runFifteen(boolean expanded) throws Exception {
++        final int configuredEntryMs = 5000;
++        final long revealDelayMs = 900;
++        int[] size = h.svc.size();
++        Rect[] entryBounds = new Rect[1];
++        long[] entryAt = new long[1], revealedAt = new long[1], tapTimes = new long[15];
++        AtomicInteger entries = new AtomicInteger(), taps = new AtomicInteger(), backs = new AtomicInteger();
++        h.main(() -> {
++            h.entry.setText("Adobe");
++            entryBounds[0] = h.bounds(h.entry);
++            LinearLayout body = new LinearLayout(h.a);
++            body.setPadding(40, 100, 40, 100);
++            Button action = new Button(h.a);
++            action.setText("실행 확인");
++            action.setVisibility(View.INVISIBLE);
++            action.setOnClickListener(v -> {
++                int n = taps.get();
++                if (n < tapTimes.length) tapTimes[n] = SystemClock.elapsedRealtime();
++                taps.incrementAndGet();
++            });
++            body.addView(action, new LinearLayout.LayoutParams(-1, Ui.dp(h.a, 80)));
++            h.detail = new AlertDialog.Builder(h.a).setTitle("검사 작업 화면").setView(body).create();
++            h.detail.setOnDismissListener(d -> backs.incrementAndGet());
++            h.entry.setOnClickListener(v -> {
++                entryAt[0] = SystemClock.elapsedRealtime();
++                entries.incrementAndGet();
++                h.detail.show();
++                action.postDelayed(() -> {
++                    revealedAt[0] = SystemClock.elapsedRealtime();
++                    action.setVisibility(View.VISIBLE);
++                }, revealDelayMs);
++            });
++        });
++
++        Macro macro = new Macro();
++        macro.name = "35차 15회 속도 측정";
++        Step step = new Step("TEXT_TAP");
++        step.text = "실행 확인";
++        step.source = "OCR";
++        step.waitForever = true;
++        step.after = 0;
++        macro.steps.add(step);
++        WatchConfig watch = new WatchConfig();
++        watch.rule.text = "Adobe";
++        watch.rule.source = "OCR";
++        watch.rule.immediate = true;
++        Rect area = entryBounds[0];
++        watch.rule.left = (area.left - 2) * 100.0 / size[0];
++        watch.rule.top = (area.top - 2) * 100.0 / size[1];
++        watch.rule.right = (area.right + 2) * 100.0 / size[0];
++        watch.rule.bottom = (area.bottom + 2) * 100.0 / size[1];
++        watch.targetPackage = h.a.getPackageName();
++        watch.macroName = macro.name;
++        watch.startMs = 0;
++        watch.entryMs = configuredEntryMs;
++        watch.repetitions = 15;
++        watch.repeatGapMs = 0;
++        watch.returnMs = 300;
++        watch.intervalSeconds = 60;
++        watch.cooldownMs = 600000;
++
++        ExpandedWidgetTrace trace = expanded ? new ExpandedWidgetTrace(h) : null;
++        if (trace != null) trace.open(watch);
++        try {
++        long launchAt = SystemClock.elapsedRealtime();
++        h.main(() -> {
++            Store.put(h.a, macro);
++            h.svc.startWatch(watch);
++        });
++        if (trace != null) {
++            h.waitFor(() -> entries.get() == 1 && revealedAt[0] != 0, 10000, "목록 진입과 첫 글자 표시");
++            h.screenshot("expanded49_first.png");
++            h.waitFor(() -> taps.get() > 0, 6000, "펼친 상태 첫 터치");
++        }
++        h.waitFor(() -> h.svc.watchCompleted == 1, 120000, "진입, 실제 OCR 터치 15회, 뒤로가기");
++        assertEquals(1, entries.get());
++        assertEquals(15, taps.get());
++        assertEquals(1, backs.get());
++        assertTrue("글자가 나타나기 전에는 터치하지 않음", revealedAt[0] >= entryAt[0] + revealDelayMs && tapTimes[0] >= revealedAt[0]);
++        assertTrue("설정한 5초 진입 대기를 거치면 안 됨: " + (tapTimes[0] - entryAt[0]), tapTimes[0] - entryAt[0] < configuredEntryMs);
++        assertTrue("켜져 있던 접근성 서비스 유지", h.svc.running);
++        if(trace!=null) trace.verify();
++        android.util.Log.i("PXE_ENTRY35_QA", "taps=" + taps.get() + " entries=" + entries.get()
++            + " backs=" + backs.get() + " revealMs=" + (revealedAt[0] - entryAt[0])
++            + " firstTapAfterRevealMs=" + (tapTimes[0] - revealedAt[0])
++            + " entryToFirstMs=" + (tapTimes[0] - entryAt[0])
++            + " entryTo15Ms=" + (tapTimes[14] - entryAt[0])
++            + " launchTo15Ms=" + (tapTimes[14] - launchAt));
++        } finally { if(trace!=null)trace.close(); }
++    }
++}
+--- /dev/null
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ExpandedWidgetTrace.java
+@@ -0,0 +1,73 @@
++package kr.yunseok.touchmacro;
++
++import android.view.Choreographer;
++import android.view.View;
++import java.lang.reflect.Field;
++import static org.junit.Assert.*;
++
++final class ExpandedWidgetTrace implements Choreographer.FrameCallback {
++    private final GuidedFlowTest h;
++    private RunHud hud;
++    private View details, root, play, pause, stop;
++    private int frames, lost;
++    private boolean observing;
++
++    ExpandedWidgetTrace(GuidedFlowTest h) { this.h=h; }
++
++    private Object field(Object owner,String name) {
++        try {
++            Field f=owner.getClass().getDeclaredField(name);
++            f.setAccessible(true);
++            return f.get(owner);
++        } catch(ReflectiveOperationException e){throw new AssertionError(e);}
++    }
++
++    void open(WatchConfig watch) {
++        h.main(()->{
++            h.svc.controller().close();
++            Ui.prefs(h.a).edit().putBoolean("hud_details_expanded",true)
++                .putString("target_words","[\"예시\",\"추가 항목\",\"긴 이름의 단축 글자\"]").commit();
++            WatchStore.save(h.a,watch);
++            h.svc.controller().show();
++            h.svc.controller().setVisible(true);
++        });
++        h.in.waitForIdleSync();
++        h.main(()->{
++            hud=(RunHud)field(h.svc.controller(),"hud");
++            details=(View)field(hud,"detailScroll");
++            root=hud.gestureView();
++            play=(View)field(hud,"play");
++            pause=(View)field(hud,"pause");
++            stop=(View)field(hud,"stop");
++            assertTrue(details.isShown());
++            observing=true;
++            Choreographer.getInstance().postFrameCallback(this);
++        });
++    }
++
++    @Override public void doFrame(long time) {
++        if(!observing)return;
++        frames++;
++        View panel=(View)field(h.svc.controller(),"panel");
++        if(panel==null||!panel.isShown()||!details.isShown()||!play.isShown()||!pause.isShown()||
++                !stop.isShown()||root!=hud.gestureView()||root.getAlpha()<=0||root.getTransitionAlpha()!=1f)lost++;
++        Choreographer.getInstance().postFrameCallback(this);
++    }
++
++    void verify(){
++        h.main(()->{
++            android.util.Log.i("PXE_HUD49_QA","frames="+frames+" lost="+lost);
++            assertTrue(frames>60);
++            assertEquals("펼친 위젯 또는 조작부가 사라진 프레임",0,lost);
++        });
++    }
++
++    void close(){
++        h.main(()->{
++            observing=false;
++            Choreographer.getInstance().removeFrameCallback(this);
++            h.svc.controller().close();
++            Ui.prefs(h.a).edit().remove("hud_details_expanded").remove("target_words").apply();
++        });
++    }
++}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/GestureLease33Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/GestureLease33Test.java
+@@ -4,7 +4,7 @@
+  final GuidedFlowTest h=new GuidedFlowTest();
+  @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->h.svc.start(waiting()));h.waitFor(()->h.find("1/15")!=null,5000,"HUD 준비");}
+  @After public void end(){h.end();}
+- Macro waiting(){Macro m=new Macro();m.rounds=15;m.startDelay=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=60000;s.after=0;m.steps.add(s);return m;}
++ Macro waiting(){Macro m=new Macro();m.rounds=15;m.startDelay=0;Step s=new Step("WAIT");s.duration=60000;s.after=0;m.steps.add(s);return m;}
+  Object field(Object o,String n){try{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
+  View panel(){return (View)field(h.svc.controller(),"panel");}RunHud hud(){return (RunHud)field(h.svc.controller(),"hud");}View hudView(){return (View)field(hud(),"view");}
+  boolean touchable(Object o){return (((WindowManager.LayoutParams)field(o,"params")).flags&WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)==0;}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/NexFeatureTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/NexFeatureTest.java
+@@ -12,7 +12,7 @@
+  Rect bounds(View v){int[] location=new int[2];v.getLocationOnScreen(location);return new Rect(location[0],location[1],location[0]+v.getWidth(),location[1]+v.getHeight());}
+  Rect canvas(){Rect[] out={null};main(()->{ViewGroup content=activity.findViewById(android.R.id.content);ViewGroup box=(ViewGroup)content.getChildAt(0);out[0]=bounds(box.getChildAt(4));});return out[0];}
+  Step word(String type,String source,String text){Step s=new Step(type);s.text=text;s.source=source;s.match="EXACT";s.timeout=0;s.after=100;return s;}
+- Macro macro(Step... steps){Macro m=new Macro();m.startDelay=100;m.maxMinutes=2;for(Step s:steps)m.steps.add(s);return m;}
++ Macro macro(Step... steps){Macro m=new Macro();m.startDelay=100;for(Step s:steps)m.steps.add(s);return m;}
+  void start(Macro m){main(()->svc.start(m));}
+  void done(){long end=SystemClock.elapsedRealtime()+20000;while(svc.running&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(100);assertFalse("Run hung: "+svc.logText(),svc.running);SystemClock.sleep(200);}
+  void complete(){done();assertEquals(svc.logText(),"완료",svc.status);}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrAccuracyCorpusTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrAccuracyCorpusTest.java
+@@ -125,7 +125,7 @@
+         }
+         report("PXE16_CORPUS frames=1, queries=100, positive="+positive+", negative="+negative+", correct="+correct+", font_sp=22, fixed_regions=10, independent_frames=false, input="+inputWidth+"x"+inputHeight+", preparation_captures="+preparationCaptures+", preparation_ms="+preparationMs+", pixel_pairs=10, contrast_threshold=48, minimum_contrast="+minimumContrast+", preparation_ocr=0");
+         assertEquals("통제된 한 프레임의 원문 일치 100조건\n"+errors,100,correct);
+-        Macro macro=new Macro();macro.name="원래 좌표와 영역밖 무터치 검사";macro.startDelay=0;macro.gap=0;macro.maxMinutes=0;
++        Macro macro=new Macro();macro.name="원래 좌표와 영역밖 무터치 검사";macro.startDelay=0;macro.gap=0;
+         for(int row=0;row<labels.length;row++)macro.steps.add(rule(row));
+         Step outside=rule(0);outside.left=0;outside.right=1;outside.failure="SKIP";macro.steps.add(outside);
+         h.main(()->h.svc.start(macro));h.waitFor(()->!h.svc.running,60000,"실제 새 OCR 좌표 터치가 완료되지 않았습니다");
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrStallRecoveryTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/OcrStallRecoveryTest.java
+@@ -40,7 +40,7 @@
+     }
+     Field field(String name)throws Exception{Field f=MacroService.class.getDeclaredField(name);f.setAccessible(true);return f;}
+     Step text(){Step s=new Step("TEXT_TAP");s.text="안내 대상";s.match="EXACT";s.source="OCR";s.timeout=0;s.waitForever=true;s.immediate=true;s.after=0;return s;}
+-    void start(){Macro m=new Macro();m.name="인식 지연 복구 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(text());h.main(()->h.svc.start(m));}
++    void start(){Macro m=new Macro();m.name="인식 지연 복구 검사";m.startDelay=0;m.steps.add(text());h.main(()->h.svc.start(m));}
+     void countCaptures()throws Exception{
+         screenshotField.set(h.svc,(MacroService.ScreenshotSource)(executor,callback)->{captures.incrementAndGet();originalScreenshot.take(executor,callback);});
+     }
+@@ -122,7 +122,7 @@
+             if(recognitions.incrementAndGet()!=2)return actual;
+             actual.addOnSuccessListener(firstText::set).addOnFailureListener(delayedText::trySetException);return delayedText.getTask();
+         }));
+-        Step step=text();step.immediate=false;Macro m=new Macro();m.name="재확인 대상 전환 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(step);
++        Step step=text();step.immediate=false;Macro m=new Macro();m.name="재확인 대상 전환 검사";m.startDelay=0;m.steps.add(step);
+         h.main(()->h.svc.start(m));h.waitFor(()->firstText.get()!=null,18000,"두 번째 실제 OCR 시작 실패");
+         assertEquals(2,captures.get());assertEquals(2,recognitions.get());
+         h.main(()->h.a.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+@@ -139,7 +139,7 @@
+             // 대상 창을 아직 모르는 유한 대기에서는 새 OCR이나 다른 앱 터치를 시작하지 않습니다.
+             window.set(h.svc,(MacroService.WindowSource)java.util.Collections::emptyList);
+             Step finite=text();finite.immediate=false;finite.waitForever=false;finite.timeout=400;
+-            Macro bounded=new Macro();bounded.name="미확정 대상 유한 대기 검사";bounded.startDelay=0;bounded.maxMinutes=0;bounded.steps.add(finite);
++            Macro bounded=new Macro();bounded.name="미확정 대상 유한 대기 검사";bounded.startDelay=0;bounded.steps.add(finite);
+             h.main(()->h.svc.start(bounded));h.waitFor(()->!h.svc.running,2000,"미확정 대상에서 유한 timeout이 지켜지지 않았습니다");
+             assertEquals(2,captures.get());assertEquals(2,recognitions.get());assertEquals(0,taps.get());
+             assertTrue(h.svc.logText(),h.svc.logText().contains("대상 앱 확인 시간이 초과"));
+@@ -148,7 +148,7 @@
+     @Test public void finiteTargetChangeDoesNotBackRetryOnAnotherApp()throws Exception{
+         h.main(()->h.entry.setText("아직 나타나지 않은 글자"));countCaptures();delayFirstRecognition();
+         Step step=text();step.immediate=false;step.waitForever=false;step.timeout=400;step.failure="BACK_RETRY";step.retries=2;step.retryDelay=300;
+-        Macro m=new Macro();m.name="유한 대기 대상 전환 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(step);
++        Macro m=new Macro();m.name="유한 대기 대상 전환 검사";m.startDelay=0;m.steps.add(step);
+         h.main(()->h.svc.start(m));h.waitFor(()->firstText.get()!=null,18000,"유한 대기의 첫 실제 OCR 준비 실패");
+         h.main(()->h.a.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+         h.waitFor(()->"com.android.settings".equals(h.svc.activePackage()),5000,"Settings 대상 전환 실패");
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/PxeRedesignTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/PxeRedesignTest.java
+@@ -33,7 +33,7 @@
+         h.main(()->{Rect visible=new Rect(),navVisible=new Rect();h.a.getWindow().getDecorView().getWindowVisibleDisplayFrame(visible);View nav=described("탐지");assertTrue(nav.getGlobalVisibleRect(navVisible));assertEquals(h.bounds(nav),navVisible);assertTrue("키보드 위의 탐색 영역",navVisible.bottom<=visible.bottom);});h.screenshot("PXE14_글자_키보드_탐색.png");review.tab("탐지",4);
+     }
+     @Test public void dockReadsLiveServiceWithoutReplacingViewsAndCleansCallbacks()throws Exception{
+-        final View[] before={null};h.main(()->{Macro m=new Macro();m.startDelay=0;m.maxMinutes=1;Step wait=new Step("WAIT");wait.duration=4000;m.steps.add(wait);h.svc.start(m);h.svc.togglePause();h.a.refreshSetup();before[0]=described("실행 상태");});h.waitFor(()->h.svc.running,2000,"실행이 시작되지 않았습니다");SystemClock.sleep(600);
++        final View[] before={null};h.main(()->{Macro m=new Macro();m.startDelay=0;Step wait=new Step("WAIT");wait.duration=4000;m.steps.add(wait);h.svc.start(m);h.svc.togglePause();h.a.refreshSetup();before[0]=described("실행 상태");});h.waitFor(()->h.svc.running,2000,"실행이 시작되지 않았습니다");SystemClock.sleep(600);
+         h.main(()->{assertSame(before[0],described("실행 상태"));assertEquals(h.svc.progressText(),((TextView)before[0]).getText().toString());assertTrue(((TextView)described("실행 시간")).getText().toString().contains("전체 경과"));h.svc.stop();});SystemClock.sleep(400);
+         h.main(()->{assertSame(before[0],described("실행 상태"));assertEquals(h.svc.progressText(),((TextView)before[0]).getText().toString());h.a.finish();});h.in.waitForIdleSync();
+         java.lang.reflect.Field handler=MainActivity.class.getDeclaredField("connectionUi"),callback=MainActivity.class.getDeclaredField("watchConnection");handler.setAccessible(true);callback.setAccessible(true);assertFalse(((Handler)handler.get(h.a)).hasCallbacks((Runnable)callback.get(h.a)));
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionModeTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionModeTest.java
+@@ -34,7 +34,7 @@
+         if(captureField!=null)captureField.set(h.svc,originalCapture);
+     }
+     Field field(String name)throws Exception{Field value=MacroService.class.getDeclaredField(name);value.setAccessible(true);return value;}
+-    Macro macro(Step step){Macro value=new Macro();value.name="인식 방식 범위 검사";value.startDelay=0;value.maxMinutes=0;value.steps.add(step);return value;}
++    Macro macro(Step step){Macro value=new Macro();value.name="인식 방식 범위 검사";value.startDelay=0;value.steps.add(step);return value;}
+     WatchConfig profile(Macro macro)throws Exception{
+         Rect[] region={null};h.main(()->region[0]=h.bounds(h.entry));int[] size=h.svc.size();
+         WatchConfig value=new WatchConfig();value.rule.text="안내 대상";value.rule.match="EXACT";value.rule.source="ACCESS";
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionRegionTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionRegionTest.java
+@@ -46,7 +46,7 @@
+     }
+     Field field(String name)throws Exception{Field value=MacroService.class.getDeclaredField(name);value.setAccessible(true);return value;}
+     Step text(){Step value=new Step("TEXT_TAP");value.text="안내 대상";value.match="EXACT";value.source="OCR";value.timeout=0;value.immediate=true;value.after=0;return value;}
+-    Macro macro(Step step){Macro value=new Macro();value.name="실제 OCR 영역 검사";value.startDelay=0;value.maxMinutes=0;value.steps.add(step);return value;}
++    Macro macro(Step step){Macro value=new Macro();value.name="실제 OCR 영역 검사";value.startDelay=0;value.steps.add(step);return value;}
+     Rect bounds(){Rect[] result={null};h.main(()->result[0]=h.bounds(h.entry));return result[0];}
+     void region(Step step,Rect rectangle){int[] size=h.svc.size();step.left=rectangle.left*100.0/size[0];step.top=rectangle.top*100.0/size[1];step.right=rectangle.right*100.0/size[0];step.bottom=rectangle.bottom*100.0/size[1];}
+     String normalized(String value){return value.replaceAll("\\s+","").toLowerCase(java.util.Locale.ROOT);}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/SearchContains32Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/SearchContains32Test.java
+@@ -5,7 +5,7 @@
+  @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->{h.entry.setAllCaps(false);h.entry.setTextSize(24);h.entry.setContentDescription("Adobe");h.entry.setText("어도비");h.entry.setOnClickListener(v->taps++);h.svc.controller().minimize();});}
+  @After public void end(){h.end();}
+  void verify(String source)throws Exception{
+-  Macro m=new Macro();m.name="포함 검색";m.startDelay=0;m.maxMinutes=0;Step s=new Step("TEXT_TAP");s.text="Adobe";s.source=source;s.match="EXACT";s.ignoreSpaces=false;s.ignoreCase=false;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
++  Macro m=new Macro();m.name="포함 검색";m.startDelay=0;Step s=new Step("TEXT_TAP");s.text="Adobe";s.source=source;s.match="EXACT";s.ignoreSpaces=false;s.ignoreCase=false;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
+   h.main(()->h.svc.start(m));SystemClock.sleep(1500);assertEquals("어도비/접근성 설명으로 Adobe를 대신하지 않음",0,taps);
+   h.main(()->h.entry.setText("AdobePro Creative 15"));h.waitFor(()->!h.svc.running,12000,"긴 문구 안 Adobe 포함 검색");assertEquals(1,taps);
+   h.main(()->{h.entry.setText("상품 교육용 번들 15개");s.text="교육용번들";h.svc.start(m);});h.waitFor(()->!h.svc.running,12000,"한글 공백 포함 검색");assertEquals(2,taps);
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ServiceLifecycleTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/ServiceLifecycleTest.java
+@@ -21,7 +21,7 @@
+         h.waitFor(()->MacroService.get()!=null&&MacroService.get()!=previous,12000,"새 접근성 서비스 연결 실패");h.svc=MacroService.get();h.fixture();
+     }
+     @After public void end(){h.end();}
+-    Macro macro(){Macro m=new Macro();m.name="접근성 연결 수명 검사";m.startDelay=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=600000;s.after=0;m.steps.add(s);return m;}
++    Macro macro(){Macro m=new Macro();m.name="접근성 연결 수명 검사";m.startDelay=0;Step s=new Step("WAIT");s.duration=600000;s.after=0;m.steps.add(s);return m;}
+     void start(){h.main(()->h.svc.start(macro()));ControlDiagnostics.expandControls(h);h.waitFor(()->ControlDiagnostics.stopShown(h),3000,"실행 중 정지 컨트롤 표시 실패");}
+     boolean shown(FloatingController c){boolean[] value={false};h.main(()->value[0]=c.shown());return value[0];}
+     void oldCallbacks(FloatingController c){h.main(()->{c.show();c.refresh();c.update();});}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/SmallTextFlow31Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/SmallTextFlow31Test.java
+@@ -24,7 +24,7 @@
+    });h.in.waitForIdleSync();SystemClock.sleep(180);
+    Rect[] screen={null};h.main(()->{int[] xy=new int[2];fixture[0].getLocationOnScreen(xy);screen[0]=new Rect(target[0]);screen[0].offset(xy[0],xy[1]);});int[] size=h.svc.size();Rect r=screen[0];
+    Step s=new Step("TEXT_TAP");s.text=label;s.source="OCR";s.waitForever=true;s.immediate=true;s.after=0;s.left=(r.left-15)*100.0/size[0];s.right=(r.right+15)*100.0/size[0];s.top=(r.top-15)*100.0/size[1];s.bottom=(r.bottom+15)*100.0/size[1];
+-   Macro m=new Macro();m.name="12px 실제 좌표";m.startDelay=0;m.rounds=1;m.maxMinutes=0;m.steps.add(s);long start=SystemClock.elapsedRealtime();h.main(()->h.svc.start(m));h.waitFor(()->!h.svc.running,15000,"작은 글자 터치 실패: "+label+" theme"+theme);
++   Macro m=new Macro();m.name="12px 실제 좌표";m.startDelay=0;m.rounds=1;m.steps.add(s);long start=SystemClock.elapsedRealtime();h.main(()->h.svc.start(m));h.waitFor(()->!h.svc.running,15000,"작은 글자 터치 실패: "+label+" theme"+theme);
+    assertEquals(label,1,taps.get());assertEquals("다른 위치 터치",0,wrong.get());assertEquals("동일 화면 반복 캡처 없음",1,captures.get());android.util.Log.i("PXE_SMALL31",label+" theme="+theme+" cycleMs="+(SystemClock.elapsedRealtime()-start));
+   }
+  }
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/StrictRecognition28Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/StrictRecognition28Test.java
+@@ -5,7 +5,7 @@
+  @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->{h.entry.setAllCaps(false);h.entry.setText("어도비");h.entry.setContentDescription("Adobe");h.entry.setOnClickListener(v->taps++);h.svc.controller().minimize();});}
+  @After public void end(){h.end();}
+  void verify(String source)throws Exception{
+-  Macro m=new Macro();m.name="원문 완전 일치";m.startDelay=0;m.gap=0;m.maxMinutes=0;m.rounds=1;Step s=new Step("TEXT_TAP");s.source=source;s.text="Adobe";s.match="CONTAINS";s.ignoreCase=true;s.ignoreSpaces=true;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
++  Macro m=new Macro();m.name="원문 완전 일치";m.startDelay=0;m.gap=0;m.rounds=1;Step s=new Step("TEXT_TAP");s.source=source;s.text="Adobe";s.match="CONTAINS";s.ignoreCase=true;s.ignoreSpaces=true;s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);
+   h.main(()->h.svc.start(m));SystemClock.sleep(2500);assertEquals("한글/접근성 설명을 영문으로 터치하면 안 됨",0,taps);assertTrue(h.svc.running);
+   h.main(()->h.entry.setText("AdobePro"));SystemClock.sleep(2200);assertEquals("붙은 단어 일부를 터치하면 안 됨",0,taps);
+   h.main(()->h.entry.setText("Adobe"));h.waitFor(()->!h.svc.running,12000,"원문 일치 미실행");assertEquals(1,taps);SystemClock.sleep(500);assertEquals(1,taps);
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Sustained26Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/Sustained26Test.java
+@@ -18,13 +18,13 @@
+     volatile int taps;
+     @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->{h.entry.setText("Adobe");h.entry.setOnClickListener(v->taps++);h.svc.controller().minimize();});h.in.waitForIdleSync();}
+     @After public void end(){h.end();}
+-    Macro macro(){Macro m=new Macro();m.name="연속 OCR 검증";m.rounds=15;m.startDelay=0;m.gap=0;m.maxMinutes=0;Step s=new Step("TEXT_TAP");s.source="OCR";s.text="Adobe";s.match="EXACT";s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);return m;}
++    Macro macro(){Macro m=new Macro();m.name="연속 OCR 검증";m.rounds=15;m.startDelay=0;m.gap=0;Step s=new Step("TEXT_TAP");s.source="OCR";s.text="Adobe";s.match="EXACT";s.waitForever=true;s.timeout=0;s.immediate=true;s.after=0;m.steps.add(s);return m;}
+     @Test public void fiveEntryOcrRepeatBackRefreshCyclesKeepSameService()throws Exception{
+         final int[] entries={0},backs={0};final android.widget.Button[] action={null};
+         h.main(()->{LinearLayout body=new LinearLayout(h.a);body.setPadding(40,100,40,100);action[0]=new Button(h.a);action[0].setText("실행 확인");action[0].setOnClickListener(v->taps++);body.addView(action[0],new LinearLayout.LayoutParams(-1,Ui.dp(h.a,80)));h.detail=new AlertDialog.Builder(h.a).setTitle("검사 작업 화면").setView(body).create();h.detail.setOnDismissListener(d->backs[0]++);h.entry.setOnClickListener(v->{entries[0]++;h.detail.show();});});h.in.waitForIdleSync();
+         Rect[] region={null};h.main(()->region[0]=h.bounds(h.entry));int[] size=h.svc.size();
+         Macro m=macro();m.name="창 전환 연속 검증";m.steps.get(0).text="실행 확인";
+-        WatchConfig p=new WatchConfig();p.rule.text="Adobe";p.rule.source="OCR";p.rule.match="EXACT";p.rule.immediate=true;p.rule.left=(region[0].left-2)*100.0/size[0];p.rule.top=(region[0].top-2)*100.0/size[1];p.rule.right=(region[0].right+2)*100.0/size[0];p.rule.bottom=(region[0].bottom+2)*100.0/size[1];p.targetPackage=h.a.getPackageName();p.macroName=m.name;p.startMs=0;p.repetitions=15;p.repeatGapMs=0;p.beforeBackMs=100;p.entryMs=300;p.returnMs=300;p.settleMs=300;p.intervalSeconds=1;p.cooldownMs=1000;p.preventDuplicate=false;p.waitForRefresh=true;p.maxMinutes=0;
++        WatchConfig p=new WatchConfig();p.rule.text="Adobe";p.rule.source="OCR";p.rule.match="EXACT";p.rule.immediate=true;p.rule.left=(region[0].left-2)*100.0/size[0];p.rule.top=(region[0].top-2)*100.0/size[1];p.rule.right=(region[0].right+2)*100.0/size[0];p.rule.bottom=(region[0].bottom+2)*100.0/size[1];p.targetPackage=h.a.getPackageName();p.macroName=m.name;p.startMs=0;p.repetitions=15;p.repeatGapMs=0;p.beforeBackMs=100;p.entryMs=300;p.returnMs=300;p.settleMs=300;p.intervalSeconds=1;p.cooldownMs=1000;p.preventDuplicate=false;p.waitForRefresh=true;
+         MacroService service=h.svc;int process=android.os.Process.myPid();long began=SystemClock.elapsedRealtime();
+         h.main(()->{Store.put(h.a,m);h.svc.startWatch(p);});
+         for(int cycle=1;cycle<=5;cycle++){
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/TargetWords28Test.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/TargetWords28Test.java
+@@ -13,7 +13,7 @@
+     final GuidedFlowTest h=new GuidedFlowTest();final Control28Test controls=new Control28Test();
+     @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->Ui.prefs(h.a).edit().putString("target_words","[]").putString("word_match","EXACT").putBoolean("hud_expanded",false).apply());}
+     @After public void end(){h.end();}
+-    Macro waitMacro(){Macro m=new Macro();m.name="글자 전환 동작";m.startDelay=0;m.maxMinutes=0;Step s=new Step("WAIT");s.duration=100;s.after=0;m.steps.add(s);return m;}
++    Macro waitMacro(){Macro m=new Macro();m.name="글자 전환 동작";m.startDelay=0;Step s=new Step("WAIT");s.duration=100;s.after=0;m.steps.add(s);return m;}
+     @Test public void savedShortcutsDeduplicateDeleteAndDoNotRewriteMacro(){
+         h.main(()->{String before=Store.load(h.a).json().toString();TargetWords.add(h.a," Adobe ");TargetWords.add(h.a,"Adobe");TargetWords.add(h.a,"배");assertEquals(2,TargetWords.items(h.a).size());TargetWords.select(h.a,"Adobe");assertEquals("Adobe",WatchStore.load(h.a).rule.text);assertEquals("Adobe",Ui.prefs(h.a).getString("word",""));assertEquals(before,Store.load(h.a).json().toString());TargetWords.remove(h.a,"배");assertEquals(java.util.Collections.singletonList("Adobe"),TargetWords.items(h.a));});
+     }
+@@ -26,14 +26,14 @@
+         h.waitFor(()->h.svc.watching,4000,"탐지 실행 시작");long old=h.svc.runRevision();h.main(()->TargetWords.select(h.a,"새대상"));assertTrue(h.svc.runRevision()>old);assertFalse(h.svc.paused);assertEquals(19,WatchStore.load(h.a).intervalSeconds);assertEquals(15,WatchStore.load(h.a).repetitions);h.waitFor(()->taps.get()==1,10000,"새 단축키 글자 실제 터치");h.main(()->h.svc.stop());assertEquals(1,taps.get());
+     }
+     @Test public void activeSingleWordIsShownAndShortcutReplacesItWithoutOldTap()throws Exception{
+-        AtomicInteger taps=new AtomicInteger();h.main(()->{h.entry.setText("단일새글자");h.entry.setOnClickListener(v->taps.incrementAndGet());WatchConfig saved=new WatchConfig();saved.rule.text="예전탐지";WatchStore.save(h.a,saved);Macro m=new Macro();m.name="PXE 글자 모드";m.startDelay=0;m.maxMinutes=0;Step word=new Step("TEXT_TAP");word.text="단일이전글자";word.source="ACCESS";word.waitForever=true;word.timeout=0;word.after=0;m.steps.add(word);h.svc.restartWord(m);assertEquals("단일이전글자",TargetWords.current(h.a));});
++        AtomicInteger taps=new AtomicInteger();h.main(()->{h.entry.setText("단일새글자");h.entry.setOnClickListener(v->taps.incrementAndGet());WatchConfig saved=new WatchConfig();saved.rule.text="예전탐지";WatchStore.save(h.a,saved);Macro m=new Macro();m.name="PXE 글자 모드";m.startDelay=0;Step word=new Step("TEXT_TAP");word.text="단일이전글자";word.source="ACCESS";word.waitForever=true;word.timeout=0;word.after=0;m.steps.add(word);h.svc.restartWord(m);assertEquals("단일이전글자",TargetWords.current(h.a));});
+         long before=h.svc.runRevision();h.main(()->TargetWords.select(h.a,"단일새글자"));assertTrue(h.svc.runRevision()>before);h.waitFor(()->taps.get()==1&&!h.svc.running,10000,"단일 글자 교체 터치");SystemClock.sleep(300);assertEquals(1,taps.get());assertEquals("단일새글자",TargetWords.current(h.a));
+     }
+     @Test public void ordinaryMacroWithTheSameNameIsNotRestartedOrRewritten(){
+         h.main(()->{Macro m=waitMacro();m.name="PXE 글자 모드";m.rounds=0;m.gap=0;Store.save(h.a,m);String before=Store.load(h.a).json().toString();h.svc.start(m);long revision=h.svc.runRevision();TargetWords.select(h.a,"보존대상");assertTrue(h.svc.running);assertEquals(revision,h.svc.runRevision());assertEquals(before,Store.load(h.a).json().toString());});
+     }
+     @Test public void missingTextScrollUsesActualSlowHalfDistanceGesture()throws Exception{
+-        long[] down={0},elapsed={0};float[] first={0},travel={0};h.main(()->{((android.view.View)h.entry.getParent()).setOnTouchListener((v,event)->{if(event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN){down[0]=event.getEventTime();first[0]=event.getRawY();}if(event.getActionMasked()==android.view.MotionEvent.ACTION_UP){elapsed[0]=event.getEventTime()-down[0];travel[0]=first[0]-event.getRawY();v.performClick();}return true;});Macro m=new Macro();m.startDelay=0;m.maxMinutes=0;Step word=new Step("TEXT_TAP");word.text="없는글자";word.source="ACCESS";word.timeout=300;word.failure="SCROLL_RETRY";word.retries=1;word.retryDelay=300;word.after=0;m.steps.add(word);h.svc.start(m);});
++        long[] down={0},elapsed={0};float[] first={0},travel={0};h.main(()->{((android.view.View)h.entry.getParent()).setOnTouchListener((v,event)->{if(event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN){down[0]=event.getEventTime();first[0]=event.getRawY();}if(event.getActionMasked()==android.view.MotionEvent.ACTION_UP){elapsed[0]=event.getEventTime()-down[0];travel[0]=first[0]-event.getRawY();v.performClick();}return true;});Macro m=new Macro();m.startDelay=0;Step word=new Step("TEXT_TAP");word.text="없는글자";word.source="ACCESS";word.timeout=300;word.failure="SCROLL_RETRY";word.retries=1;word.retryDelay=300;word.after=0;m.steps.add(word);h.svc.start(m);});
+         h.waitFor(()->elapsed[0]>0&&!h.svc.running,10000,"글자 없음 자동 스크롤");assertTrue("완만한 실제 제스처 "+elapsed[0],elapsed[0]>=700&&elapsed[0]<3000);assertEquals(h.svc.size()[1]*.225,travel[0],30);
+     }
+     @Test public void invalidTargetAndCancelledEditorKeepOldExecution()throws Exception{
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/TextConfirmationTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/TextConfirmationTest.java
+@@ -46,7 +46,7 @@
+     }
+     Field field(String name)throws Exception{Field f=MacroService.class.getDeclaredField(name);f.setAccessible(true);return f;}
+     Step text(){Step s=new Step("TEXT_TAP");s.text="안내 대상";s.match="EXACT";s.source="OCR";s.timeout=6000;s.waitForever=true;s.immediate=false;s.after=0;return s;}
+-    void start(Step step){Macro m=new Macro();m.name="글자 재확인 대기 검사";m.startDelay=0;m.maxMinutes=0;m.steps.add(step);h.main(()->h.svc.start(m));}
++    void start(Step step){Macro m=new Macro();m.name="글자 재확인 대기 검사";m.startDelay=0;m.steps.add(step);h.main(()->h.svc.start(m));}
+     String evidence(){return "캡처="+captures.get()+", OCR="+recognitions.get()+", 터치="+taps.get()+", 실행="+h.svc.running+"\n재확인="+confirmationText.get()+"\n"+h.svc.progressText()+"\n"+h.svc.logText();}
+     void confirmActualMissingFrame(){
+         h.waitFor(()->confirmationText.get()!=null,18000,"두 번째 실제 OCR 결과가 없습니다");
+--- /dev/null
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/UnlimitedRun49Test.java
+@@ -0,0 +1,44 @@
++package kr.yunseok.touchmacro;
++
++import android.os.SystemClock;
++import androidx.test.ext.junit.runners.AndroidJUnit4;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import static org.junit.Assert.*;
++
++@RunWith(AndroidJUnit4.class)
++public class UnlimitedRun49Test {
++    @Test public void importedOneMinuteLimitDoesNotStopWatchOrMacro() throws Exception {
++        GuidedFlowTest h=new GuidedFlowTest();
++        h.boot();
++        try {
++            h.fixture();
++            Macro saved=new Macro();
++            saved.name="이전 실행 시간 설정 확인";
++            saved.startDelay=0;
++            Step wait=new Step("WAIT");
++            wait.duration=90000;
++            saved.steps.add(wait);
++            Macro macro=new Macro(saved.json().put("maxMinutes",1));
++            WatchConfig config=new WatchConfig();
++            config.rule.source="ACCESS";
++            config.rule.text="안내 대상";
++            config.startMs=0;
++            config.tapFound=false;
++            config.targetPackage=h.a.getPackageName();
++            config.macroName=macro.name;
++            WatchConfig watch=new WatchConfig(config.json().put("maxMinutes",1));
++            h.main(()->{Store.put(h.a,macro);h.svc.startWatch(watch);});
++            h.waitFor(()->"매크로 실행".equals(h.svc.watchPhase),10000,"매크로 진입");
++            SystemClock.sleep(62000);
++            assertTrue(h.svc.logText(),h.svc.running);
++            assertEquals("매크로 실행",h.svc.watchPhase);
++            h.main(()->h.svc.togglePause());
++            assertTrue(h.svc.paused);
++            h.main(()->h.svc.togglePause());
++            assertFalse(h.svc.paused);
++            h.main(()->h.svc.stop());
++            h.waitFor(()->!h.svc.running,3000,"직접 정지");
++        } finally {h.end();}
++    }
++}
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/WatchFlowTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/WatchFlowTest.java
+@@ -25,8 +25,8 @@
+             activity.setContentView(box);svc.showControls();svc.controller().minimize();
+         });in.waitForIdleSync();SystemClock.sleep(600);
+         Rect[] region={null},button={null};main(()->{region[0]=bounds(target);button[0]=bounds(action);});int[] size=svc.size();
+-        Macro m=new Macro();m.name="탐지 검증";m.startDelay=0;m.maxMinutes=1;Step tap=new Step("TAP");tap.x=button[0].exactCenterX()*100.0/size[0];tap.y=button[0].exactCenterY()*100.0/size[1];tap.after=200;m.steps.add(tap);
+-        WatchConfig p=new WatchConfig();p.cooldownMs=2000;p.preventDuplicate=false;p.repetitions=1;p.tapFound=false;p.rule.text="감지 대상";p.rule.match="EXACT";p.rule.source="ACCESS";p.rule.left=5;p.rule.right=95;p.rule.top=(region[0].top+10)*100.0/size[1];p.rule.bottom=(region[0].bottom-10)*100.0/size[1];p.intervalSeconds=3;p.waitForRefresh=true;p.settleMs=300;p.returnMs=300;p.maxMinutes=1;
++        Macro m=new Macro();m.name="탐지 검증";m.startDelay=0;Step tap=new Step("TAP");tap.x=button[0].exactCenterX()*100.0/size[0];tap.y=button[0].exactCenterY()*100.0/size[1];tap.after=200;m.steps.add(tap);
++        WatchConfig p=new WatchConfig();p.cooldownMs=2000;p.preventDuplicate=false;p.repetitions=1;p.tapFound=false;p.rule.text="감지 대상";p.rule.match="EXACT";p.rule.source="ACCESS";p.rule.left=5;p.rule.right=95;p.rule.top=(region[0].top+10)*100.0/size[1];p.rule.bottom=(region[0].bottom-10)*100.0/size[1];p.intervalSeconds=3;p.waitForRefresh=true;p.settleMs=300;p.returnMs=300;
+         main(()->Store.save(activity,m));main(()->svc.startWatch(p));SystemClock.sleep(4100);assertEquals("Outside-region accessibility text triggered",0,taps);main(()->svc.stop());
+         // Only the canvas text is inside the region: this proves the OCR path triggers the macro.
+         p.rule.source="OCR";main(()->svc.startWatch(p));waitFor(()->svc.watchCompleted>=1,30000,"No OCR-triggered macro/back cycle");assertEquals(1,taps);assertEquals(1,backs);assertTrue(svc.watching);assertTrue(svc.controller().isCollapsed());
+--- 48차/source/app/src/androidTest/java/kr/yunseok/touchmacro/WatchPresetTest.java
++++ 49차/source/app/src/androidTest/java/kr/yunseok/touchmacro/WatchPresetTest.java
+@@ -47,7 +47,7 @@
+         });in.waitForIdleSync();SystemClock.sleep(500);
+         Rect[] actionRect={null},entryRect={null};main(()->{actionRect[0]=bounds(action);detail.dismiss();});in.waitForIdleSync();main(()->entryRect[0]=bounds(entry));
+         main(()->detail.setOnDismissListener(d->{backs++;if(backs==1)firstBack=SystemClock.elapsedRealtime();}));
+-        int[] size=svc.size();Macro m=new Macro();m.name="15회 검증 매크로";m.rounds=15;m.startAt=2;m.startDelay=0;m.gap=0;m.maxMinutes=1;
++        int[] size=svc.size();Macro m=new Macro();m.name="15회 검증 매크로";m.rounds=15;m.startAt=2;m.startDelay=0;m.gap=0;
+         Step wait=new Step("WAIT");wait.duration=1;wait.after=0;m.steps.add(wait);
+         Step tap=new Step("TAP");tap.x=actionRect[0].exactCenterX()*100/size[0];tap.y=actionRect[0].exactCenterY()*100/size[1];tap.duration=70;tap.after=30;m.steps.add(tap);
+         WatchConfig p=new WatchConfig();p.cooldownMs=10000;p.preventDuplicate=false;p.repeatGapMs=0;p.rule.text="예약 가능";p.rule.source="ACCESS";p.rule.match="EXACT";p.rule.left=(entryRect[0].left-2)*100.0/size[0];p.rule.top=(entryRect[0].top-2)*100.0/size[1];p.rule.right=(entryRect[0].right+2)*100.0/size[0];p.rule.bottom=(entryRect[0].bottom+2)*100.0/size[1];p.macroName=m.name;p.entryMs=300;p.settleMs=300;p.returnMs=300;
 --- 48차/source/app/src/main/java/kr/yunseok/touchmacro/ExecutionMetrics.java
 +++ 49차/source/app/src/main/java/kr/yunseok/touchmacro/ExecutionMetrics.java
 @@ -1,26 +1,51 @@
@@ -89,9 +775,80 @@
 +        Snapshot(long stepMs,int steps,long ocrMs,int ocrCount,long captureMs,long configuredMs){this.stepMs=stepMs;this.steps=steps;this.ocrMs=ocrMs;this.ocrCount=ocrCount;this.captureMs=captureMs;this.configuredMs=configuredMs;}
 +    }
 +}
+--- 48차/source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java
++++ 49차/source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java
+@@ -249,7 +249,7 @@
+   WatchConfig watch=WatchStore.load(owner);watch.rule.text=text;watch.validate();
+   Step step=wordStep(owner);step.text=text;step.failure=back?"BACK_RETRY":"STOP";
+   if(mode==2){readyEdit();Macro macro=Store.load(owner);step.validate(macro.steps.size()+1);macro.steps.add(step);macro.validate();Store.save(owner,macro);refresh();owner.log("글자 동작 추가됨");}
+-  else{if(mode==1){step.type="TEXT_CHECK";step.failure="STOP";}Macro macro=new Macro();macro.name="PXE 글자 모드";macro.startDelay=600;macro.maxMinutes=3;macro.steps.add(step);macro.validate();owner.restartWord(macro);}
++  else{if(mode==1){step.type="TEXT_CHECK";step.failure="STOP";}Macro macro=new Macro();macro.name="PXE 글자 모드";macro.startDelay=600;macro.steps.add(step);macro.validate();owner.restartWord(macro);}
+   if(!Ui.prefs(owner).edit().putString("word",text).putString("watch_config",watch.json().toString()).putBoolean("word_back",back).commit())throw new IllegalStateException("찾을 글자를 저장하지 못했습니다");
+  }
+  public static Step wordStep(Context c){Step s=new Step("TEXT_TAP");s.text=Ui.prefs(c).getString("word","확인");s.source=Ui.prefs(c).getString("word_source","AUTO");s.match="CONTAINS";s.ignoreSpaces=true;s.ignoreCase=true;s.failure=Ui.prefs(c).getBoolean("word_back",true)?"BACK_RETRY":"STOP";s.timeout=Ui.prefs(c).getInt("word_timeout",2000);s.retries=3;s.retryDelay=1000;return s;}
+--- 48차/source/app/src/main/java/kr/yunseok/touchmacro/Macro.java
++++ 49차/source/app/src/main/java/kr/yunseok/touchmacro/Macro.java
+@@ -1,31 +1,26 @@
+-package kr.yunseok.touchmacro;
+-import org.json.*;
+-import java.util.ArrayList;
+-public final class Macro {
+-    public String name="내 매크로";
+-    public int startAt=1;
+-    public int rounds=1, gap=1000, startDelay=3000, maxMinutes=30;
+-    public boolean adaptiveWait=false;
+-    public ArrayList<Step> steps=new ArrayList<>();
+-    public Macro(){}
+-    public Macro(JSONObject o) {
+-        if(o.optInt("schema",1)!=1)throw new IllegalArgumentException("지원하지 않는 파일 버전");
+-        startAt=o.optInt("startAt",1);name=o.optString("name","내 매크로");rounds=o.optInt("rounds",1);gap=o.optInt("gap",1000);startDelay=o.optInt("startDelay",3000);maxMinutes=o.optInt("maxMinutes",30);adaptiveWait=o.optBoolean("adaptiveWait",false);
+-        JSONArray a=o.optJSONArray("steps");if(a==null||a.length()>500)throw new IllegalArgumentException("동작 목록은 최대 500개입니다");
+-        for(int i=0;i<a.length();i++) steps.add(new Step(a.optJSONObject(i)==null?new JSONObject():a.optJSONObject(i)));
+-    }
+-    public JSONObject json() {
+-        JSONObject o=new JSONObject();JSONArray a=new JSONArray();for(Step s:steps)a.put(s.json());
+-        try {o.put("startAt",startAt).put("schema",1).put("name",name).put("rounds",rounds).put("gap",gap).put("startDelay",startDelay).put("maxMinutes",maxMinutes).put("adaptiveWait",adaptiveWait).put("steps",a);}catch(Exception e){throw new IllegalStateException(e);}return o;
+-    }
+-    public long watchDeadline(long now,long overall){
+-        boolean continuous=false;for(Step s:steps)if(s.enabled&&s.canWaitForever()&&s.waitForever)continuous=true;
+-        if(maxMinutes==0&&continuous)return overall;
+-        long limit=now+(maxMinutes==0?30:maxMinutes)*60000L;return overall==0?limit:Math.min(overall,limit);
+-    }
+-    public void validate(){
+-        if(steps.isEmpty()||steps.size()>500)throw new IllegalArgumentException("동작을 1~500개 추가하세요");
+-        if(rounds<0||rounds>100000||gap<0||gap>600000||startDelay<0||startDelay>600000||maxMinutes<0||maxMinutes>1440)throw new IllegalArgumentException("실행 설정의 범위를 확인하세요");
+-        if(startAt<1||startAt>steps.size())throw new IllegalArgumentException("시작 동작 번호가 없습니다");for(Step s:steps)if(s.enabled)s.validate(steps.size());
+-    }
+-}
++package kr.yunseok.touchmacro;
++import org.json.*;
++import java.util.ArrayList;
++public final class Macro {
++    public String name="내 매크로";
++    public int startAt=1;
++    public int rounds=1, gap=1000, startDelay=3000;
++    public boolean adaptiveWait=false;
++    public ArrayList<Step> steps=new ArrayList<>();
++    public Macro(){}
++    public Macro(JSONObject o) {
++        if(o.optInt("schema",1)!=1)throw new IllegalArgumentException("지원하지 않는 파일 버전");
++        startAt=o.optInt("startAt",1);name=o.optString("name","내 매크로");rounds=o.optInt("rounds",1);gap=o.optInt("gap",1000);startDelay=o.optInt("startDelay",3000);adaptiveWait=o.optBoolean("adaptiveWait",false);
++        JSONArray a=o.optJSONArray("steps");if(a==null||a.length()>500)throw new IllegalArgumentException("동작 목록은 최대 500개입니다");
++        for(int i=0;i<a.length();i++) steps.add(new Step(a.optJSONObject(i)==null?new JSONObject():a.optJSONObject(i)));
++    }
++    public JSONObject json() {
++        JSONObject o=new JSONObject();JSONArray a=new JSONArray();for(Step s:steps)a.put(s.json());
++        try {o.put("startAt",startAt).put("schema",1).put("name",name).put("rounds",rounds).put("gap",gap).put("startDelay",startDelay).put("maxMinutes",0).put("adaptiveWait",adaptiveWait).put("steps",a);}catch(Exception e){throw new IllegalStateException(e);}return o;
++    }
++    public void validate(){
++        if(steps.isEmpty()||steps.size()>500)throw new IllegalArgumentException("동작을 1~500개 추가하세요");
++        if(rounds<0||rounds>100000||gap<0||gap>600000||startDelay<0||startDelay>600000)throw new IllegalArgumentException("실행 설정의 범위를 확인하세요");
++        if(startAt<1||startAt>steps.size())throw new IllegalArgumentException("시작 동작 번호가 없습니다");for(Step s:steps)if(s.enabled)s.validate(steps.size());
++    }
++}
 --- 48차/source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java
 +++ 49차/source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java
-@@ -1,912 +1,930 @@
+@@ -1,912 +1,926 @@
 -package kr.yunseok.touchmacro;
 -import android.accessibilityservice.*;
 -import android.app.*;
@@ -1061,7 +1818,7 @@
 +    private volatile ExecutionMetrics executionMetrics=new ExecutionMetrics();
 +    private final ArrayDeque<String> logs=new ArrayDeque<>();
 +    private volatile TextRecognizer recognizer;private volatile OcrInput lastOcrInput;
-+    private int initialW,initialH;private long deadline;
++    private int initialW,initialH;
 +    private volatile boolean destroyed=false,connected=false;private boolean logUpdateQueued=false;
 +    private ErrorJournal errorJournal;
 +    private void notification(){if(controller!=null)controller.show();}
@@ -1240,7 +1997,7 @@
 +    public void pickPoint(){ui.post(()->controller.beginPoint());}
 +    public int[] size(){android.util.DisplayMetrics m=new android.util.DisplayMetrics();wm.getDefaultDisplay().getRealMetrics(m);return new int[]{m.widthPixels,m.heightPixels};}
 +    public synchronized void togglePause(){if(!running)return;paused=!paused;if(paused)pauseStartedAt=SystemClock.elapsedRealtime();else if(pauseStartedAt>0){long duration=SystemClock.elapsedRealtime()-pauseStartedAt;pausedTotalMs+=duration;if(watching)watchNextRefresh+=duration;pauseStartedAt=0;}pauseRevision.incrementAndGet();log(paused?"일시정지":"계속 실행");}
-+    public String clockText(){if(watching&&!watchPhase.equals("매크로 실행")){long seconds=Math.max(0,(watchNextRefresh-SystemClock.elapsedRealtime()+999)/1000);return "탐지 "+watchCompleted+"회 · "+watchPhase+" · 새로고침 "+seconds+"초";}if(!running)return Store.load(this).steps.size()+"개 동작 · "+(controller!=null&&controller.recording?"녹화 중":"준비");long elapsed=Math.max(0,SystemClock.elapsedRealtime()-startedAt)/1000;String time=String.format(Locale.KOREA,"%02d:%02d:%02d",elapsed/3600,elapsed/60%60,elapsed%60);if(deadline>0){long rem=Math.max(0,deadline-SystemClock.elapsedRealtime())/1000;return time+" · 남은 "+String.format(Locale.KOREA,"%02d:%02d",rem/60,rem%60);}return time;}
++    public String clockText(){if(watching&&!watchPhase.equals("매크로 실행")){long seconds=Math.max(0,(watchNextRefresh-SystemClock.elapsedRealtime()+999)/1000);return "탐지 "+watchCompleted+"회 · "+watchPhase+" · 새로고침 "+seconds+"초";}if(!running)return Store.load(this).steps.size()+"개 동작 · "+(controller!=null&&controller.recording?"녹화 중":"준비");long elapsed=Math.max(0,SystemClock.elapsedRealtime()-startedAt)/1000;String time=String.format(Locale.KOREA,"%02d:%02d:%02d",elapsed/3600,elapsed/60%60,elapsed%60);return time;}
 +    public void replayRecorded(Step step,Runnable complete){
 +        try{GestureDescription g=description(GesturePaths.forStep(step),size()[0],size()[1],0);if(!dispatchGesture(g,new GestureResultCallback(){@Override public void onCompleted(GestureDescription d){complete.run();}@Override public void onCancelled(GestureDescription d){log("녹화 제스처 재생 취소");complete.run();}},ui)){log("녹화 제스처 재생 불가");complete.run();}}catch(Exception e){log("재생 실패 · "+e.getMessage());complete.run();}
 +    }
@@ -1290,7 +2047,6 @@
 +    public synchronized void stop(){generation.incrementAndGet();if(running)finishStats();running=false;paused=false;watching=false;watchPhase="";clearNotification();log("정지");}
 +    private void check(long token)throws Exception {
 +        if(token!=generation.get()||!connectionActive())throw new CancellationException();
-+        if(deadline>0&&SystemClock.elapsedRealtime()>deadline)throw new IllegalStateException("최대 실행 시간에 도달했습니다");
 +        if(!((PowerManager)getSystemService(POWER_SERVICE)).isInteractive())throw new IllegalStateException("화면이 꺼져 실행을 중단했습니다");
 +        if(((KeyguardManager)getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked())throw new IllegalStateException("잠금 화면에서는 실행할 수 없습니다");
 +        int[] s=size();if(initialW>0&&(initialW!=s[0]||initialH!=s[1]))throw new IllegalStateException("화면 방향이 바뀌었습니다. 같은 방향에서 다시 실행하세요");
@@ -1334,8 +2090,8 @@
 +    @SuppressWarnings("deprecation") private void run(Macro m,long token){
 +        PowerManager.WakeLock lock=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(Ui.prefs(this).getBoolean("keep_screen",true)?PowerManager.SCREEN_DIM_WAKE_LOCK:PowerManager.PARTIAL_WAKE_LOCK,"PXE:run");
 +        try{
-+            if(!resetStats(token))return;hudRound=0;hudTotal=m.rounds;int[] sz=size();initialW=sz[0];initialH=sz[1];watchCompleted=0;deadline=m.maxMinutes==0?0:SystemClock.elapsedRealtime()+m.maxMinutes*60000L;
-+            lock.acquire(m.maxMinutes==0?24*60*60000L:m.maxMinutes*60000L+10000);
++            if(!resetStats(token))return;hudRound=0;hudTotal=m.rounds;int[] sz=size();initialW=sz[0];initialH=sz[1];watchCompleted=0;
++            lock.acquire();
 +            prepareDetectionWidgets(m,null,token);
 +            liveAction="시작 대기";log("시작까지 "+Times.label(m.startDelay));configuredSleep(m.startDelay,token);
 +            runSequence(m,token);
@@ -1404,11 +2160,9 @@
 +    }
 +    @SuppressWarnings("deprecation") private void runWatch(WatchConfig p,Macro m,long token){
 +        PowerManager.WakeLock lock=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(Ui.prefs(this).getBoolean("keep_screen",true)?PowerManager.SCREEN_DIM_WAKE_LOCK:PowerManager.PARTIAL_WAKE_LOCK,"PXE:watch");
-+        long overall=0;
 +        try{
 +            if(!resetStats(token))return;hudRound=0;hudTotal=m.rounds;int[] sz=size();initialW=sz[0];initialH=sz[1];
-+            overall=p.maxMinutes==0?0:startedAt+p.maxMinutes*60000L;deadline=overall;
-+            lock.acquire(p.maxMinutes==0?24*60*60000L:p.maxMinutes*60000L+10000);
++            lock.acquire();
 +            prepareDetectionWidgets(m,p,token);
 +            log("탐지 시작까지 "+Times.label(p.startMs)+" · 원하는 앱으로 이동하세요");sleep(p.startMs,token);
 +            watchNextRefresh=SystemClock.elapsedRealtime()+p.intervalSeconds*1000L;
@@ -1457,7 +2211,6 @@
 +                        if(hit!=null){
 +                            for(WatchGate gate:gates)gate.interruptAbsence();
 +                            lastRecognizedAt=System.currentTimeMillis();hudRound=0;currentPriority=selected/wordsPerArea+1;cycleStartedAt=SystemClock.elapsedRealtime();executionMetrics.beginCycle(activeTime());watchPhase="매크로 실행";liveAction="글자 터치 · 들어가기";log((selected/wordsPerArea+1)+"순위에서 발견 · "+areaConfigs[selected].rule.text+" → "+m.name+" "+p.repetitions+"회");
-+                            deadline=m.watchDeadline(SystemClock.elapsedRealtime(),overall);
 +                            String entryTarget="";
 +                            if(p.tapFound){
 +                                Step first=nextEnabled(m,m.startAt-2);
@@ -1481,14 +2234,14 @@
 +                            }
 +                            configuredSleep(m.startDelay,token);runSequence(m,token,entryTarget,p.targetPackage);
 +                            lastAction="매크로 "+p.repetitions+"회 완료";liveAction="전체 반복 완료 → 뒤로가기 대기";sleep(p.beforeBackMs,token);
-+                            ready(token);deadline=overall;watchPhase="뒤로가기";log("매크로 완료 · 탐지 화면으로 뒤로가기");
++                            ready(token);watchPhase="뒤로가기";log("매크로 완료 · 탐지 화면으로 뒤로가기");
 +                            for(int i=0;i<p.backCount;i++){global(GLOBAL_ACTION_BACK,token);lastAction="뒤로가기 "+(i+1)+"/"+p.backCount+"회 완료";watchPhase="뒤로가기 완료 · 목록 대기";sleep(p.returnMs,token);}
 +                            executionMetrics.endCycle(activeTime());lastCycleMs=SystemClock.elapsedRealtime()-cycleStartedAt;cycleStartedAt=0;currentPriority=0;
 +                            boolean waitRefresh=p.waitForRefresh||p.preventDuplicate;watchCompleted++;armed=!waitRefresh;if(waitRefresh)watchNextRefresh=SystemClock.elapsedRealtime()+p.cooldownMs;
 +                            watchPhase=waitRefresh?"완료 후 쉬는 중":"글자 찾는 중";log("탐지 "+watchCompleted+"회 완료 · 한 바퀴 "+String.format(Locale.KOREA,"%.1f초",lastCycleMs/1000.0)+" · "+(waitRefresh?"다음 새로고침 대기":"바로 다시 탐지"));
 +                        }
 +                    }
-+                    }catch(StaleCapture|TargetChanged|GestureInterrupted e){deadline=overall;cycleStartedAt=0;currentPriority=0;watchPhase="글자 찾는 중";liveAction="대상 화면 다시 확인";for(WatchGate gate:gates)gate.interruptAbsence();if(e instanceof GestureInterrupted)sleep(150,token);continue;}
++                    }catch(StaleCapture|TargetChanged|GestureInterrupted e){cycleStartedAt=0;currentPriority=0;watchPhase="글자 찾는 중";liveAction="대상 화면 다시 확인";for(WatchGate gate:gates)gate.interruptAbsence();if(e instanceof GestureInterrupted)sleep(150,token);continue;}
 +                }
 +                long remaining=Math.max(1,watchNextRefresh-SystemClock.elapsedRealtime());
 +                sleep(Math.min(armed?100:2000,remaining),token);
@@ -2495,7 +3248,7 @@
 +
 +        LinearLayout extras=fold(page,"미리보기와 추가 설정");
 +        detailTiming=text(extras,"",12,muted);detailPerformance=text(extras,"",12,muted);
-+        quiet(extras,p.anyText?"첫 글자 인식 미리보기":"인식 미리보기",()->{if(!service())return;try{Step step=new Step(p.rule.json());step.type="TEXT_CHECK";step.timeout=0;step.failure="STOP";Macro preview=new Macro();preview.name="탐지 영역 미리보기";preview.startDelay=3000;preview.maxMinutes=1;preview.steps.add(step);MacroService.get().restart(preview);moveTaskToBack(true);}catch(Exception e){toast(e.getMessage());}});
++        quiet(extras,p.anyText?"첫 글자 인식 미리보기":"인식 미리보기",()->{if(!service())return;try{Step step=new Step(p.rule.json());step.type="TEXT_CHECK";step.timeout=0;step.failure="STOP";Macro preview=new Macro();preview.name="탐지 영역 미리보기";preview.startDelay=3000;preview.steps.add(step);MacroService.get().restart(preview);moveTaskToBack(true);}catch(Exception e){toast(e.getMessage());}});
 +        quiet(extras,"처음부터 다시 설정",()->{SetupFlow.begin(this);render();});
 +        if(p.preventDuplicate)text(extras,"사라짐 확인 켜짐 · 글자가 사라진 뒤 다시 실행합니다.",12,muted);
 +        text(extras,MacroService.get()==null?"접근성을 연결하면 실행할 수 있습니다.":"접근성 연결됨 · 다른 앱에서 단축창으로 제어할 수 있습니다.",12,muted);
@@ -2544,13 +3297,13 @@
 +        EditText rearm=timeField(advanced,"글자 사라짐 확인 시간 · 초, 최소 1",p.rearmMs);
 +        Spinner match=spinner(advanced,"글자 비교",new String[]{"입력 글자 포함 · 공백/대소문자 무시"},0);
 +        EditText left=field(advanced,"영역 왼쪽 %",Double.toString(p.rule.left),true),top=field(advanced,"영역 위 %",Double.toString(p.rule.top),true),right=field(advanced,"영역 오른쪽 %",Double.toString(p.rule.right),true),bottom=field(advanced,"영역 아래 %",Double.toString(p.rule.bottom),true);
-+        EditText count=field(advanced,"뒤로가기 횟수",Integer.toString(p.backCount),true),limit=field(advanced,"전체 제한 · 분, 0은 제한 없음",Integer.toString(p.maxMinutes),true);
-+        text(advanced,"저장한 매크로를 첫 동작부터 지정 횟수만큼 실행합니다. 각 동작의 개별 반복은 그대로 적용됩니다. 매크로 실행 제한이 없으면 한 번 들어가서 최대 30분까지 실행합니다.",12,muted);
++        EditText count=field(advanced,"뒤로가기 횟수",Integer.toString(p.backCount),true);
++        text(advanced,"저장한 매크로를 첫 동작부터 지정 횟수만큼 실행합니다. 각 동작의 개별 반복은 그대로 적용됩니다.",12,muted);
 +        AlertDialog d=new AlertDialog.Builder(this).setIcon(R.drawable.ic_macro).setTitle("탐지 설정").setView(wrap(f)).setPositiveButton("저장",null).setNegativeButton("취소",null).create();
 +        d.setOnShowListener(v->{styleDialog(d);d.getButton(-1).setOnClickListener(b->{try{
 +            p.anyText=any.isChecked();p.setTargetInput(word.getText().toString());p.macroName=keys.get(macroChoice.getSelectedItemPosition());p.repetitions=number(repetitions);p.intervalSeconds=number(seconds);p.direction=direction.getSelectedItemPosition()==0?"PULL_DOWN":"SCROLL_DOWN";
 +            p.rule.source=new String[]{"AUTO","ACCESS","OCR"}[source.getSelectedItemPosition()];p.rule.match="CONTAINS";p.rule.ignoreSpaces=true;p.rule.ignoreCase=true;p.rule.immediate=immediateEntry.isChecked();
-+            p.rule.left=decimal(left);p.rule.top=decimal(top);p.rule.right=decimal(right);p.rule.bottom=decimal(bottom);p.backCount=number(count);p.entryMs=timeValue(entry);p.settleMs=timeValue(settle);p.returnMs=timeValue(backWait);p.maxMinutes=number(limit);p.tapFound=tap.isChecked();p.waitForRefresh=waitRefresh.isChecked();
++            p.rule.left=decimal(left);p.rule.top=decimal(top);p.rule.right=decimal(right);p.rule.bottom=decimal(bottom);p.backCount=number(count);p.entryMs=timeValue(entry);p.settleMs=timeValue(settle);p.returnMs=timeValue(backWait);p.tapFound=tap.isChecked();p.waitForRefresh=waitRefresh.isChecked();
 +            p.preventDuplicate=duplicate.isChecked();p.startMs=timeValue(startWait);p.repeatGapMs=timeValue(repeatGap);p.beforeBackMs=timeValue(beforeBack);p.rearmMs=timeValue(rearm);p.cooldownMs=timeValue(cooldown);
 +            WatchStore.save(this,p);d.dismiss();render();
 +        }catch(Exception e){toast(e instanceof NumberFormatException?"숫자를 정확히 입력하세요":e.getMessage());}});});d.show();
@@ -2585,7 +3338,7 @@
 +    private void themeChoice(){show(new AlertDialog.Builder(this).setTitle("라이트 / 다크").setSingleChoiceItems(new String[]{"기기 설정 따르기","라이트","다크"},Ui.prefs(this).getInt("theme",0),(d,w)->{if(!Ui.prefs(this).edit().putInt("theme",w).commit()){toast("테마 저장에 실패했습니다");return;}save();d.dismiss();refreshFloating();recreate();}).setNegativeButton("취소",null),null);}
 +    private void slider(LinearLayout box,String label,int min,int max,String key,int def){TextView value=text(box,label+" · "+Ui.prefs(this).getInt(key,def),12,muted);SeekBar bar=new SeekBar(this);bar.setMax(max-min);bar.setProgress(Ui.prefs(this).getInt(key,def)-min);box.addView(bar);bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){refreshFloating();}public void onProgressChanged(SeekBar s,int n,boolean user){if(user){Ui.prefs(MainActivity.this).edit().putInt(key,n+min).apply();value.setText(getString(R.string.nex_slider,label,n+min));}}});}
 +    private void record(){if(service()){save();if(MacroService.get().running){toast("먼저 실행을 정지하세요");return;}moveTaskToBack(true);MacroService.get().controller().beginRecording(false,-1);}}
-+    private void quickWord(boolean preview){if(!service())return;try{Step s=FloatingController.wordStep(this);if(preview){s.type="TEXT_CHECK";s.failure="STOP";}Macro m=new Macro();m.name="PXE 글자 모드";m.startDelay=3000;m.maxMinutes=3;m.steps.add(s);m.validate();MacroService.get().restartWord(m);moveTaskToBack(true);}catch(Exception e){toast(e.getMessage());}}
++    private void quickWord(boolean preview){if(!service())return;try{Step s=FloatingController.wordStep(this);if(preview){s.type="TEXT_CHECK";s.failure="STOP";}Macro m=new Macro();m.name="PXE 글자 모드";m.startDelay=3000;m.steps.add(s);m.validate();MacroService.get().restartWord(m);moveTaskToBack(true);}catch(Exception e){toast(e.getMessage());}}
 +    private void refreshList(){
 +        list.removeAllViews();if(macro.steps.isEmpty()){space(list,16);text(list,"동작을 추가하거나 화면을 녹화하세요.",14,muted);return;}
 +        for(int i=0;i<macro.steps.size();i++){
@@ -2688,10 +3441,10 @@
 +        LinearLayout f=form();text(f,"실행 설정",21,ink);
 +        CheckBox adaptive=check(f,"다음 글자에 맞춰 진행",macro.adaptiveWait);
 +        text(f,"연속 글자 터치 뒤, 다음 글자가 새로 나타나면 완료 후 대기를 줄입니다. 이미 보이는 글자·수동 대기·반복 간격·무작위 대기는 유지합니다. 바로 다음 글자 터치가 같은 위치를 가리키면 사라졌다 다시 나타나야 진행합니다.",12,muted);
-+        EditText rounds=field(f,"전체 반복 횟수 · 0 = 무한",Integer.toString(macro.rounds),true),gap=timeField(f,"전체 반복 사이 대기 · 초",macro.gap),start=timeField(f,"시작 전 대기 · 초",macro.startDelay),max=field(f,"최대 실행 시간 분 · 0 = 제한 없음",Integer.toString(macro.maxMinutes),true);
++        EditText rounds=field(f,"전체 반복 횟수 · 0 = 무한",Integer.toString(macro.rounds),true),gap=timeField(f,"전체 반복 사이 대기 · 초",macro.gap),start=timeField(f,"시작 전 대기 · 초",macro.startDelay);
 +        EditText startAt=field(f,"시작할 동작 번호",Integer.toString(macro.startAt),true);
 +        text(f,"화면이 꺼지거나 방향이 바뀌면 중단됩니다. 긴 실행은 화면 자동 꺼짐 시간을 직접 조정하세요.",12,muted);
-+        AlertDialog d=new AlertDialog.Builder(this).setView(wrap(f)).setPositiveButton("적용",null).setNegativeButton("취소",null).create();d.setOnShowListener(v->{styleDialog(d);d.getButton(-1).setOnClickListener(b->{try{int r=number(rounds),g=timeValue(gap),st=timeValue(start),mx=number(max);if(r<0||r>100000||g<0||g>600000||st<0||st>600000||mx<0||mx>1440)throw new IllegalArgumentException("범위를 확인하세요");int at=number(startAt);if(at<1||at>Math.max(1,macro.steps.size()))throw new IllegalArgumentException("시작 번호를 확인하세요");macro.startAt=at;macro.rounds=r;macro.gap=g;macro.startDelay=st;macro.maxMinutes=mx;macro.adaptiveWait=adaptive.isChecked();save();render();d.dismiss();}catch(Exception e){toast("숫자 범위를 확인하세요");}});});d.show();
++        AlertDialog d=new AlertDialog.Builder(this).setView(wrap(f)).setPositiveButton("적용",null).setNegativeButton("취소",null).create();d.setOnShowListener(v->{styleDialog(d);d.getButton(-1).setOnClickListener(b->{try{int r=number(rounds),g=timeValue(gap),st=timeValue(start);if(r<0||r>100000||g<0||g>600000||st<0||st>600000)throw new IllegalArgumentException("범위를 확인하세요");int at=number(startAt);if(at<1||at>Math.max(1,macro.steps.size()))throw new IllegalArgumentException("시작 번호를 확인하세요");macro.startAt=at;macro.rounds=r;macro.gap=g;macro.startDelay=st;macro.adaptiveWait=adaptive.isChecked();save();render();d.dismiss();}catch(Exception e){toast("숫자 범위를 확인하세요");}});});d.show();
 +    }
 +    private void namedSave(){
 +        LinearLayout f=form();EditText name=field(f,"매크로 이름",macro.name,false);AlertDialog d=new AlertDialog.Builder(this).setTitle("이름으로 저장").setView(f).setPositiveButton("저장",null).setNegativeButton("취소",null).create();d.setOnShowListener(v->{styleDialog(d);d.getButton(-1).setOnClickListener(b->{String value=name.getText().toString().trim();if(value.isEmpty()||value.length()>80){toast("이름은 1~80자입니다");return;}if(Store.library(this).containsKey(value)&&!value.equals(macro.name)){show(new AlertDialog.Builder(this).setMessage("같은 이름이 있습니다. 덮어쓸까요?").setPositiveButton("덮어쓰기",(a,w)->{macro.name=value;Store.put(this,macro);render();d.dismiss();}).setNegativeButton("취소",null),null);}else{macro.name=value;Store.put(this,macro);render();d.dismiss();}});});d.show();
@@ -2727,7 +3480,7 @@
 +      text(f,"곡선·멀티터치 녹화",18,blue);text(f,"매크로 탭의 ‘녹화’ 또는 컨트롤 더보기의 ‘녹화’를 누릅니다. 손가락으로 탭, 곡선 스와이프, 두 손가락 확대·축소를 그리세요. 손을 떼면 원래 앱에 같은 제스처를 재생한 뒤 다음 동작을 녹화합니다. ‘녹화 끝내기’로 저장합니다. 녹화 영역에서는 제스처가 손을 뗀 뒤 전달됩니다. 동시 경로는 최대 20개, 한 제스처는 최대 59초입니다.",14,ink);
 +      text(f,"다른 앱 위에서 편집",18,blue);text(f,"PXE 아이콘을 누르면 바로 접고 펼칩니다. 끌면 이동하고 길게 누르면 정지합니다. 더보기에서 탐지 시작과 영역 지정, 녹화와 동작 편집을 선택합니다. 번호 점을 끌면 터치 위치가 수정됩니다. 모양은 설정 탭에서 크기·불투명도·라이트/다크를 조절하세요.",14,ink);
 +      text(f,"글자가 없을 때",18,blue);text(f,"글자 동작을 편집하면 정지, 건너뛰기, 뒤로가기 후 재검색, 같은 화면 재확인, 스크롤 재검색을 선택할 수 있습니다. 최대 횟수 후에도 못 찾으면 중단합니다. 검색 영역과 터치 보정도 지정할 수 있습니다. 캡처·OCR 오류는 글자 없음으로 처리하지 않습니다.",14,ink);
-+      text(f,"실행과 데이터",18,blue);text(f,"실행 중에는 알림의 정지 버튼도 사용할 수 있습니다. 설정의 ‘화면 켜짐 유지’는 실행 동안만 적용됩니다. 잠금 화면·화면 회전·최대 실행 시간 도달 시 중단합니다. 이미 전달된 긴 제스처는 정지 후 잠깐 마무리될 수 있습니다. 이름별 저장과 JSON 파일로 백업하세요. 앱을 삭제하면 앱 안의 저장본은 사라집니다.",13,muted);
++      text(f,"실행과 데이터",18,blue);text(f,"실행 중에는 알림의 정지 버튼도 사용할 수 있습니다. 설정의 ‘화면 켜짐 유지’는 실행 동안만 적용됩니다. 잠금 화면이나 화면 회전 시 중단합니다. 이미 전달된 긴 제스처는 정지 후 잠깐 마무리될 수 있습니다. 이름별 저장과 JSON 파일로 백업하세요. 앱을 삭제하면 앱 안의 저장본은 사라집니다.",13,muted);
 +      text(f,"한글 OCR은 기기 안에서 동작합니다. 보안 화면은 캡처가 막힐 수 있고, 폰트·화질에 따라 오인식할 수 있으므로 인식 테스트와 미리보기로 확인하세요. 문자 입력은 접근성 입력을 지원하는 입력 칸에서 가능합니다.",13,muted);show(new AlertDialog.Builder(this).setView(wrap(f)).setPositiveButton("닫기",null),null);
 +    }
 +    private void testScreen(){
@@ -2743,7 +3496,7 @@
 +}
 --- 48차/source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java
 +++ 49차/source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java
-@@ -11,7 +11,9 @@
+@@ -11,12 +11,14 @@
      private final WindowManager wm;
      private LinearLayout view,details,shortcuts;
      private ScrollView detailScroll;
@@ -2754,6 +3507,12 @@
      private ImageButton expand, play, pause, stop;
      private Button target;
      private WindowManager.LayoutParams params;
+     private boolean expanded,gesturePassThrough;
+-    private boolean darkTheme;
++    private boolean darkTheme, runningLayout;
+     private String shortcutState="",watchState="",wordState="",activeState="";
+     private int screenWidth,screenHeight;
+     public RunHud(MacroService owner){this.owner=owner;wm=(WindowManager)owner.getSystemService(Context.WINDOW_SERVICE);}
 @@ -26,9 +28,9 @@
      }
      private void build(boolean visible){
@@ -2766,7 +3525,22 @@
          indicator.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
          header.addView(indicator,new LinearLayout.LayoutParams(dp(16),-1));drag(indicator);
          counter=new TextView(c);counter.setTextSize(13);counter.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP);counter.setTextColor(Ui.ink(c));counter.setGravity(Gravity.CENTER);counter.setSingleLine(true);counter.setPadding(0,0,0,0);header.addView(counter,new LinearLayout.LayoutParams(0,-1,1.25f));drag(counter);
-@@ -46,8 +48,9 @@
+@@ -41,13 +43,23 @@
+         expand=headerButton(c,header,R.drawable.pxe_dropdown,"진행 상세 펼치기");
+         expand.setOnClickListener(v->setExpanded(!expanded));
+         // 가로 화면과 큰 글꼴에서도 상세가 창 밖으로 밀려나지 않게 스크롤 높이를 제한합니다.
+-        detailScroll=new ScrollView(c){@Override protected void onMeasure(int widthSpec,int heightSpec){int limit=Math.max(dp(48),owner.size()[1]-dp(140));super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(limit,View.MeasureSpec.AT_MOST));}};
++        runningLayout=owner.running;
++        detailScroll=new ScrollView(c){
++            @Override protected void onMeasure(int widthSpec,int heightSpec){
++                int screenHeight=owner.size()[1];
++                // Keep the control strip visible and let only the details scroll.
++                int limit=runningLayout ? screenHeight/3-dp(44) : screenHeight-dp(140);
++                super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(
++                        Math.max(dp(48),limit),View.MeasureSpec.AT_MOST));
++            }
++        };
+         detailScroll.setFillViewport(false);view.addView(detailScroll,new LinearLayout.LayoutParams(-1,-2));
          details=new LinearLayout(c);details.setOrientation(LinearLayout.VERTICAL);details.setPadding(dp(12),0,dp(12),dp(12));detailScroll.addView(details,new ScrollView.LayoutParams(-1,-2));
          phase=detailRow(c,"현재");
          reader=detailRow(c,"인식");
@@ -2777,7 +3551,7 @@
          cycle=detailRow(c,"한 바퀴");
          total=detailRow(c,"전체");
          target=Ui.button(c,"");target.setContentDescription("인식할 글자 바로 변경");target.setTextSize(13);target.setMaxLines(1);target.setEllipsize(TextUtils.TruncateAt.END);details.addView(target,new LinearLayout.LayoutParams(-1,-2));target.setOnClickListener(v->TargetWords.showEditor(owner,this::refreshTargets));
-@@ -63,13 +66,17 @@
+@@ -63,13 +75,17 @@
          row.setBaselineAligned(true);
          row.setPadding(0,dp(2),0,dp(2));
          float fontScale=context.getResources().getConfiguration().fontScale;
@@ -2798,7 +3572,23 @@
  
          TextView value=new TextView(context);
          value.setTextSize(13);
-@@ -161,7 +168,12 @@
+@@ -150,6 +166,15 @@
+         if(view!=null&&darkTheme!=Ui.dark(owner))close();
+         if(view==null)build(visible);
+         if(view==null)return;
++        if(runningLayout!=owner.running){
++            runningLayout=owner.running;
++            detailScroll.requestLayout();
++            if(expanded)view.post(()->{
++                if(view==null||!view.isAttachedToWindow())return;
++                clamp();
++                wm.updateViewLayout(view,params);
++            });
++        }
+         fitScreen();
+         refreshState();
+         boolean running=owner.running;
+@@ -161,7 +186,12 @@
          if(!TextUtils.equals(play.getContentDescription(),playLabel))play.setContentDescription(playLabel);
          if(expanded){
              Ui.textIfChanged(phase,owner.hudPhase());
@@ -2823,6 +3613,44 @@
   // 선택값과 펼친 목록이 같은 글꼴·여백·줄바꿈 규칙을 사용합니다.
   public static Spinner spinner(Context c,String[] labels,int selected){
    Spinner spinner=new Spinner(c);spinner.setMinimumHeight(dp(c,48));
+--- 48차/source/app/src/main/java/kr/yunseok/touchmacro/WatchConfig.java
++++ 49차/source/app/src/main/java/kr/yunseok/touchmacro/WatchConfig.java
+@@ -9,7 +9,7 @@
+     public final java.util.ArrayList<String> targetTexts=new java.util.ArrayList<>();
+     public Step rule = new Step("TEXT_WAIT");
+     public String macroName = "";
+-    public int intervalSeconds = 10, repetitions = 15, entryMs = 1500, settleMs = 1500, returnMs = 1500, backCount = 1, maxMinutes = 0;
++    public int intervalSeconds = 10, repetitions = 15, entryMs = 1500, settleMs = 1500, returnMs = 1500, backCount = 1;
+     public int startMs=3000,repeatGapMs=1000,beforeBackMs=0,rearmMs=2000;
+     public int cooldownMs=600000;
+     public String targetPackage="";
+@@ -31,7 +31,7 @@
+         org.json.JSONArray areas=o.optJSONArray("priorityAreas");if(areas!=null){if(areas.length()>6)throw new IllegalArgumentException("우선순위 영역은 최대 6개입니다");for(int i=0;i<areas.length();i++)priorityAreas.add(new WatchArea(areas.optJSONObject(i)));}
+         targetPackage=o.optString("targetPackage","");preventDuplicate=o.optBoolean("preventDuplicate",false);
+         settleMs=o.optInt("settleMs",1500);returnMs=o.optInt("returnMs",1500);
+-        backCount=o.optInt("backCount",1);maxMinutes=o.optInt("maxMinutes",0);
++        backCount=o.optInt("backCount",1);
+         direction=o.optString("direction","PULL_DOWN");tapFound=o.optBoolean("tapFound",true);waitForRefresh=o.optBoolean("waitForRefresh",true);
+         // This requested workflow is the new preset; retain the old word, region and macro.
+         if(!o.has("repetitions")){intervalSeconds=10;tapFound=true;waitForRefresh=true;}
+@@ -43,7 +43,7 @@
+             .put("intervalSeconds",intervalSeconds).put("repetitions",repetitions).put("entryMs",entryMs).put("settleMs",settleMs).put("returnMs",returnMs)
+             .put("startMs",startMs).put("repeatGapMs",repeatGapMs).put("beforeBackMs",beforeBackMs).put("rearmMs",rearmMs).put("targetPackage",targetPackage).put("preventDuplicate",preventDuplicate)
+             .put("cooldownMs",cooldownMs)
+-            .put("backCount",backCount).put("maxMinutes",maxMinutes).put("direction",direction).put("tapFound",tapFound).put("waitForRefresh",waitForRefresh);
++            .put("backCount",backCount).put("maxMinutes",0).put("direction",direction).put("tapFound",tapFound).put("waitForRefresh",waitForRefresh);
+         }catch(Exception e){throw new IllegalStateException(e);}
+     }
+     public void validate() {
+@@ -63,7 +63,7 @@
+         if(cooldownMs<0||cooldownMs>86400000)throw new IllegalArgumentException("완료 후 대기는 0~86400초입니다");
+         if(!targetPackage.isEmpty()&&!targetPackage.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+"))throw new IllegalArgumentException("대상 앱을 다시 지정하세요");
+         if(backCount<1||backCount>10)throw new IllegalArgumentException("뒤로가기는 1~10회입니다");
+-        if(maxMinutes<0||maxMinutes>1440)throw new IllegalArgumentException("탐지 제한 시간은 0~1440분입니다");
++
+         if(!direction.equals("PULL_DOWN")&&!direction.equals("SCROLL_DOWN"))throw new IllegalArgumentException("새로고침 방향을 확인하세요");
+     }
+     public void validateMacro(Macro m) {
 --- 48차/source/app/src/main/res/drawable/ic_launcher_foreground.xml
 +++ 49차/source/app/src/main/res/drawable/ic_launcher_foreground.xml
 @@ -1,3 +1,8 @@
@@ -2909,6 +3737,69 @@
 + <color name="pxe_accent_ink_light">#075B79</color>
 + <color name="pxe_accent_ink_dark">#53D7FF</color>
  </resources>
+--- 48차/source/app/src/test/java/kr/yunseok/touchmacro/ContinuousWaitTest.java
++++ 49차/source/app/src/test/java/kr/yunseok/touchmacro/ContinuousWaitTest.java
+@@ -1,24 +1,36 @@
+-package kr.yunseok.touchmacro;
+-import org.json.JSONObject;
+-import org.junit.Test;
+-import static org.junit.Assert.*;
+-
+-public class ContinuousWaitTest {
+-    @Test public void oldZeroTimeoutRemainsSingleCheckAndKeepsAfter()throws Exception{
+-        Step step=new Step(new JSONObject("{\"type\":\"TEXT_TAP\",\"text\":\"확인\",\"timeout\":0,\"after\":1234}"));
+-        step.validate(1);assertFalse(step.waitForever);assertFalse(step.immediate);assertEquals(0,step.timeout);assertEquals(1234,step.completionDelay());
+-    }
+-    @Test public void oldFiniteTimeoutDoesNotAcquireNewOptions(){
+-        Step step=new Step("TEXT_WAIT");step.text="다음";step.timeout=600000;Step loaded=new Step(step.json());
+-        loaded.validate(1);assertFalse(loaded.waitForever);assertFalse(loaded.immediate);assertEquals(600000,loaded.timeout);
+-    }
+-    @Test public void explicitOptionsRoundTripWithoutOverwritingSavedDelay(){
+-        Step step=new Step("TEXT_TAP");step.text="계속";step.timeout=0;step.after=9999;step.afterJitter=100;step.waitForever=true;step.immediate=true;
+-        Step loaded=new Step(step.json());loaded.validate(1);assertTrue(loaded.waitForever);assertTrue(loaded.immediate);assertEquals(0,loaded.completionDelay());assertEquals(9999,loaded.after);assertEquals(100,loaded.afterJitter);
+-        loaded.immediate=false;assertEquals(9999,loaded.completionDelay());
+-    }
+-    @Test(expected=IllegalArgumentException.class) public void branchCannotHideMissingBranchForever(){Step step=new Step("TEXT_BRANCH");step.text="확인";step.waitForever=true;step.validate(1);}
+-    @Test(expected=IllegalArgumentException.class) public void coordinateActionCannotEnableTextImmediate(){Step step=new Step("TAP");step.immediate=true;step.validate(1);}
+-    @Test public void explicitUnlimitedWaitHasNoHiddenThirtyMinuteWatchDeadline(){Macro m=new Macro();m.maxMinutes=0;Step s=new Step("TEXT_WAIT");s.text="다음";s.waitForever=true;m.steps.add(s);assertEquals(0,m.watchDeadline(1000,0));assertEquals(5000,m.watchDeadline(1000,5000));m.maxMinutes=2;assertEquals(121000,m.watchDeadline(1000,0));}
+-    @Test public void oldUnlimitedWatchSequenceKeepsExistingThirtyMinuteBoundary(){Macro m=new Macro();m.maxMinutes=0;m.steps.add(new Step("WAIT"));assertEquals(1801000,m.watchDeadline(1000,0));}
+-}
++package kr.yunseok.touchmacro;
++import org.json.JSONObject;
++import org.junit.Test;
++import static org.junit.Assert.*;
++
++public class ContinuousWaitTest {
++    @Test public void oldZeroTimeoutRemainsSingleCheckAndKeepsAfter()throws Exception{
++        Step step=new Step(new JSONObject("{\"type\":\"TEXT_TAP\",\"text\":\"확인\",\"timeout\":0,\"after\":1234}"));
++        step.validate(1);assertFalse(step.waitForever);assertFalse(step.immediate);assertEquals(0,step.timeout);assertEquals(1234,step.completionDelay());
++    }
++    @Test public void oldFiniteTimeoutDoesNotAcquireNewOptions(){
++        Step step=new Step("TEXT_WAIT");step.text="다음";step.timeout=600000;Step loaded=new Step(step.json());
++        loaded.validate(1);assertFalse(loaded.waitForever);assertFalse(loaded.immediate);assertEquals(600000,loaded.timeout);
++    }
++    @Test public void explicitOptionsRoundTripWithoutOverwritingSavedDelay(){
++        Step step=new Step("TEXT_TAP");step.text="계속";step.timeout=0;step.after=9999;step.afterJitter=100;step.waitForever=true;step.immediate=true;
++        Step loaded=new Step(step.json());loaded.validate(1);assertTrue(loaded.waitForever);assertTrue(loaded.immediate);assertEquals(0,loaded.completionDelay());assertEquals(9999,loaded.after);assertEquals(100,loaded.afterJitter);
++        loaded.immediate=false;assertEquals(9999,loaded.completionDelay());
++    }
++    @Test(expected=IllegalArgumentException.class) public void branchCannotHideMissingBranchForever(){Step step=new Step("TEXT_BRANCH");step.text="확인";step.waitForever=true;step.validate(1);}
++    @Test(expected=IllegalArgumentException.class) public void coordinateActionCannotEnableTextImmediate(){Step step=new Step("TAP");step.immediate=true;step.validate(1);}
++    @Test public void oldMacroTimeLimitIsDiscardedOnImport() throws Exception {
++        Macro macro=new Macro();
++        macro.steps.add(new Step("WAIT"));
++        Macro imported=new Macro(macro.json().put("maxMinutes",30));
++        assertEquals(0,imported.json().getInt("maxMinutes"));
++        assertEquals(1,imported.rounds);
++    }
++    @Test public void oldWatchTimeLimitIsDiscardedOnImport() throws Exception {
++        WatchConfig watch=new WatchConfig();
++        watch.repetitions=15;
++        WatchConfig imported=new WatchConfig(watch.json().put("maxMinutes",1));
++        assertEquals(0,imported.json().getInt("maxMinutes"));
++        assertEquals(15,imported.repetitions);
++    }
++}
 --- 48차/source/tools/project_paths.py
 +++ 49차/source/tools/project_paths.py
 @@ -1,17 +1,17 @@

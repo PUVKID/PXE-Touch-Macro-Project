@@ -162,3 +162,5 @@ The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB p
 | 49 · 4.9.0 | [Source and test screens](../49%EC%B0%A8/README.md) | [LEVEL 1–5](docs/pxe49.md) | [Round 48 comparison](../docs/changes/pxe49.md) |
 
 **Round 48 (4.8.0) remains the final version.** Round 49 is a follow-up focused on the detection home, the floating controls, and timing diagnostics.
+
+[Widget follow-up](docs/pxe49.md#reading-level-5) · Scrolling details and removal of the run time limit

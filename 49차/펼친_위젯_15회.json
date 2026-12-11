@@ -1,0 +1,38 @@
+[
+  {
+    "frames": 1030,
+    "lost": 0,
+    "taps": 15,
+    "entries": 1,
+    "backs": 1,
+    "revealMs": 924,
+    "firstTapAfterRevealMs": 835,
+    "entryToFirstMs": 1759,
+    "entryTo15Ms": 16345,
+    "launchTo15Ms": 17051
+  },
+  {
+    "frames": 1035,
+    "lost": 0,
+    "taps": 15,
+    "entries": 1,
+    "backs": 1,
+    "revealMs": 940,
+    "firstTapAfterRevealMs": 831,
+    "entryToFirstMs": 1771,
+    "entryTo15Ms": 16450,
+    "launchTo15Ms": 17211
+  },
+  {
+    "frames": 1028,
+    "lost": 0,
+    "taps": 15,
+    "entries": 1,
+    "backs": 1,
+    "revealMs": 922,
+    "firstTapAfterRevealMs": 880,
+    "entryToFirstMs": 1802,
+    "entryTo15Ms": 16439,
+    "launchTo15Ms": 17122
+  }
+]

@@ -18,7 +18,7 @@ public final class RunHud {
     private Button target;
     private WindowManager.LayoutParams params;
     private boolean expanded,gesturePassThrough;
-    private boolean darkTheme;
+    private boolean darkTheme, runningLayout;
     private String shortcutState="",watchState="",wordState="",activeState="";
     private int screenWidth,screenHeight;
     public RunHud(MacroService owner){this.owner=owner;wm=(WindowManager)owner.getSystemService(Context.WINDOW_SERVICE);}
@@ -43,7 +43,16 @@ public final class RunHud {
         expand=headerButton(c,header,R.drawable.pxe_dropdown,"진행 상세 펼치기");
         expand.setOnClickListener(v->setExpanded(!expanded));
         // 가로 화면과 큰 글꼴에서도 상세가 창 밖으로 밀려나지 않게 스크롤 높이를 제한합니다.
-        detailScroll=new ScrollView(c){@Override protected void onMeasure(int widthSpec,int heightSpec){int limit=Math.max(dp(48),owner.size()[1]-dp(140));super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(limit,View.MeasureSpec.AT_MOST));}};
+        runningLayout=owner.running;
+        detailScroll=new ScrollView(c){
+            @Override protected void onMeasure(int widthSpec,int heightSpec){
+                int screenHeight=owner.size()[1];
+                // Keep the control strip visible and let only the details scroll.
+                int limit=runningLayout ? screenHeight/3-dp(44) : screenHeight-dp(140);
+                super.onMeasure(widthSpec,View.MeasureSpec.makeMeasureSpec(
+                        Math.max(dp(48),limit),View.MeasureSpec.AT_MOST));
+            }
+        };
         detailScroll.setFillViewport(false);view.addView(detailScroll,new LinearLayout.LayoutParams(-1,-2));
         details=new LinearLayout(c);details.setOrientation(LinearLayout.VERTICAL);details.setPadding(dp(12),0,dp(12),dp(12));detailScroll.addView(details,new ScrollView.LayoutParams(-1,-2));
         phase=detailRow(c,"현재");
@@ -157,6 +166,15 @@ public final class RunHud {
         if(view!=null&&darkTheme!=Ui.dark(owner))close();
         if(view==null)build(visible);
         if(view==null)return;
+        if(runningLayout!=owner.running){
+            runningLayout=owner.running;
+            detailScroll.requestLayout();
+            if(expanded)view.post(()->{
+                if(view==null||!view.isAttachedToWindow())return;
+                clamp();
+                wm.updateViewLayout(view,params);
+            });
+        }
         fitScreen();
         refreshState();
         boolean running=owner.running;

@@ -34,7 +34,7 @@ import static org.junit.Assert.*;
         if(captureField!=null)captureField.set(h.svc,originalCapture);
     }
     Field field(String name)throws Exception{Field value=MacroService.class.getDeclaredField(name);value.setAccessible(true);return value;}
-    Macro macro(Step step){Macro value=new Macro();value.name="인식 방식 범위 검사";value.startDelay=0;value.maxMinutes=0;value.steps.add(step);return value;}
+    Macro macro(Step step){Macro value=new Macro();value.name="인식 방식 범위 검사";value.startDelay=0;value.steps.add(step);return value;}
     WatchConfig profile(Macro macro)throws Exception{
         Rect[] region={null};h.main(()->region[0]=h.bounds(h.entry));int[] size=h.svc.size();
         WatchConfig value=new WatchConfig();value.rule.text="안내 대상";value.rule.match="EXACT";value.rule.source="ACCESS";
