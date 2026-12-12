@@ -6,7 +6,10 @@
 
 # LEVEL 3 - Practitioner
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
 | Revision | Same-level details |
-|---|---|
-| 32차 | [LEVEL 3](../pxe32.md#reading-level-3) |
-| 33차 | [LEVEL 3](../pxe33.md#reading-level-3) |
+| :---: | :---: |
+| **32차** | [LEVEL 3](../pxe32.md#reading-level-3) |
+| **33차** | [LEVEL 3](../pxe33.md#reading-level-3) |

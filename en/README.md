@@ -6,12 +6,14 @@
 
 **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Rounds32–33 · substring and multiple-term detection
 
 | Revision | Files | Details | Comparison |
-|---|---|---|---|
-| 32차 | [Source](../32차/) | [LEVEL 1–5](docs/pxe32.md) | [Compare](../32차/docs/차수비교.md) |
-| 33차 | [Source](../33차/) | [LEVEL 1–5](docs/pxe33.md) | [Compare](../33차/docs/차수비교.md) |
+| :---: | :---: | :---: | :---: |
+| **32차** | [Source](../32차/) | [LEVEL 1–5](docs/pxe32.md) | [Compare](../32차/docs/차수비교.md) |
+| **33차** | [Source](../33차/) | [LEVEL 1–5](docs/pxe33.md) | [Compare](../33차/docs/차수비교.md) |
 
 
 
@@ -56,12 +58,12 @@ An Android tool that checks text and regions, then runs touches, gestures, waits
 <a id="읽는-수준-선택"></a>
 
 | Reading level | Start in English |
-|---|---|
-| LEVEL 1 - Beginner | [Recognize text and use the controls](docs/round31.md#user-content-reading-level-1) |
-| LEVEL 2 - Explorer | [Follow recognition and execution](docs/round31.md#user-content-reading-level-2) |
-| LEVEL 3 - Practitioner | [Install, configure and build](docs/round31.md#user-content-reading-level-3) |
-| LEVEL 4 - Advanced | [Inspect matching, state and cancellation](docs/round31.md#user-content-reading-level-4) |
-| LEVEL 5 - Expert | [Read regression evidence and limits](docs/round31.md#user-content-reading-level-5) |
+| :--- | :--- |
+| **LEVEL 1 - Beginner** | [Recognize text and use the controls](docs/round31.md#user-content-reading-level-1) |
+| **LEVEL 2 - Explorer** | [Follow recognition and execution](docs/round31.md#user-content-reading-level-2) |
+| **LEVEL 3 - Practitioner** | [Install, configure and build](docs/round31.md#user-content-reading-level-3) |
+| **LEVEL 4 - Advanced** | [Inspect matching, state and cancellation](docs/round31.md#user-content-reading-level-4) |
+| **LEVEL 5 - Expert** | [Read regression evidence and limits](docs/round31.md#user-content-reading-level-5) |
 
 <a id="확인한-결과"></a>
 
@@ -89,16 +91,18 @@ An Android tool that checks text and regions, then runs touches, gestures, waits
 
 <a id="-데이터와-동작-구성"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 28 · Word and Phrase Recovery
 
 The OCR path previously compared only a complete line, so `Adobe` could be missed in `Adobe 15`. Version 2.8.6 restores candidates for exact independent words and multi-element phrases. It still rejects the `Adobe` substring of `AdobePro` or `Adobe15`, and does not translate `어도비` or ignore the case difference in `ADOBE`.
 
 | Material | What it establishes | Limit |
-|---|---|---|
-| [Revision 28 English](docs/round28.md) | Matching rules, controls, settings, implementation and five reading levels | OCR can still misread text |
-| [Current Korean verification](../31차/검증_결과.md) | 112 unit tests, lint 0, 72 unique device methods on the current configuration | Controlled fixtures, not universal accuracy or long-run guarantees |
-| [Package fingerprints](../31차/파일정보.json) | Local APK and ZIP sizes, SHA-256 and existing signing certificate | APK/ZIP delivery remains local; no new GitHub release assets |
-| [Revision 31 source](../31차/source/) | Actual Android and PC build-time Rust sources | Build dependencies and signing material are separate |
+| :--- | :--- | :--- |
+| **[Revision 28 English](docs/round28.md)** | Matching rules, controls, settings, implementation and five reading levels | OCR can still misread text |
+| **[Current Korean verification](../31차/검증_결과.md)** | 112 unit tests, lint 0, 72 unique device methods on the current configuration | Controlled fixtures, not universal accuracy or long-run guarantees |
+| **[Package fingerprints](../31차/파일정보.json)** | Local APK and ZIP sizes, SHA-256 and existing signing certificate | APK/ZIP delivery remains local; no new GitHub release assets |
+| **[Revision 31 source](../31차/source/)** | Actual Android and PC build-time Rust sources | Build dependencies and signing material are separate |
 
 <a id="빠른-시작"></a>
 
@@ -110,15 +114,21 @@ The OCR path previously compared only a complete line, so `Adobe` could be misse
 
 <a id="️-문제-해결"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Quick Start
 
-1. Export important macros, then install the local universal APK as an update using the existing package/signature.
+1.
+
+Export important macros, then install the local universal APK as an update using the existing package/signature.
 2. Enable accessibility and display-over-other-apps permissions; follow the app's screen-capture permission flow for OCR.
 3. Set the target text, up to six priority regions, macro, repetitions and timing.
 4. Check the actual screen in preview before starting. Change text from the lower arrow panel or a saved shortcut.
 5. Use the app or upper control window to pause, resume or stop. The lower progress widget has no pause/stop buttons.
 
-Cancelling text editing preserves the current settings and execution. Opening the app may pause execution; resume continues the existing task, while starting a new target replaces the applicable execution generation.
+Cancelling text editing preserves the current settings and execution.
+
+Opening the app may pause execution; resume continues the existing task, while starting a new target replaces the applicable execution generation.
 
 <a id="27차-준비본--속도와-화면-정리"></a>
 
@@ -138,17 +148,23 @@ Cancelling text editing preserves the current settings and execution. Opening th
 
 <a id="️-차수별-화면과-검증-이미지"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revisions and Evidence
 
 | Revision | Read | Interpretation |
-|---|---|---|
-| 26 · existing default final | [Original English overview and full history](README-revision26.md) · [Korean details](../docs/versions/26차.md) | Historical 106 unit tests and 89 device checks belong to revision 26 |
-| 27 · preparation build | [Korean details](../docs/versions/27차.md) · [Verification](../27차/검증_결과.md) | Earlier 15-operation × five-segment timing is not a 2.8.6 speed result; the 60-minute ending was not established |
-| 28 · 2.8.6 | [English, five levels](docs/round28.md) · [Korean details](../28차/상세설명.md) · [Full comparison](../28차/전체변경_분할/변경_1.md) | Word/phrase regression recovery; existing UI and macro control preserved |
-| 29 · 2.9.0 | [English, five levels](docs/round29.md) · [Korean details](../29차/상세설명.md) · [Full comparison](../29차/28차대비_전체변경.diff) | Existing runtime preserved; new APK and fresh regression checks |
-| 30 · 3.0.0 | [English, five levels](docs/round30.md) · [Korean details](../30차/상세설명.md) · [Full comparison](../30차/29차대비_전체변경.diff) | Text spacing and responsive alignment repaired; core retained |
-| 31 · latest 3.1.0 | [English, five levels](docs/round31.md) · [Korean details](../31차/상세설명.md) · [Full comparison](../31차/30차대비_전체변경.diff) | Small-text input, contrast and coordinate mapping |
+| :---: | :--- | :--- |
+| **26 · existing default final** | [Original English overview and full history](README-revision26.md) · [Korean details](../docs/versions/26차.md) | Historical 106 unit tests and 89 device checks belong to revision 26 |
+| **27 · preparation build** | [Korean details](../docs/versions/27차.md) · [Verification](../27차/검증_결과.md) | Earlier 15-operation × five-segment timing is not a 2.8.6 speed result; the 60-minute ending was not established |
+| **28 · 2.8.6** | [English, five levels](docs/round28.md) · [Korean details](../28차/상세설명.md) · [Full comparison](../28차/전체변경_분할/변경_1.md) | Word/phrase regression recovery; existing UI and macro control preserved |
+| **29 · 2.9.0** | [English, five levels](docs/round29.md) · [Korean details](../29차/상세설명.md) · [Full comparison](../29차/28차대비_전체변경.diff) | Existing runtime preserved; new APK and fresh regression checks |
+| **30 · 3.0.0** | [English, five levels](docs/round30.md) · [Korean details](../30차/상세설명.md) · [Full comparison](../30차/29차대비_전체변경.diff) | Text spacing and responsive alignment repaired; core retained |
+| **31 · latest 3.1.0** | [English, five levels](docs/round31.md) · [Korean details](../31차/상세설명.md) · [Full comparison](../31차/30차대비_전체변경.diff) | Small-text input, contrast and coordinate mapping |
 
 [Complete revision index · Korean](../docs/REVISION_INDEX.md) · [Korean project overview](../README.md) · [Current user guide · Korean](../31차/사용안내.md)
 
-The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB port 5047. User BlueStacks, games and the default ADB server were not operated. Long-running stability, the user's 15-repeat game completion time and a 99% recognition rate remain unverified.
+The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB port 5047.
+
+User BlueStacks, games and the default ADB server were not operated.
+
+Long-running stability, the user's 15-repeat game completion time and a 99% recognition rate remain unverified.

@@ -6,7 +6,11 @@
 
 # PXE 15차·1.5.0
 
-Android 접근성 서비스와 ML Kit 한국어 OCR로 글자 조건·터치·제스처 매크로를 실행합니다. 앱 ID와 저장 형식은 유지하며 기존 설치 앱과 같은 개인 서명으로 만든 APK만 덮어 업데이트할 수 있습니다.
+**Android 접근성 서비스와 ML Kit 한국어 OCR로 글자 조건·터치·제스처 매크로를 실행합니다.**
+
+앱 ID와 저장 형식은 유지하며 기존 설치 앱과 같은 개인 서명으로 만든 APK만 덮어 업데이트할 수 있습니다.
+
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 변경 범위
 
@@ -17,9 +21,13 @@ Android 접근성 서비스와 ML Kit 한국어 OCR로 글자 조건·터치·�
 - 기본 설정과 동작 사이 대기·세부 설정을 나누어 접습니다. 기존 값·1~6 순위·동일 글자 순 번·중복 방지·계속 기다리기·중단 기능은 유지합니다.
 - OCR은 전체 이미지와 기존 중심점 영역 필터를 유지합니다. 경계 글자 손실 위험이 있어 이번 차수에는 영역 자르기를 도입하지 않았습니다.
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 개발 환경
 
-Java17, Gradle8.13, Android Gradle Plugin8.9.1, compile/target SDK35, min SDK30, ML Kit 한국어16.0.1입니다. 나눔고딕 Bold 파일과 기존 OFL 고지를 포함합니다. 프로젝트 전체의 새 라이선스는 부여하지 않습니다.
+**Java17, Gradle8.13, Android Gradle Plugin8.9.1, compile/target SDK35, min SDK30, ML Kit 한국어16.0.1입니다.**
+
+나눔고딕 Bold 파일과 기존 OFL 고지를 포함합니다. 프로젝트 전체의 새 라이선스는 부여하지 않습니다.
 
 일반 개발 환경에서는 Android SDK를 local.properties 또는 ANDROID_HOME으로 지정한 후 Gradle wrapper를 사용할 수 있습니다.
 
@@ -36,6 +44,8 @@ NEX_SIGNING_DIR가 유효한 개인 서명 폴더를 가리키지 않으면 개�
 
 PC는 ARM64/x86_64, 휴대 전화는 ARM64를 포함합니다.
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## 검사 범위
 
 필수 검사 명세는 tools/required-check-plan.json, 추가 인식/UI 검사는 tools/recognition-check-plan.json입니다.
@@ -47,6 +57,8 @@ PC는 ARM64/x86_64, 휴대 전화는 ARM64를 포함합니다.
 서명/원본 보존 검사는 별도로 보관한 이전 차수 APK와 로컬 보존 기준이 필요합니다.
 
 실제 사용자 블루스택의 처리 속도, 5개 동시 실행, 24시간 무중단은 이 시험 구성의 검증 범위가 아닙니다. OS가 캡처를 제한하는 화면은 우회하지 않고 해당 단계에서 원인을 표시합니다.
+
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 공식 근거
 

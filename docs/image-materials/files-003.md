@@ -1,7 +1,16 @@
 <a name="️-화면이미지-자료-3"></a>
+
 # 화면·이미지 자료 3
 
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+<div align="center">
+
 [전체 목차](../IMAGE_MATERIALS.md)
+
+</div>
+
 
 **원문 이미지:** [pxe15-step-settings.png](../../assets/previews/pxe15-step-settings.png)
 

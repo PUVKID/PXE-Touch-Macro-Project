@@ -4,7 +4,10 @@
 <p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
 <!-- ky-reader:end -->
 
-# 원격 동시 변경 기록
+# **원격 동시 변경 기록**
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 
 2026-10-28 19:18 KST, 공개 저장소에서 `git push origin main`은 종료 코드 1로 거절됐습니다.
 

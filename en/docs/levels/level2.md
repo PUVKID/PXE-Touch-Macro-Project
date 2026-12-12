@@ -6,7 +6,10 @@
 
 # LEVEL 2 - Explorer
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
 | Revision | Same-level details |
-|---|---|
-| 32차 | [LEVEL 2](../pxe32.md#reading-level-2) |
-| 33차 | [LEVEL 2](../pxe33.md#reading-level-2) |
+| :---: | :---: |
+| **32차** | [LEVEL 2](../pxe32.md#reading-level-2) |
+| **33차** | [LEVEL 2](../pxe33.md#reading-level-2) |

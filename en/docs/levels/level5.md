@@ -6,7 +6,10 @@
 
 # LEVEL 5 - Expert
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
 | Revision | Same-level details |
-|---|---|
-| 32차 | [LEVEL 5](../pxe32.md#reading-level-5) |
-| 33차 | [LEVEL 5](../pxe33.md#reading-level-5) |
+| :---: | :---: |
+| **32차** | [LEVEL 5](../pxe32.md#reading-level-5) |
+| **33차** | [LEVEL 5](../pxe33.md#reading-level-5) |
