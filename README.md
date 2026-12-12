@@ -1,14 +1,12 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="README.md"><img src="assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="en/README.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="assets/ky/rule.svg" alt="" width="560"/></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="34" alt="" /></picture></p>
+<p><a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="en/README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project">웹에서 보기 ↗</a></p>
+<p><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
 <a name="-pxe-project"></a>
 
 **새 공개 소스는 32·33차**입니다. 32차는 부분 문자열 탐지, 33차는 여러 검색어와 영역 우선순위를 다룹니다. [32차](32차/docs/차수설명.md) · [33차](33차/docs/차수설명.md). 이전 31차 3.1.0 패키지와 당시 검증 기록은 보존합니다.
-
-
 
 과거 운용 검증(당시 제품 변경 없음): [실제 OCR 75회와 진입·15회·복귀 5바퀴](실행점검/26차_연속운용/README.md) — 제품 APK 변경 없이 새로운 기기 검사 2개를 추가했습니다.
 <!-- readme-header32:start -->
@@ -44,8 +42,6 @@
 
 [사용 안내](31차/사용안내.md) · [31차 상세](docs/versions/31차.md#user-content-reading-level-1) · [전체 소스](31차/source) · [검증 결과](31차/검증_결과.md)
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 읽는 수준 선택
 
 | 수준 | 읽을 내용 |
@@ -56,11 +52,9 @@
 | **[LEVEL 4 - Advanced](docs/읽기안내/레벨4.md)** | 구현과 오류·취소 처리 |
 | **[LEVEL 5 - Expert](docs/읽기안내/레벨5.md)** | 코드·실행 근거·전체 비교 |
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 이전28차와의 비교 · 제어 크기·동작 칸·중성 색상 통일
 
-**28차 2.8.6는 첨부된 2.8.1과 비교해 확인한 OCR 누락을 수정했습니다.**
+28차 2.8.6는 첨부된 2.8.1과 비교해 확인한 OCR 누락을 수정했습니다.
 
 줄 전체만 비교하던 처리를 독립 단어·문구 비교로 복원했습니다. 2.8.4의 회백색·차콜·회녹색 디자인, 매크로 설정과 하단 조작은 유지합니다.
 
@@ -82,8 +76,6 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 
 해당28차 APK와 전체 소스 ZIP은 로컬28차에 보존하며, 현재 3.1.0 납품은 로컬 31차에 제공합니다.
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 27차 준비본 · 속도와 화면 정리
 
 기존 매크로와 오프라인 OCR을 유지하고 캡처 대기·상태 표시·라이트/다크 색상을 정리했습니다. **기본 최종본은 26차를 유지**합니다. 27차의 60분 검사는 호스트 재부팅으로 종료 근거가 없어 완료 판정을 보류했습니다.
@@ -95,8 +87,6 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 | **[27차 상세](docs/versions/27차.md#user-content-reading-level-1) · [전체 비교](27차/전체변경_분할/안내.md)** | 같은 수준 설명·실제 추가/수정/삭제·원값 |
 
 전용 Android 12의 OCR 터치 15회×5구간에서 평균 10.2초 → 9.1초로 **11.2% 감소**했습니다. 게임 전체 매크로의 완료 시간이나 모든 환경의 정확도를 의미하지 않습니다.
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 26차 · 16차 기반 경량 인식
 
@@ -110,8 +100,6 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 | **느린 창 응답** | 조회 누적 없이 대기하고 이전 응답 폐기. 유한 설정·정지·실제 오류 구분 유지 |
 | **별도 AI** | 시범 학습·행동 모델·ONNX 기능은 포함하지 않음. OCR은 유지 |
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 확인한 결과
 
 | 항목 | 26차 결과 |
@@ -122,8 +110,6 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 | **PC용 16차와 크기 비교** | **7.4% 감소** · 속도·인식률을 뜻하지 않음 |
 
 실제 사용자 블루스택·게임·노트 10+나 6개 동시 운용은 이번에 조작·측정하지 않았습니다. 기능별 근거와 미확인 범위를 [검증 결과](26차/검증_결과.md)에 구분합니다. APK와 전체 패키지 ZIP은 로컬 26차·최종 폴더에 제공하며 GitHub에는 바이너리를 올리지 않습니다.
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 빠른 시작
 
@@ -139,16 +125,11 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 
 [전체 차수 목차](docs/REVISION_INDEX.md)
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 전체 차수
 
 **각 차수의 설명은 그 차수의 기능·설정·결과를 다룹니다.**
 
 이전 차수와의 비교는 각 문서의 **바뀐 점·차이점**에서 확인합니다.
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 32·33차 · 글자 인식과 여러 검색어
 
@@ -156,7 +137,6 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 | :---: | :---: | :---: | :---: |
 | **32차** | [Source](32차/) | [LEVEL 1–5](32차/docs/차수설명.md) | [Compare](32차/docs/차수비교.md) |
 | **33차** | [Source](33차/) | [LEVEL 1–5](33차/docs/차수설명.md) | [Compare](33차/docs/차수비교.md) |
-
 
 <details>
 <summary><strong>전체 차수와 자료 펼치기</strong></summary>

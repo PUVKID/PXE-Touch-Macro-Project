@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="REVISION_INDEX.md">한국어</a> &nbsp; · &nbsp; <a href="../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=docs%2FREVISION_INDEX.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="REVISION_INDEX.md">한국어</a> &nbsp;·&nbsp; <a href="../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=docs%2FREVISION_INDEX.md">웹에서 보기 ↗</a></p>
+<p><a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <a name="️-차수별-독립-프로젝트-안내"></a>
@@ -50,12 +49,9 @@
 
 23차는 [공용 APK 단일 납품](../23차/공용APK_안내.md)와 [현재 검증 범위](../23차/검증_결과.md)를 함께 확인합니다. 기존 차수·비교 링크는 보존합니다.
 
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 24차 최종 납품과 실제 확인·2026-11-20
 
-**현재 최종 납품은 24차 공용 APK·APK1개를 담은 ZIP·사용 안내 세 파일입니다.**
+현재 최종 납품은 24차 공용 APK·APK1개를 담은 ZIP·사용 안내 세 파일입니다.
 
 실제 검사와 정상 빌드의 범위는 아래 확정 표를 따릅니다.
 
@@ -73,7 +69,6 @@
 기존 매크로와 디자인을 유지하며 AI 는 기본 꺼짐입니다. 작은 오프라인 행동 정책으로, 범용 LLM이 아닙니다. 다른 휴대 전화의 실제 가져오기·모든 게임·24시간·1년 무오류 운용과 경량화 완료는 확인하지 않았습니다.
 
 앞선 a7~a16 및 설치·복원 준비의 실패는 보존합니다.
-
 
 ### 이전 표 문구의 출처 구분
 

@@ -1,12 +1,10 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="README.md"><img src="../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../README.md">한국어</a> &nbsp; · &nbsp; <a href="README.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="docs/levels/level1.md"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="docs/levels/level2.md"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="docs/levels/level3.md"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="docs/levels/level4.md"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="docs/levels/level5.md"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/ky/mark-static.svg"><img src="../assets/ky/mark.svg" width="34" alt="" /></picture></p>
+<p><a href="../README.md">한국어</a> &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project">Open explorer ↗</a></p>
+<p><a href="docs/levels/level1.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/levels/level2.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/levels/level3.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/levels/level4.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/levels/level5.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
 **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Rounds32–33 · substring and multiple-term detection
 
@@ -14,8 +12,6 @@
 | :---: | :---: | :---: | :---: |
 | **32차** | [Source](../32차/) | [LEVEL 1–5](docs/pxe32.md) | [Compare](../32차/docs/차수비교.md) |
 | **33차** | [Source](../33차/) | [LEVEL 1–5](docs/pxe33.md) | [Compare](../33차/docs/차수비교.md) |
-
-
 
 <a name="-pxe-project"></a>
 
@@ -91,8 +87,6 @@ An Android tool that checks text and regions, then runs touches, gestures, waits
 
 <a id="-데이터와-동작-구성"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Revision 28 · Word and Phrase Recovery
 
 The OCR path previously compared only a complete line, so `Adobe` could be missed in `Adobe 15`. Version 2.8.6 restores candidates for exact independent words and multi-element phrases. It still rejects the `Adobe` substring of `AdobePro` or `Adobe15`, and does not translate `어도비` or ignore the case difference in `ADOBE`.
@@ -113,8 +107,6 @@ The OCR path previously compared only a complete line, so `Adobe` could be misse
 <a id="troubleshooting"></a>
 
 <a id="️-문제-해결"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Quick Start
 
@@ -147,8 +139,6 @@ Opening the app may pause execution; resume continues the existing task, while s
 <a id="-모든-차수보관본과-전체-차이"></a>
 
 <a id="️-차수별-화면과-검증-이미지"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revisions and Evidence
 
