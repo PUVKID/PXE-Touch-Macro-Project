@@ -1,8 +1,5 @@
 # 문서 수정 전체 비교
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 **기준 커밋**: `d17311d9d004b6af931f6a564295f8fc7d29df53`. 실행 코드·이전 원문 diff·배포 자산은 변경하지 않았습니다. 이 비교 문서 자체는 자기참조를 피하기 위해 diff에서 제외합니다.
 
 ~~~~~diff

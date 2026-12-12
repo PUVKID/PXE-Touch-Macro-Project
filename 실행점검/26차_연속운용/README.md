@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=%EC%8B%A4%ED%96%89%EC%A0%90%EA%B2%80%2F26%EC%B0%A8_%EC%97%B0%EC%86%8D%EC%9A%B4%EC%9A%A9%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=%EC%8B%A4%ED%96%89%EC%A0%90%EA%B2%80%2F26%EC%B0%A8_%EC%97%B0%EC%86%8D%EC%9A%B4%EC%9A%A9%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # PXE 26차 추가 연속 운용 검증
@@ -17,8 +16,6 @@
 | **연결 연속성** | 각 검사 안에서 같은 서비스와 같은 프로세스 유지 | 두 검사 사이의 별도 초기화는 수명 연속으로 합산하지 않음 |
 | **종료** | 첫 검사는 없는 글자 대기에서 실제 정지 버튼, 두 번째는 정지 뒤 재진입 없음 | 정지 뒤 관측 구간의 추가 터치 없음 |
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 실제 OCR 15회씩 5구간
 
 | 구간 | 누적 터치 / 구간 시간 | 전체 프로세스 PSS / Java / native (KiB) |
@@ -32,8 +29,6 @@
 시간 표시는 소수 첫째 자리 반올림입니다. PSS는 각 구간 끝의 관측값이며 짧은 표본만으로 장기 메모리 누수가 없다고 증명하지 않습니다. 검사 화면에는 버튼 한 개만 있으며 사용자의 실제 전체 매크로 15회 시간으로 환산하지 않습니다.
 
 매 구간 종료 때 캡처 대기 수 0·OCR 대기 해제·실행 기록 150줄 이하·실제 터치 수 일치를 확인했습니다. 이후 화면을 `어도비`로 바꾸고 `Adobe` 탐지를 계속해 추가 터치가 없는지, 실제 정지 버튼이 응답하는지 확인했습니다. 정지 뒤에도 대기하여 추가 터치가 없음을 확인했습니다. 이 새 검사에서 OCR 콜백을 의도적으로 보류한 것은 아니며, 제어된 지연 결과의 폐기 검사는 기존 근거를 재사용합니다. 중단의 검사 기준은 1.2초 안의 응답이며 진단 로그의 3ms를 정밀 입력 지연 측정으로 해석하지 않습니다.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 진입과 복귀가 있는 5바퀴
 
@@ -49,8 +44,6 @@
 
 같은 문구가 다시 나타날 때 반복하는 경로의 검사입니다. 중복 방지의 사라짐·재등장 검사는 기존 근거를 재사용합니다.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 16차와 후속 계열의 차이
 
 | 구분 | 확인된 코드 | 해석 |
@@ -64,13 +57,11 @@
 
 **AI 때문에 멈췄다고 단정할 근거는 없습니다.** 이번 두 검사는 같은 검사 앱 안의 목록·대화상자 전환이며 서로 다른 실제 앱·블루스택 6개 동시 실행·장시간 부하를 검증하지 않았습니다.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 재현과 실패 보존
 
 [추가 검사 소스](Sustained26Test.java)는 공개 26차의 `GuidedFlowTest`와 제품 클래스를 사용합니다. 별도 검사 장치에 최종 APK와 이 소스를 포함한 release AndroidTest APK를 설치하고 AndroidJUnitRunner에서 두 메서드를 선택 실행합니다. 실제 사용 중인 장치에서 실행하면 테스트 초기화가 접근성 설정과 검사 앱 화면을 바꾸므로 검사 전용 장치만 사용해야 합니다.
 
-**기존 검사 장치의 저장 공간 부족, 새 장치 연결 대기 실패, 빌드 성공 뒤 콘솔 원문 디코딩 실패를 원래 기록에 보존했습니다.**
+기존 검사 장치의 저장 공간 부족, 새 장치 연결 대기 실패, 빌드 성공 뒤 콘솔 원문 디코딩 실패를 원래 기록에 보존했습니다.
 
 기동 실패를 제품 검사 성공으로 바꾸지 않았습니다. 검사 장치를 분리 준비한 뒤 최종 성공 실행을 별도로 기록했고, 빌드 원문은 보존하면서 혼합 인코딩의 표시 처리만 바꿨습니다.
 

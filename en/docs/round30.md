@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../README.md">한국어 홈</a> &nbsp; · &nbsp; <a href="round30.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround30.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../README.md">한국어 홈</a> &nbsp;·&nbsp; <a href="round30.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround30.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # PXE Revision 30 · 3.0.0
@@ -15,8 +14,6 @@ The universal APK supports Android 11+ ARM64 and x86_64 with the same package ID
 <a name="reading-level-1"></a>
 <details>
 <summary><strong>LEVEL 1 - Beginner · Use the same controls with clearer text</strong></summary>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 · Use the same controls with clearer text
 
@@ -45,11 +42,9 @@ Pause, resume and stop stay in the app and top controls. A valid new target rest
 <details>
 <summary><strong>LEVEL 2 - Explorer · Separate text height from outside spacing</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 · Separate text height from outside spacing
 
-**Text uses proportional 1.2 line spacing, zero added letter spacing and balanced line breaks.**
+Text uses proportional 1.2 line spacing, zero added letter spacing and balanced line breaks.
 
 Captions no longer use hidden top/bottom padding. Their gap to an input is eight dp. The macro heading has a separate eight-dp gap before its summary.
 
@@ -74,11 +69,9 @@ No AI model or extra OCR pass was added.
 <details>
 <summary><strong>LEVEL 3 - Practitioner · Check settings at larger font sizes</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 · Check settings at larger font sizes
 
-**The five-stage setup uses minimum heights rather than fixed input, spinner and button heights.**
+The five-stage setup uses minimum heights rather than fixed input, spinner and button heights.
 
 Minute/second inputs stack below 400 dp or above font scale 1.15. Step cards place title and description together, with a naturally sized More button on the right.
 
@@ -105,11 +98,9 @@ User BlueStacks and games were not operated.
 <details>
 <summary><strong>LEVEL 4 - Advanced · Inspect the implementation boundary</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 · Inspect the implementation boundary
 
-**Changes to app/src/main are limited to Ui, MainActivity, SetupWizard, SetupCoach and RunHud.**
+Changes to app/src/main are limited to Ui, MainActivity, SetupWizard, SetupCoach and RunHud.
 
 The recognition/service code, other main resources, palette, logo and font are byte-identical to revision 29.
 
@@ -138,11 +129,9 @@ Local Graphify extraction records structure only and is not recognition or perfo
 <details>
 <summary><strong>LEVEL 5 - Expert · Interpret fresh verification without extrapolation</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 · Interpret fresh verification without extrapolation
 
-**The original revision-29 APK failed three of four new typography tests.**
+The original revision-29 APK failed three of four new typography tests.
 
 The new glyph and alignment checks were added later, so they are not claimed as earlier failing tests.
 
@@ -166,4 +155,3 @@ Fault injection and 15 repeats over five entry/back/refresh cycles are controlle
 [Same-level Korean](../../docs/versions/30차.md#user-content-reading-level-5) · [Previous revision comparison](../../docs/revision-audit/30차.md) · [Current verification](../../30차/검증_결과.md) · [Package fingerprints](../../30차/파일정보.json)
 
 </details>
-

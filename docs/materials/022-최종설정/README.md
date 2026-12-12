@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../../README.md"><img src="../../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=docs%2Fmaterials%2F022-%EC%B5%9C%EC%A2%85%EC%84%A4%EC%A0%95%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=docs%2Fmaterials%2F022-%EC%B5%9C%EC%A2%85%EC%84%A4%EC%A0%95%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <div align="center">
@@ -28,8 +27,6 @@ schema =1·이름 최종인 7 단계 글자 터치 설정입니다.
 <summary><strong>LEVEL 1 · Beginner — 목적과 동작부터</strong></summary>
 
 <a id="reading-level-1"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 - Beginner · 최종.json
 
@@ -91,16 +88,12 @@ README·사용법은 읽는 안내, JSON은 설정이나 구조화된 기록, �
 
 [원본 파일 직접 열기](../../../%EC%B5%9C%EC%A2%85.json) · [같은 수준 상세](#user-content-reading-level-1)
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer · 최종.json
 
@@ -112,7 +105,7 @@ README·사용법은 읽는 안내, JSON은 설정이나 구조화된 기록, �
 
 ### LEVEL 2 · 자료의 목적·입력과 확인 순서
 
-**이 자료의 출력은 실행 결과가 아니라 지원 앱에서 해석할 설정 값입니다. schema1·이름 최종·7개 TEXT_TAP이 구조이고, 대상 문구/부분 일치/자동 인식/좌표/재시도/대기/스크롤 재시도가 행동의 조건을 연결합니다.**
+이 자료의 출력은 실행 결과가 아니라 지원 앱에서 해석할 설정 값입니다. schema1·이름 최종·7개 TEXT_TAP이 구조이고, 대상 문구/부분 일치/자동 인식/좌표/재시도/대기/스크롤 재시도가 행동의 조건을 연결합니다.
 
 설정 이름과 제품 버전은 관계가 없습니다.
 
@@ -150,16 +143,12 @@ UTF-8 편집기 열람에는 빌드·서명이 필요 없으며 schema 지원 �
 
 [원본 파일 직접 열기](../../../%EC%B5%9C%EC%A2%85.json) · [같은 수준 상세](#user-content-reading-level-2)
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner · 최종.json
 
@@ -185,7 +174,7 @@ UTF-8 편집기 열람에는 빌드·서명이 필요 없으며 schema 지원 �
 
 ### LEVEL 3 · 원문이 연결한 파일과 구성
 
-**아래 파일 목록에서 안내문을 먼저 읽고 사용할 설정과 검증 기록을 대조하십시오.**
+아래 파일 목록에서 안내문을 먼저 읽고 사용할 설정과 검증 기록을 대조하십시오.
 
 SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 증거는 아닙니다. 라이선스와 원문 파일을 보존하고 일부 자료가 없는 경우 다른 차수 파일로 임의 대체하지 않습니다.
 
@@ -195,7 +184,7 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 ### LEVEL 3 · 보존 범위와 전체 비교
 
-**수정 범위를 재확인할 때 아래 전체 비교에서 추가·수정·삭제 파일을 열고 주석·공백·개행까지 대조하십시오.**
+수정 범위를 재확인할 때 아래 전체 비교에서 추가·수정·삭제 파일을 열고 주석·공백·개행까지 대조하십시오.
 
 표시된 행 증감과 바이너리 크기·해시를 보존합니다. 기능 설명만으로 모든 파일 변경을 확인했다고 처리하지 않으며 비교 대상이 없는 자료에 이전 번호를 만들어 넣지 않습니다.
 
@@ -205,16 +194,12 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 [원본 파일 직접 열기](../../../%EC%B5%9C%EC%A2%85.json) · [같은 수준 상세](#user-content-reading-level-3)
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced · 최종.json
 
@@ -226,7 +211,7 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 ### LEVEL 4 · 자료의 목적·입력과 확인 순서
 
-**설정 계약과 런 타임 증거를 분리합니다. schema1·이름 최종의 7개 TEXT_TAP은 상위 실행 설정과 개별 텍스트/좌표/부분 일치/AUTO/재시도/대기/스크롤 재시도 필드를 결합합니다.**
+설정 계약과 런 타임 증거를 분리합니다. schema1·이름 최종의 7개 TEXT_TAP은 상위 실행 설정과 개별 텍스트/좌표/부분 일치/AUTO/재시도/대기/스크롤 재시도 필드를 결합합니다.
 
 파일 이름은 제품 배포 식별자가 아닙니다.
 
@@ -260,8 +245,6 @@ UTF-8 편집기 열람에는 빌드 도구·서명이 필요 없고 schema 지�
 
 [원본 파일 직접 열기](../../../%EC%B5%9C%EC%A2%85.json) · [같은 수준 상세](#user-content-reading-level-4)
 
-
-
 </details>
 
 <details>
@@ -269,19 +252,14 @@ UTF-8 편집기 열람에는 빌드 도구·서명이 필요 없고 schema 지�
 
 <a id="reading-level-5"></a>
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 기존의 전체 설명·표·코드·함수 참조·파일별 비교는 아래에 그대로 이어집니다. [자료 폴더](.) · [직전 비교·자료 범위](../../versions/%EC%B5%9C%EC%A2%85%EC%84%A4%EC%A0%95.md) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 <!-- reading-levels:end -->
 
-
 [프로젝트](../../../README.md) · [전체 차수](../../REVISION_INDEX.md) · [원본 자료](../../../%EC%B5%9C%EC%A2%85.json)
 
 <a name="-목적과-이-차수의-역할"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 목적과 이 차수의 역할
 
@@ -290,8 +268,6 @@ schema =1·이름 최종인 7 단계 글자 터치 설정입니다.
 <a name="features"></a>
 
 <a name="-핵심-기능과-보존-범위"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 핵심 기능과 보존 범위
 
@@ -302,8 +278,6 @@ schema =1·이름 최종인 7 단계 글자 터치 설정입니다.
 | 3 | 파일 이름의 최종은 사용자 매크로 이름이며 최신 앱 버전이나 별도 최종 제품이 아닙니다. |
 
 <a name="-입력처리출력"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 입력·처리·출력
 
@@ -317,8 +291,6 @@ schema =1·이름 최종인 7 단계 글자 터치 설정입니다.
 
 <a name="️-화면과-사용-흐름"></a>
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 화면과 사용 흐름
 
 1. schema =1, startAt =1, rounds =1, gap =1000, startDelay =0, maxMinutes =30을 확인합니다.
@@ -330,8 +302,6 @@ schema =1·이름 최종인 7 단계 글자 터치 설정입니다.
 
 <a name="-실제-자료-구성"></a>
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 실제 자료 구성
 
 | 경로 | 자료 종류 |
@@ -341,8 +311,6 @@ schema =1·이름 최종인 7 단계 글자 터치 설정입니다.
 <a name="setup"></a>
 
 <a name="-설치-환경과-실행사용법"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 설치 환경과 실행·사용법
 
@@ -354,8 +322,6 @@ UTF-8 JSON 편집기로 엽니다. schema를 지원하는 앱에서만 불러오
 
 <a name="-처리-결과와-출력-읽기"></a>
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 처리 결과와 출력 읽기
 
 **JSON에는 입력 조건만 들어 있습니다.**
@@ -363,8 +329,6 @@ UTF-8 JSON 편집기로 엽니다. schema를 지원하는 앱에서만 불러오
 실제 인식·터치·제출 성공 기록이나 APK 버전 정보는 없습니다.
 
 <a name="️-제약과-문제-해결"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 제약과 문제 해결
 
@@ -378,8 +342,6 @@ UTF-8 JSON 편집기로 엽니다. schema를 지원하는 앱에서만 불러오
 
 <a name="-직전-자료와-전체-비교"></a>
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 직전 자료와 전체 비교
 
 이 자료의 보존 범위와 기준 파일을 연결합니다.
@@ -388,10 +350,7 @@ UTF-8 JSON 편집기로 엽니다. schema를 지원하는 앱에서만 불러오
 
 추가·수정·삭제, 주석·공백·개행과 바이너리 크기·해시는 연결된 원래 비교 자료에서 확인합니다.
 
-
 <a name="-이-자료-안내-폴더의-구성"></a>
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 이 자료 안내 폴더의 구성
 
@@ -402,4 +361,3 @@ UTF-8 JSON 편집기로 엽니다. schema를 지원하는 앱에서만 불러오
 [원본 파일 직접 열기](../../../%EC%B5%9C%EC%A2%85.json) · [기존 설명 주소](../../versions/%EC%B5%9C%EC%A2%85%EC%84%A4%EC%A0%95.md)
 
 </details>
-

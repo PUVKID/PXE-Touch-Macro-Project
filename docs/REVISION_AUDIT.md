@@ -1,9 +1,6 @@
 # 차수별 공개 비교
 
-
 <a name="-모든-차수보관본과-전체-차이"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 모든 차수·보관본과 전체 차이
 

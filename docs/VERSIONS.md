@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="VERSIONS.md">한국어</a> &nbsp; · &nbsp; <a href="../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=docs%2FVERSIONS.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="VERSIONS.md">한국어</a> &nbsp;·&nbsp; <a href="../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=docs%2FVERSIONS.md">웹에서 보기 ↗</a></p>
+<p><a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <a name="️-차수별로-살펴보기"></a>
@@ -42,8 +41,6 @@
 
 <a name="-차수별-파일-구성"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 차수별 파일 구성
 
 **아래 표는 연구·개발 파일의 구성입니다.**
@@ -76,15 +73,11 @@
 - 추가·변경·이전 경로 수는 파일 비교 결과입니다. 기능 변경은 [README의 구체적인 구현·차수 설명](../README.md)을 함께 확인하세요.
 - 제외된 원데이터·모델·인증정보와 관리 문서는 이 표의 대상이 아닙니다.
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 2026-10-28·15차 공개 범위
 
-**15차에는 14차의 코드에 더해 빌드 설정·Manifest·리소스·글꼴/OFL을 수록했습니다.**
+15차에는 14차의 코드에 더해 빌드 설정·Manifest·리소스·글꼴/OFL을 수록했습니다.
 
 로컬 실행 기록·키·개인 프로필·빌드 캐시·APK는 별도로 관리합니다.
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 2026-10-28·16차 공개 범위
 
@@ -94,21 +87,13 @@
 
 <a name="-보관-범위-전체-감사"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 보관 범위 전체 감사
 
 [첫 화면과 연결된 모든 차수·최종 자료 및 전체 차이](REVISION_AUDIT.md). 부분 보관·제품 버전이 아닌 설정·비교 대상 없음은 해당 페이지에 구분했습니다.
 
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 22차·공개 준비 소스
 
 [기능과 실제 검증 범위](versions/22차.md) · [직전 전체 비교](revision-audit/22차.md) · [자료](../22차/)
-
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 23차·공개 준비 소스
 

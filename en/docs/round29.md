@@ -1,14 +1,13 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../README.md">한국어 홈</a> &nbsp; · &nbsp; <a href="round29.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround29.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../README.md">한국어 홈</a> &nbsp;·&nbsp; <a href="round29.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround29.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # PXE Revision 29 · 2.9.0
 
 [한국어](../../docs/versions/29차.md) · [Project](../README.md) · [Full source](../../29차/source) · [Full comparison](../../29차/28차대비_전체변경.diff)
 
-**Revision 29 preserves the recognition engine, macro execution and neutral native interface of 28/2.8.6.**
+Revision 29 preserves the recognition engine, macro execution and neutral native interface of 28/2.8.6.
 
 The new APK has versionCode 29/name 2.9.0 and its own build/delivery paths.
 
@@ -18,11 +17,9 @@ This is a new package and fresh regression run, not a new recognition algorithm,
 <details>
 <summary><strong>LEVEL 1 - Beginner · Install and run</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 · Install and run
 
-**Install the universal APK over the existing app, retaining the same package ID and signing certificate.**
+Install the universal APK over the existing app, retaining the same package ID and signing certificate.
 
 Android 11 or later and ARM64/x86_64 are supported.
 
@@ -53,11 +50,9 @@ A successful new target starts from the beginning; invalid input and cancellatio
 <details>
 <summary><strong>LEVEL 2 - Explorer · Understand recognition and execution</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 · Understand recognition and execution
 
-**Accessibility matching uses the entire actual node text, not contentDescription.**
+Accessibility matching uses the entire actual node text, not contentDescription.
 
 Automatic mode tries image OCR if accessibility finds nothing.
 
@@ -88,8 +83,6 @@ Conditional/back/retry actions and waiting for text remain available.
 <details>
 <summary><strong>LEVEL 3 - Practitioner · Configure and check</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 · Configure and check
 
 Recording,22 step types, tap/swipe/curve/multitouch/wait/back/branch/loops, action-level repeat and whole-sequence repeat retain their prior meanings.
@@ -119,11 +112,9 @@ User BlueStacks, games and default ADB 5037 were not operated.
 <details>
 <summary><strong>LEVEL 4 - Advanced · Inspect implementation boundaries</strong></summary>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 · Inspect implementation boundaries
 
-**All 63 app/src/main files,4,945,491 bytes, are byte-identical to revision 28.**
+All 63 app/src/main files,4,945,491 bytes, are byte-identical to revision 28.
 
 MacroService keeps one pending recognition query, generation checks, stale-result rejection and cancellable waits.
 
@@ -151,8 +142,6 @@ Graphify locally extracts selected code only; the graph is structural evidence, 
 <a name="reading-level-5"></a>
 <details>
 <summary><strong>LEVEL 5 - Expert · Read fresh evidence and limits</strong></summary>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 · Read fresh evidence and limits
 
@@ -184,4 +173,3 @@ Initial boot-offline evidence is preserved separately from product tests.
 [Same level Korean](../../docs/versions/29차.md#user-content-reading-level-5) · [Same level revision 28](round28.md#user-content-reading-level-5) · [Current verification](../../29차/검증_결과.md) · [Package hashes](../../29차/파일정보.json)
 
 </details>
-

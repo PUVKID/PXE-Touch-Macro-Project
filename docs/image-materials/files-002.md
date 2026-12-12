@@ -2,15 +2,11 @@
 
 # 화면·이미지 자료 2
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 <div align="center">
 
 [전체 목차](../IMAGE_MATERIALS.md)
 
 </div>
-
 
 **원문 이미지:** [4c83f8568ec7_control-restart-after-setup.png](../../%EC%9E%90%EB%A3%8C/%ED%99%94%EB%A9%B4%EA%B3%BC%EA%B2%80%EC%A6%9D/4c83f8568ec7_control-restart-after-setup.png)
 
@@ -611,4 +607,3 @@
 **원본 차수·경로:** `15차/source/work/public-repo/assets/previews/pxe15-list-settings.png`<br>`15차/source/work/verifier15-final3-focused-ui/PXE15_목록_기본설정.png`<br>`16차/source/work/public-repo/assets/previews/pxe15-list-settings.png`
 
 **크기·SHA256:** 1080×2280 · 185,472 B<br>`7103bb465ff99eb37b8de2b063d9714af778f84d08306b7415cff13b909cfc3a`
-

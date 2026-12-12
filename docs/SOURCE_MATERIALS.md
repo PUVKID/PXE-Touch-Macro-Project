@@ -27,8 +27,6 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner · 고유 작업 자료
 
 [LEVEL 2](#user-content-reading-level-2) · [LEVEL 3](#user-content-reading-level-3) · [LEVEL 4](#user-content-reading-level-4) · [LEVEL 5](#user-content-reading-level-5)
@@ -144,16 +142,12 @@ README·사용법은 읽는 안내, JSON은 설정이나 구조화된 기록, �
 
 [파일 전체 명세](source-materials/files.json) · [공개 ZIP 멤버 대응](source-materials/archive-members.json)
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 2 · Explorer — 구성과 연결 원리</strong></summary>
 
 <a id="reading-level-2"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer · 고유 작업 자료
 
@@ -165,7 +159,7 @@ README·사용법은 읽는 안내, JSON은 설정이나 구조화된 기록, �
 
 ### LEVEL 2 · 자료의 목적·입력과 확인 순서
 
-**보관 단위는 제품 버전 하나가 아니라 출처·시점·원래 경로가 결합된 파일입니다.**
+보관 단위는 제품 버전 하나가 아니라 출처·시점·원래 경로가 결합된 파일입니다.
 
 코드·설정·사용/설계/실험 문서·자체 리소스·라이선스의 346개는 기존 공개 기준과 바이트가 다른 목록이며 전체 차수 공개 파일은 각 비교 명세에 별도로 있습니다. **보존 목록과 배포 구조를 구분**해야 합니다.
 
@@ -248,16 +242,12 @@ ZIP 검토는 중앙 목록·경로 탈출·링크·암호화·크기 경계와 
 
 [파일 전체 명세](source-materials/files.json) · [공개 ZIP 멤버 대응](source-materials/archive-members.json)
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 3 · Practitioner — 준비·실행·결과 확인</strong></summary>
 
 <a id="reading-level-3"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner · 고유 작업 자료
 
@@ -269,7 +259,7 @@ ZIP 검토는 중앙 목록·경로 탈출·링크·암호화·크기 경계와 
 
 ### LEVEL 3 · 자료의 목적·입력과 확인 순서
 
-**첫 화면 차수 표와 보존 목록에서 필요한 원래 차수·경로를 찾고 해당 코드와 차수 설명을 함께 읽으십시오.**
+첫 화면 차수 표와 보존 목록에서 필요한 원래 차수·경로를 찾고 해당 코드와 차수 설명을 함께 읽으십시오.
 
 제품 설정/사용법/설계/실험/자체 리소스/라이선스의 출처를 보존합니다. 346개는 기존 공개 기준과 바이트가 다른 제품 자료 목록이며 각 차수 전체 공개 파일은 별도 비교 명세를 확인합니다.
 
@@ -285,7 +275,7 @@ ZIP의 중앙 목록·경로 탈출·링크·암호화·크기 검사와 실제 
 
 ### LEVEL 3 · 원문이 연결한 파일과 구성
 
-**아래 파일 목록에서 안내문을 먼저 읽고 사용할 설정과 검증 기록을 대조하십시오.**
+아래 파일 목록에서 안내문을 먼저 읽고 사용할 설정과 검증 기록을 대조하십시오.
 
 SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 증거는 아닙니다. 라이선스와 원문 파일을 보존하고 일부 자료가 없는 경우 다른 차수 파일로 임의 대체하지 않습니다.
 
@@ -313,7 +303,7 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 ### LEVEL 3 · 보존 범위와 전체 비교
 
-**수정 범위를 재확인할 때 아래 전체 비교에서 추가·수정·삭제 파일을 열고 주석·공백·개행까지 대조하십시오.**
+수정 범위를 재확인할 때 아래 전체 비교에서 추가·수정·삭제 파일을 열고 주석·공백·개행까지 대조하십시오.
 
 표시된 행 증감과 바이너리 크기·해시를 보존합니다. 기능 설명만으로 모든 파일 변경을 확인했다고 처리하지 않으며 비교 대상이 없는 자료에 이전 번호를 만들어 넣지 않습니다.
 
@@ -346,16 +336,12 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 [파일 전체 명세](source-materials/files.json) · [공개 ZIP 멤버 대응](source-materials/archive-members.json)
 
-
-
 </details>
 
 <details>
 <summary><strong>LEVEL 4 · Advanced — 구현·설계·실패 처리</strong></summary>
 
 <a id="reading-level-4"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced · 고유 작업 자료
 
@@ -446,8 +432,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 [파일 전체 명세](source-materials/files.json) · [공개 ZIP 멤버 대응](source-materials/archive-members.json)
 
-
-
 </details>
 
 <details>
@@ -455,19 +439,14 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 <a id="reading-level-5"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 기존의 전체 설명·표·코드·함수 참조·파일별 비교는 아래에 그대로 이어집니다. [자료 폴더](../%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C/%EC%9E%91%EC%97%85%EC%86%8C%EC%8A%A4) · [직전 비교·자료 범위](REVISION_AUDIT.md) · [이 차수의 원래 전체 상세](#user-content-reading-level-5)
 <!-- reading-levels:end -->
 
-
 [프로젝트](../README.md) · [전체 차수](REVISION_INDEX.md) · [원본 자료](../%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C/%EC%9E%91%EC%97%85%EC%86%8C%EC%8A%A4)
 
 <a name="-목적과-이-차수의-역할"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 목적과 이 차수의 역할
 
@@ -476,8 +455,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 <a name="features"></a>
 
 <a name="-핵심-기능과-보존-범위"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 핵심 기능과 보존 범위
 
@@ -501,10 +478,7 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 각 ZIP의 모든 멤버 판단은 비공개 검토 명세에, 공개 대응 멤버는 아래 JSON에 있습니다.
 
-
 <a name="-입력처리출력"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 입력·처리·출력
 
@@ -518,8 +492,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 <a name="️-화면과-사용-흐름"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 화면과 사용 흐름
 
 1.
@@ -531,8 +503,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 <a name="structure"></a>
 
 <a name="-실제-자료-구성"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 실제 자료 구성
 
@@ -547,8 +517,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 | **[work/](../%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C/%EC%9E%91%EC%97%85%EC%86%8C%EC%8A%A4/work)** | 하위 자료 폴더 |
 
 <a name="-주요-모듈과-코드-읽기"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 주요 모듈과 코드 읽기
 
@@ -568,8 +536,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 <a name="-설치-환경과-실행사용법"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 설치 환경과 실행·사용법
 
 **이 묶음은 서로 다른 시점의 작업 자료를 원래 경로로 보관합니다.**
@@ -582,8 +548,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 
 <a name="-처리-결과와-출력-읽기"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 처리 결과와 출력 읽기
 
 **원래 위치와 파일 크기·SHA-256으로 보존 대응을 확인합니다.**
@@ -591,8 +555,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 같은 이름의 파일도 시점과 경로가 다르면 다른 자료입니다.
 
 <a name="️-제약과-문제-해결"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 제약과 문제 해결
 
@@ -604,8 +566,6 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 <a name="changes"></a>
 
 <a name="-직전-자료와-전체-비교"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 직전 자료와 전체 비교
 
@@ -648,4 +608,3 @@ SHA-256 파일은 대응 APK 등의 동일성 확인용이며 실행 성능의 �
 [프로젝트](../README.md) · [전체 차수](REVISION_INDEX.md) · [원본 자료](../%EB%B3%B4%EC%A1%B4%EC%9E%90%EB%A3%8C/%EC%9E%91%EC%97%85%EC%86%8C%EC%8A%A4)
 
 </details>
-

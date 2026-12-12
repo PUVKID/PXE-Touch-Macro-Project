@@ -1,19 +1,14 @@
 <!-- ky-reader:start -->
-<p align="center"><img src="../assets/ky/mark.svg" alt="" width="54"/></p>
-
-<h1 align="center" id="project-title">PXE Project</h1>
-<p align="center">Use on-screen text to drive conditional taps and scrolling.</p>
-<p align="center"><a href="../README.md">한국어 홈</a> &nbsp; · &nbsp; <a href="README-revision26.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2FREADME-revision26.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="docs/levels/level1.md"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="docs/levels/level2.md"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="docs/levels/level3.md"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="docs/levels/level4.md"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="docs/levels/level5.md"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<h1 id="project-title">PXE Project</h1>
+<p>Use on-screen text to drive conditional taps and scrolling.</p>
+<p><a href="../README.md">한국어 홈</a> &nbsp;·&nbsp; <a href="README-revision26.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2FREADME-revision26.md">Open explorer ↗</a></p>
+<p><a href="docs/levels/level1.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="docs/levels/level2.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="docs/levels/level3.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="docs/levels/level4.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="docs/levels/level5.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <a name="-pxe-project"></a>
 
 Additional operational checks: [75 actual OCR operations and five cycles of entry, 15 repetitions, and return (Korean source)](../실행점검/26차_연속운용/README.md) — two new device checks were added without changing the product APK.
 <a id="pxe-project"></a>
-
-
 
 An Android macro that checks user-defined text and regions to perform touches, scrolling, and back navigation.
 
@@ -22,8 +17,6 @@ Current app: revision 26 · 2.6.0 · Android 11 or later · ARM64 / x86_64 · of
 [User guide (Korean source)](../최종/사용안내.md) · [Revision 26 details (Korean source)](../docs/versions/26차.md#user-content-reading-level-1) · [Full source (Korean source)](../26차/source) · [Verification results (Korean source)](../26차/검증_결과.md)
 
 <a id="읽는-수준-선택"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Choose a reading level
 
@@ -36,8 +29,6 @@ Current app: revision 26 · 2.6.0 · Android 11 or later · ARM64 / x86_64 · of
 | **[Level 5 · Expert](docs/levels/level5.md)**<br>[한국어](../docs/읽기안내/레벨5.md) | Code, execution evidence, and full comparisons |
 
 <a id="27차-준비본--속도와-화면-정리"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revision 27 preparation build · speed and screen refinements
 
@@ -55,8 +46,6 @@ This does not represent the completion time of an entire game macro or accuracy 
 
 <a id="26차--16차-기반-경량-인식"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Revision 26 · lightweight recognition based on revision 16
 
 | Feature | Current behavior |
@@ -71,8 +60,6 @@ This does not represent the completion time of an entire game macro or accuracy 
 
 <a id="확인한-결과"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Observed results
 
 | Item | Revision 26 result |
@@ -85,8 +72,6 @@ This does not represent the completion time of an entire game macro or accuracy 
 The actual user's BlueStacks, game, Note10+, and operation of 6 instances simultaneously were not operated or measured in this round. [Verification results (Korean source)](../26차/검증_결과.md) separate the evidence for each feature from the unverified scope. The APK and full package ZIP are provided in the local revision 26 and final folders; binaries are not uploaded to GitHub.
 
 <a id="빠른-시작"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Quick start
 
@@ -104,11 +89,9 @@ Install the universal APK as an update over the existing app and enable accessib
 
 <a id="전체-차수"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## All revisions
 
-**Each revision description covers that revision's features, settings, and results.**
+Each revision description covers that revision's features, settings, and results.
 
 Comparisons with the preceding revision appear under **Changes and differences** in each document.
 

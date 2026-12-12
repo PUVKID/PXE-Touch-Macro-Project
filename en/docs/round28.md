@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../README.md">한국어 홈</a> &nbsp; · &nbsp; <a href="round28.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround28.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../README.md">한국어 홈</a> &nbsp;·&nbsp; <a href="round28.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround28.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Revision 28 · 2.8.6 Recognition Recovery
@@ -22,13 +21,11 @@ Existing macros, scrolling and the neutral light/dark palette are retained.
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### Find the intended word before running a macro
 
-**A macro is a saved sequence of touches, waits, gestures and back actions.**
+A macro is a saved sequence of touches, waits, gestures and back actions.
 
 OCR reads text from the screen image. PXE includes the Korean OCR model locally; screen images do not need to be sent away for OCR.
 
@@ -52,8 +49,6 @@ A new target is not a rewrite of the saved general macro action list. OCR can st
 [한국어 · same level](../../28차/상세설명.md#user-content-reading-level-1) · [Project guide · Korean](../../docs/읽기안내/레벨1.md) · [Complete shared behavior](#user-content-shared-contract)
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -82,8 +77,6 @@ Recorded gestures use their saved paths and durations; these automatic-motion co
 [한국어 · same level](../../28차/상세설명.md#user-content-reading-level-2) · [Project guide · Korean](../../docs/읽기안내/레벨2.md) · [Full features and changes](#user-content-shared-contract)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -136,8 +129,6 @@ Exact SHA-256 values and signer fingerprint are in [package metadata](../../28�
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 ### Match original text, then apply geometry
@@ -167,13 +158,11 @@ The code waits in short cancellable intervals until the old work is ready, while
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 ### Separate regression recovery from performance claims
 
-**The repaired corpus reproduces missing Korean spacing and a false Latin/digit split.**
+The repaired corpus reproduces missing Korean spacing and a false Latin/digit split.
 
 The new boundary measurement preserves exact inner characters, uses only the original image and falls back when mapping is uncertain.
 
@@ -209,8 +198,6 @@ The local Graphify graph uses selected Java/Python/Rust code only. It supports s
 [한국어 · same level](../../28차/상세설명.md#user-content-reading-level-5) · [Project guide · Korean](../../docs/읽기안내/레벨5.md) · [Verification record](../../28차/검증_결과.md) · [Full readable comparison](../../28차/전체변경_분할/변경_1.md)
 
 <a id="shared-contract"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Shared Recognition, Features and Design
 
@@ -254,8 +241,6 @@ Screen-information mode compares complete node text and ignores `contentDescript
 | **Progress widget** | Collapsed 104×44dp; expanded width 280dp; progress/time/target/shortcuts | Upper/app pause-stop retained; lower pause-stop removed |
 
 [Korean full contract](../../28차/상세설명.md#user-content-pxe28-current-contract) · [Revision 28 source](../../28차/source/) · [Previous revision 27 · Korean](../../27차/상세설명.md) · [Original revision 26 English and earlier history](../README-revision26.md)
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 2.8.6 Single-pass Boundary Repair
 

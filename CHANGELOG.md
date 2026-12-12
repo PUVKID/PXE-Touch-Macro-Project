@@ -1,7 +1,5 @@
 # 변경 기록
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 2026-12-03 · 31차 3.1.0
 
 **작은 글자의 탐지 영역·문맥 확대·어두운 배경 명암·좌표 복원을 개선했습니다.**
@@ -9,8 +7,6 @@
 기존 디자인과 기능을 유지하고 단위 112·린트 0·장치 72개 방법을 확인했습니다.
 
 [현재 상세](docs/versions/31차.md) · [검사와 한계](31차/검증_결과.md) · [직전 비교](docs/revision-audit/31차.md)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 2026-12-02 · 30차 3.0.0
 
@@ -23,9 +19,6 @@
 
 [현재 안내](30차/README.md) · [검사와 한계](30차/검증_결과.md) · [직전 비교](docs/revision-audit/30차.md)
 
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 2026-12-02 · 29차 2.9.0
 
 | 변경 | 결과 |
@@ -36,9 +29,6 @@
 | **보존** | 28차 원본 해시 동일·29차 문서/파일 별도 |
 
 [현재 안내](29차/README.md) · [검사와 한계](29차/검증_결과.md) · [직전 비교](docs/revision-audit/29차.md)
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 2026-12-02 · 28차 2.8.6
 
@@ -52,9 +42,6 @@
 
 [현재 설명](28차/README.md) · [현재 검증과 한계](28차/검증_결과.md) · [전체 변경](docs/revision-audit/28차.md)
 
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 24차·차수별 문서 정리
 
 - 각 차수는 해당 차수의 설명과 결과만 다룹니다.
@@ -63,8 +50,6 @@
 - 앱 코드·APK는 변경하지 않았습니다.
 
 [문서 작성 기준](docs/차수별_문서작성기준.md) · [문서 정리 차이](docs/revision-audit/24차_문서정리.md)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 24차·화면 이미지 학습과 응답 복구
 
@@ -75,8 +60,6 @@
 - 전용 기기 기능 1개·시 각 2개 결과와 최종 파일 정보를 24차 기록에 연결했습니다.
 
 [24차 상세](docs/versions/24차.md#reading-level-5) · [결과](24차/검증_결과.md) · [제품 차이](docs/revision-audit/24차.md)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 이전 차수
 

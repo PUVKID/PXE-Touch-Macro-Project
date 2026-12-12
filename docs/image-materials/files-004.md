@@ -2,15 +2,11 @@
 
 # 화면·이미지 자료 4
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 <div align="center">
 
 [전체 목차](../IMAGE_MATERIALS.md)
 
 </div>
-
 
 **원문 이미지:** [5e594a931487_화면_08.png](../../%EC%9E%90%EB%A3%8C/%ED%99%94%EB%A9%B4%EA%B3%BC%EA%B2%80%EC%A6%9D/5e594a931487_%ED%99%94%EB%A9%B4_08.png)
 
@@ -149,4 +145,3 @@
 **원본 차수·경로:** `코드/NEXReference/nex-theme-dialog.png`
 
 **크기·SHA256:** 1080×2280 · 102,133 B<br>`0b419595f1ad6310c4ebf7aef9687d7cca2e68e03e092690047f7512b038c631`
-

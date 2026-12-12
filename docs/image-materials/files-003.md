@@ -2,15 +2,11 @@
 
 # 화면·이미지 자료 3
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 <div align="center">
 
 [전체 목차](../IMAGE_MATERIALS.md)
 
 </div>
-
 
 **원문 이미지:** [pxe15-step-settings.png](../../assets/previews/pxe15-step-settings.png)
 
@@ -611,4 +607,3 @@
 **원본 차수·경로:** `실행점검/1차/화면_07.png`
 
 **크기·SHA256:** 720×1280 · 674,012 B<br>`b75d620388d9b32df80c203861ab76b069468bc803e2930118723a0734db0cbe`
-

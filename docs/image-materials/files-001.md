@@ -2,15 +2,11 @@
 
 # 화면·이미지 자료 1
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 <div align="center">
 
 [전체 목차](../IMAGE_MATERIALS.md)
 
 </div>
-
 
 **원문 이미지:** [e08295bc2efa_guide_ready.png](../../%EC%9E%90%EB%A3%8C/%ED%99%94%EB%A9%B4%EA%B3%BC%EA%B2%80%EC%A6%9D/e08295bc2efa_guide_ready.png)
 
@@ -611,4 +607,3 @@
 **원본 차수·경로:** `14차/source/work/ui-captures14/files/PXE_라이트_탐지.png`
 
 **크기·SHA256:** 1080×2280 · 119,588 B<br>`96ed8d3645a2b8fa6a9c7645ba17c36ef23147fa102d03ec102c2c51d67bb6a6`
-

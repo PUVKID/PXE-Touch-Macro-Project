@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=%EC%B5%9C%EC%A2%85%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=PXE-Touch-Macro-Project&amp;view=doc&amp;file=%EC%B5%9C%EC%A2%85%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # PXE 최종 · 26차
@@ -23,16 +22,12 @@ GitHub에는 바이너리를 업로드하지 않았습니다. 개인 키·실행
 <a id="reading-level-1"></a>
 <a id="current-final-level-1"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 [같은 수준의 설치·기능·결과 설명](../docs/versions/26차.md#user-content-reading-level-1) · [같은 수준 프로젝트](../docs/읽기안내/레벨1.md). 공용 APK는 Android 11 이상과 두 ABI를 지원하며, 확인한 환경과 오류·취소·보존 범위는 26차 검증 결과에 구분합니다.
 
 <a id="reading-level-2"></a>
 <a id="current-final-level-2"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -41,16 +36,12 @@ GitHub에는 바이너리를 업로드하지 않았습니다. 개인 키·실행
 <a id="reading-level-3"></a>
 <a id="current-final-level-3"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 - Practitioner
 
 [같은 수준의 설치·기능·결과 설명](../docs/versions/26차.md#user-content-reading-level-3) · [같은 수준 프로젝트](../docs/읽기안내/레벨3.md). 공용 APK는 Android 11 이상과 두 ABI를 지원하며, 확인한 환경과 오류·취소·보존 범위는 26차 검증 결과에 구분합니다.
 
 <a id="reading-level-4"></a>
 <a id="current-final-level-4"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -59,12 +50,9 @@ GitHub에는 바이너리를 업로드하지 않았습니다. 개인 키·실행
 <a id="reading-level-5"></a>
 <a id="current-final-level-5"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 [같은 수준의 설치·기능·결과 설명](../docs/versions/26차.md#user-content-reading-level-5) · [같은 수준 프로젝트](../docs/읽기안내/레벨5.md). 공용 APK는 Android 11 이상과 두 ABI를 지원하며, 확인한 환경과 오류·취소·보존 범위는 26차 검증 결과에 구분합니다.
-
 
 [LEVEL 1](#user-content-reading-level-1) · [LEVEL 2](#user-content-reading-level-2) · [LEVEL 3](#user-content-reading-level-3) · [LEVEL 4](#user-content-reading-level-4) · [LEVEL 5](#user-content-reading-level-5)
 
@@ -75,7 +63,6 @@ GitHub에는 바이너리를 업로드하지 않았습니다. 개인 키·실행
 
 현재 26차의 파일이나 검사 결과가 아닙니다. 26차는 **별도 AI**를 포함하지 않으며 ZIP 구성과 최종 파일은 위 최신 안내를 따릅니다.
 
-
 ### PXE 최종·24차
 
 **24차 당시 앱 버전은 2.4.0입니다.**
@@ -83,8 +70,6 @@ GitHub에는 바이너리를 업로드하지 않았습니다. 개인 키·실행
 휴대 전화와 64비트 Android 에뮬레이터에서 같은 공용 APK를 사용합니다.
 
 [사용 안내](사용안내.md) · [24차 기능 설명](../docs/versions/24차.md#user-content-reading-level-1) · [소스와 빌드](../24차/source/README.md) · [검증 결과](../24차/검증_결과.md)
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 파일
 
@@ -102,17 +87,12 @@ APK와 ZIP은 24차 당시 로컬 최종 폴더에 제공됩니다. GitHub에는
 
 <!-- historical-24-reading-levels:start -->
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 읽는 수준 선택
 
 [LEVEL 1 - Beginner](#historical-24-level-1) · [LEVEL 2 - Explorer](#historical-24-level-2) · [LEVEL 3 - Practitioner](#historical-24-level-3) · [LEVEL 4 - Advanced](#historical-24-level-4) · [LEVEL 5 - Expert](#historical-24-level-5)
 <!-- historical-24-reading-levels:end -->
 
 <a id="historical-24-level-1"></a>
-
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 - Beginner · 설치와 시작
 
@@ -123,13 +103,9 @@ APK와 ZIP은 24차 당시 로컬 최종 폴더에 제공됩니다. GitHub에는
 | **원본 보관·필수 권한** | 업데이트 전에 개인 매크로와 시범 파일을 따로 보관하고, 설치 뒤 접근성·화면 위 표시 권한을 설정합니다. |
 | **기본 매크로 독립 사용** | 기존 매크로가 기본이며 AI를 켜지 않아도 사용할 수 있습니다. |
 
-
 [24차 같은 수준 상세](../docs/versions/24차.md#user-content-reading-level-1) · [같은 수준 프로젝트](../docs/읽기안내/레벨1.md)
 
 <a id="historical-24-level-2"></a>
-
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer · 동작 흐름
 
@@ -139,13 +115,9 @@ APK와 ZIP은 24차 당시 로컬 최종 폴더에 제공됩니다. GitHub에는
 | **위치 터치·미발견 분기** | 조건을 만족한 현재 위치를 터치하며, 미발견 시 뒤로 가기·스크롤·새로 고침 등의 분기를 설정합니다. |
 | **선택형 시각 정책** | 선택형 AI는 글자와 그림 시범으로 등록한 행동을 고르고 이미지 위치를 현재 화면에서 다시 찾습니다. |
 
-
 [24차 같은 수준 상세](../docs/versions/24차.md#user-content-reading-level-2) · [같은 수준 프로젝트](../docs/읽기안내/레벨2.md)
 
 <a id="historical-24-level-3"></a>
-
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner · 설정과 사용
 
@@ -156,13 +128,9 @@ APK와 ZIP은 24차 당시 로컬 최종 폴더에 제공됩니다. GitHub에는
 | **전체·개별 반복 구분** | 전체 반복과 개별 동작 반복은 별도입니다. |
 | **일시정지·재개·중단** | Ⅱ/▶로 일시정지·계속 실행하고 ■로 중단합니다. |
 
-
 [24차 같은 수준 상세](../docs/versions/24차.md#user-content-reading-level-3) · [같은 수준 프로젝트](../docs/읽기안내/레벨3.md)
 
 <a id="historical-24-level-4"></a>
-
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced · 호환성과 실행 경계
 
@@ -173,23 +141,17 @@ APK와 ZIP은 24차 당시 로컬 최종 폴더에 제공됩니다. GitHub에는
 | **동일 future 대기** | 이미 보낸 입력의 응답이 늦으면 같은 future를 기다립니다. |
 | **재시도·재전송·중단 경계** | 캡처 준비 재시도와 터치 재전송을 구분하며 취소·일시 정지·대상 앱 경계를 유지합니다. |
 
-
 [24차 같은 수준 상세](../docs/versions/24차.md#user-content-reading-level-4) · [같은 수준 프로젝트](../docs/읽기안내/레벨4.md)
 
 <a id="historical-24-level-5"></a>
 
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert · 제품과 검증 근거
 
-**정상 빌드 13에서 단위 44 클래스·280개, 린트 오류 0개·경고 4개를 확인했습니다.**
+정상 빌드 13에서 단위 44 클래스·280개, 린트 오류 0개·경고 4개를 확인했습니다.
 
 전용 시험은 기능 1개와 시 각 2개입니다. 기기 시험 제품과 최종 APK의 내부 payload는 동일하고 APK 전체는 서명 블록 차이로 다릅니다. 실제 게임 속도·다른 설치 이식·장기 무중단 운용은 측정하지 않았습니다.
 
 [24차 같은 수준 상세](../docs/versions/24차.md#user-content-reading-level-5) · [같은 수준 프로젝트](../docs/읽기안내/레벨5.md)
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 바뀐 점·차이점
 
