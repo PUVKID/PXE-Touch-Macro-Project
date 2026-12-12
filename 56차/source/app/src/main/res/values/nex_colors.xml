@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <color name="nex_blue">#151E32</color>
+ <color name="nex_soft_light">#E1F5FF</color>
+ <color name="nex_soft_dark">#1A344C</color>
+ <color name="pxe_accent_ink_light">#075B79</color>
+ <color name="pxe_accent_ink_dark">#53D7FF</color>
+</resources>

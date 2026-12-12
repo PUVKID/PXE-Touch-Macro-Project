@@ -1,0 +1,317 @@
+use std::ffi::c_void;
+use std::slice;
+
+#[repr(C)]
+#[derive(Default)]
+struct BitmapInfo {
+    width: u32,
+    height: u32,
+    stride: u32,
+    format: i32,
+    flags: u32,
+}
+
+#[link(name = "jnigraphics")]
+extern "C" {
+    fn AndroidBitmap_getInfo(env: *mut c_void, bitmap: *mut c_void, info: *mut BitmapInfo) -> i32;
+    fn AndroidBitmap_lockPixels(env: *mut c_void, bitmap: *mut c_void, pixels: *mut *mut c_void) -> i32;
+    fn AndroidBitmap_unlockPixels(env: *mut c_void, bitmap: *mut c_void) -> i32;
+}
+
+const RGBA_8888: i32 = 1;
+const OPAQUE_ALPHA: u32 = 0xff00_0000;
+const JAVA_FALLBACK: i64 = -1;
+
+enum Row {
+    Same,
+    Different,
+    NonOpaque,
+}
+
+fn compare_row(row: &[u32], color: u32) -> Row {
+    if row.iter().all(|&pixel| pixel == color) {
+        return Row::Same;
+    }
+    for &pixel in row {
+        if pixel & OPAQUE_ALPHA != OPAQUE_ALPHA {
+            return Row::NonOpaque;
+        }
+        if pixel != color {
+            return Row::Different;
+        }
+    }
+    Row::Different
+}
+
+fn scan_edges(pixels: &[u32], width: usize, height: usize, stride: usize) -> Option<(usize, usize)> {
+    let row = |y: usize| &pixels[y * stride..y * stride + width];
+    let mut top = 0;
+    let mut bottom = height;
+    let last_color = row(bottom - 1)[0];
+    if last_color & OPAQUE_ALPHA != OPAQUE_ALPHA {
+        return None;
+    }
+    while bottom > top {
+        match compare_row(row(bottom - 1), last_color) {
+            Row::Same => bottom -= 1,
+            Row::Different => break,
+            Row::NonOpaque => return None,
+        }
+    }
+    if bottom == top {
+        return Some((0, height));
+    }
+    let first_color = row(top)[0];
+    if first_color & OPAQUE_ALPHA != OPAQUE_ALPHA {
+        return None;
+    }
+    while top < bottom {
+        match compare_row(row(top), first_color) {
+            Row::Same => top += 1,
+            Row::Different => break,
+            Row::NonOpaque => return None,
+        }
+    }
+    Some((top, bottom))
+}
+
+fn read_bitmap<T>(
+    env:*mut c_void,
+    bitmap:*mut c_void,
+    read:impl FnOnce(&[u32],usize,usize,usize)->Option<T>,
+)->Option<T>{
+    let mut info=BitmapInfo::default();
+    if unsafe { AndroidBitmap_getInfo(env,bitmap,&mut info) }!=0
+        ||info.format!=RGBA_8888||info.width==0||info.height==0
+        ||info.stride%4!=0||info.stride/4<info.width{
+        return None;
+    }
+    let width=info.width as usize;
+    let height=info.height as usize;
+    let stride=info.stride as usize/4;
+    let count=(height-1).checked_mul(stride)?.checked_add(width)?;
+    if count>isize::MAX as usize/4{return None;}
+    let mut address=std::ptr::null_mut();
+    if unsafe{AndroidBitmap_lockPixels(env,bitmap,&mut address)}!=0{return None;}
+    // The Android pixel buffer stays live during the closure.
+    let result=if !address.is_null()&&address.cast::<u32>().is_aligned(){
+        read(unsafe{slice::from_raw_parts(address.cast::<u32>(),count)},width,height,stride)
+    }else{None};
+    if unsafe{AndroidBitmap_unlockPixels(env,bitmap)}!=0{return None;}
+    result
+}
+
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_OcrNative_uniformRows(
+    env:*mut c_void,_class:*mut c_void,bitmap:*mut c_void,
+)->i64{
+    read_bitmap(env,bitmap,scan_edges)
+        .map_or(JAVA_FALLBACK,|(top,bottom)|((top as i64)<<32)|bottom as i64)
+}
+
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_OcrNative_isDark(
+    env:*mut c_void,_class:*mut c_void,bitmap:*mut c_void,
+    left:i32,top:i32,right:i32,bottom:i32,
+)->i32{
+    if left<0||top<0||right<=left||bottom<=top{return -1;}
+    let (left,top,right,bottom)=(left as usize,top as usize,right as usize,bottom as usize);
+    read_bitmap(env,bitmap,|pixels,width,height,stride|{
+        if right>width||bottom>height{return None;}
+        let mut dark=0;
+        for y in 0..8{
+            let row=(top+((2*y+1)*(bottom-top))/16)*stride;
+            for x in 0..8{
+                let column=left+((2*x+1)*(right-left))/16;
+                let [r,g,b,a]=pixels[row+column].to_le_bytes();
+                if a!=255{return None;}
+                let brightness=u32::from(r)*299+u32::from(g)*587+u32::from(b)*114;
+                if brightness<96000{dark+=1;}
+            }
+        }
+        Some(i32::from(dark>=33))
+    }).unwrap_or(-1)
+}
+
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_OcrNative_pixelsEqual(
+    env: *mut c_void,
+    _class: *mut c_void,
+    left: *mut c_void,
+    right: *mut c_void,
+) -> u8 {
+    let equal = read_bitmap(env, left, |a, width, height, stride_a| {
+        read_bitmap(env, right, |b, other_width, other_height, stride_b| {
+            if width != other_width || height != other_height {
+                return Some(false);
+            }
+            Some((0..height).all(|y| {
+                let row_a = y * stride_a;
+                let row_b = y * stride_b;
+                a[row_a..row_a + width] == b[row_b..row_b + width]
+            }))
+        })
+    });
+    u8::from(equal.unwrap_or(false))
+}
+
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_OcrNative_regionEqual(
+    env: *mut c_void,
+    _class: *mut c_void,
+    patch: *mut c_void,
+    screen: *mut c_void,
+    left: i32,
+    top: i32,
+) -> u8 {
+    if left < 0 || top < 0 {
+        return 0;
+    }
+    let (left, top) = (left as usize, top as usize);
+    let equal = read_bitmap(env, patch, |a, width, height, stride_a| {
+        read_bitmap(env, screen, |b, screen_width, screen_height, stride_b| {
+            if left > screen_width || top > screen_height
+                || width > screen_width - left || height > screen_height - top {
+                return Some(false);
+            }
+            Some((0..height).all(|y| {
+                let row_a = y * stride_a;
+                let row_b = (top + y) * stride_b + left;
+                a[row_a..row_a + width] == b[row_b..row_b + width]
+            }))
+        })
+    });
+    u8::from(equal.unwrap_or(false))
+}
+
+/// Exact high-contrast ink masks on an opaque background. Background feedback from
+/// touch may dim the field, but it must leave the ink color and both masks intact.
+fn same_text_ink(
+    a: impl Iterator<Item = u32> + Clone,
+    b: impl Iterator<Item = u32> + Clone,
+) -> bool {
+    fn luma(pixel: u32) -> u32 {
+        let r = pixel & 255;
+        let g = (pixel >> 8) & 255;
+        let b = (pixel >> 16) & 255;
+        (54 * r + 183 * g + 19 * b) >> 8
+    }
+    fn bounds(pixels: impl Iterator<Item = u32>) -> Option<(u32, u32)> {
+        let (mut ink, mut peak) = (0xffffffff, 0);
+        for value in pixels {
+            if value >> 24 != 255 {
+                return None;
+            }
+            let level = luma(value);
+            if level < luma(ink) {
+                ink = value;
+            }
+            peak = peak.max(level);
+        }
+        (peak >= luma(ink) + 120).then_some((ink, peak))
+    }
+    let (Some((ink_a, peak_a)), Some((ink_b, peak_b))) = (bounds(a.clone()), bounds(b.clone())) else {
+        return false;
+    };
+    if ink_a != ink_b || peak_a.abs_diff(peak_b) > 48 {
+        return false;
+    }
+    let dark = luma(ink_a);
+    let mut solid = 0;
+    for (p, q) in a.zip(b) {
+        if (p == ink_a) != (q == ink_b) {
+            return false;
+        }
+        if p == ink_a {
+            solid += 1;
+        }
+        for numerator in [1, 2, 3] {
+            let cut_a = dark + (peak_a - dark) * numerator / 4;
+            let cut_b = dark + (peak_b - dark) * numerator / 4;
+            if (luma(p) < cut_a) != (luma(q) < cut_b) {
+                return false;
+            }
+        }
+    }
+    solid >= 16
+}
+
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_OcrNative_glyphsEqual(
+    env: *mut c_void,
+    _class: *mut c_void,
+    patch: *mut c_void,
+    screen: *mut c_void,
+    left: i32,
+    top: i32,
+) -> u8 {
+    if left < 0 || top < 0 {
+        return 0;
+    }
+    let (left, top) = (left as usize, top as usize);
+    let equal = read_bitmap(env, patch, |a, width, height, stride_a| {
+        read_bitmap(env, screen, |b, screen_width, screen_height, stride_b| {
+            if left > screen_width || top > screen_height
+                || width > screen_width - left || height > screen_height - top {
+                return Some(false);
+            }
+            let old = (0..height).flat_map(|y| {
+                let row = y * stride_a;
+                a[row..row + width].iter().copied()
+            });
+            let current = (0..height).flat_map(|y| {
+                let row = (top + y) * stride_b + left;
+                b[row..row + width].iter().copied()
+            });
+            Some(old.clone().eq(current.clone()) || same_text_ink(old, current))
+        })
+    });
+    u8::from(equal.unwrap_or(false))
+}
+
+// Budget the body against the safe display after reserving both control strips.
+fn detail_height(screen: i32, fixed: i32, minimum: i32, running: bool) -> i32 {
+    let available = (screen - fixed).max(0);
+    let preferred = if running { screen / 3 - fixed } else { available };
+    preferred.max(minimum).min(available)
+}
+
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_HudViewport_measure(
+    _env: *mut c_void,
+    _class: *mut c_void,
+    screen: i32,
+    fixed: i32,
+    minimum: i32,
+    running: u8,
+) -> i32 {
+    detail_height(screen, fixed, minimum, running != 0)
+}
+
+/// Fit both digit columns around the centered separator, without stretching the font.
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_HudViewport_scaleCounter(
+    _env: *mut c_void,
+    _class: *mut c_void,
+    left: f32,
+    separator: f32,
+    right: f32,
+    width: f32,
+    glyph_height: f32,
+    height: f32,
+) -> f32 {
+    let natural_width = 2.0 * left.max(right) + separator;
+    if natural_width <= 0.0 || glyph_height <= 0.0 {
+        return 0.0;
+    }
+    (width / natural_width).min(height / glyph_height).clamp(0.0, 1.0)
+}
+
+/// Ease confirmed progress without overshooting a completed macro count.
+#[no_mangle]
+extern "system" fn Java_kr_yunseok_touchmacro_HudViewport_easeProgress(
+    _env: *mut c_void, _class: *mut c_void, fraction: f32,
+) -> f32 {
+    let t = fraction.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
