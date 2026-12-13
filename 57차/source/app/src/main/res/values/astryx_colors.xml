@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="astryx_accent_light">#53D7FF</color>
+    <color name="astryx_background_light">#F4F7FD</color>
+    <color name="astryx_border_light">#D8E1EF</color>
+    <color name="astryx_muted_light">#4D5D75</color>
+    <color name="astryx_surface_light">#FFFFFF</color>
+    <color name="astryx_text_light">#151E32</color>
+    <color name="astryx_accent_dark">#53D7FF</color>
+    <color name="astryx_background_dark">#0C111D</color>
+    <color name="astryx_border_dark">#303C57</color>
+    <color name="astryx_muted_dark">#A9B7D0</color>
+    <color name="astryx_surface_dark">#151E30</color>
+    <color name="astryx_text_dark">#F1F5FF</color>
+</resources>
