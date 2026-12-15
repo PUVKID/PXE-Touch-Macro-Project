@@ -120,6 +120,76 @@
       "not_before": "2026-12-19T09:00:00+09:00",
       "payload_commit": "5b930f51b9e735ef810f347a44572d59eccd5889",
       "payload_sha256": "2578053e38874420387f4b13a05c65660a91426e6353fe4e0df6874f4b754f12"
+    },
+    {
+      "id": "pxe49-reviewed-source",
+      "date": "2026-12-22",
+      "not_before": "2026-12-22T09:00:00+09:00",
+      "payload_commit": "b6c4c2db21b55c5bd62a26ae2e16b2a7102ad933",
+      "payload_sha256": "b9c1dcf4c0c0be81b892b155db040d3f91aec5a367d9227f0c4b9233b137a7f4"
+    },
+    {
+      "id": "pxe50-reviewed-source",
+      "date": "2026-12-22",
+      "not_before": "2026-12-22T09:00:00+09:00",
+      "payload_commit": "56440c92ab80f2d6df796f2a77c51aa717cdc4aa",
+      "payload_sha256": "43d9e8b944e7c4ee66254c701bf156be6e36a28ee67fd97dee8b5d178309b9b9"
+    },
+    {
+      "id": "pxe51-reviewed-source",
+      "date": "2026-12-22",
+      "not_before": "2026-12-22T09:00:00+09:00",
+      "payload_commit": "2cb9ad7d4a457a986231bc04a78fa1f0c745a5dc",
+      "payload_sha256": "fe63dd2a1dfdf10dd09f2b9947f36936203c71d491bcb07e1d7e8cf71e5885f8"
+    },
+    {
+      "id": "pxe52-reviewed-source",
+      "date": "2026-12-22",
+      "not_before": "2026-12-22T09:00:00+09:00",
+      "payload_commit": "ba0c471f37966b452e124da2cfdf1f53d0a3933a",
+      "payload_sha256": "f8ef13a31e69290b89f5b0aea6f56710d0c4c0f8c26e761b6f933d5ec8b9ba43"
+    },
+    {
+      "id": "pxe53-reviewed-source",
+      "date": "2026-12-23",
+      "not_before": "2026-12-23T09:00:00+09:00",
+      "payload_commit": "aed711f2397caf7b3a2a85a912d0bca45cecdf78",
+      "payload_sha256": "fb7028a068ec9221d7123ac83fc9eb681190c6b0347a7eb3e7b808ec76e6809b"
+    },
+    {
+      "id": "pxe54-reviewed-source",
+      "date": "2026-12-23",
+      "not_before": "2026-12-23T09:00:00+09:00",
+      "payload_commit": "761c53373fc4b9604239c40d11d1d457f9760821",
+      "payload_sha256": "309a7d0b562f9648f65be75d69639abfc656c6b9ad10640f6bbbafb76c194cad"
+    },
+    {
+      "id": "pxe55-reviewed-source",
+      "date": "2026-12-23",
+      "not_before": "2026-12-23T09:00:00+09:00",
+      "payload_commit": "8ef1c5281fc0634c116ffe71fd8714d2578c16be",
+      "payload_sha256": "960657cc0183a25d324a61351391a059bcfd6f5af91acd71b236bf8d0e9cfff7"
+    },
+    {
+      "id": "pxe56-reviewed-source",
+      "date": "2026-12-24",
+      "not_before": "2026-12-24T09:00:00+09:00",
+      "payload_commit": "e640793ef5de7cdcc37e0266cbc0f9ca89fa5c7c",
+      "payload_sha256": "d1495b8c61d016e8d2ceadc8f14ddc0e0b7fb24858cdf80ebff3236df0875ab8"
+    },
+    {
+      "id": "pxe57-reviewed-source",
+      "date": "2026-12-24",
+      "not_before": "2026-12-24T09:00:00+09:00",
+      "payload_commit": "5e1bd2ace5ce2b432dbb7b48b3a651a47e8eec79",
+      "payload_sha256": "b66e8b118f9daf519da7fa0e8e08b1668bdb119c641d7b79c6ff7f526f347b15"
+    },
+    {
+      "id": "pxe58-reviewed-source",
+      "date": "2026-12-24",
+      "not_before": "2026-12-24T09:00:00+09:00",
+      "payload_commit": "a783944313c8613aec79cdec90e9f937af4c5d7d",
+      "payload_sha256": "c7add0c511604f1d25083173e435335f6532c82b5b097119b9f12440778de112"
     }
   ]
 }
