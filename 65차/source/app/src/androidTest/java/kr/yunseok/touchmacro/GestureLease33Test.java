@@ -1,0 +1,14 @@
+package kr.yunseok.touchmacro;
+import android.graphics.Rect;import android.view.*;import org.json.*;import java.lang.reflect.*;import java.util.concurrent.*;import androidx.test.ext.junit.runners.AndroidJUnit4;import org.junit.*;import org.junit.runner.RunWith;import static org.junit.Assert.*;
+@RunWith(AndroidJUnit4.class) public class GestureLease33Test {
+ final GuidedFlowTest h=new GuidedFlowTest();
+ @Before public void boot()throws Exception{h.boot();h.fixture();h.main(()->h.svc.start(waiting()));h.waitFor(()->h.find("1/15")!=null,5000,"HUD 준비");}
+ @After public void end(){h.end();}
+ Macro waiting(){Macro m=new Macro();m.rounds=15;m.startDelay=0;Step s=new Step("WAIT");s.duration=60000;s.after=0;m.steps.add(s);return m;}
+ Object field(Object o,String n){try{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
+ View panel(){return (View)field(h.svc.controller(),"panel");}RunHud hud(){return (RunHud)field(h.svc.controller(),"hud");}View hudView(){return (View)field(hud(),"view");}
+ boolean touchable(Object o){return (((WindowManager.LayoutParams)field(o,"params")).flags&WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)==0;}
+ JSONArray strokes()throws Exception{Rect[] boxes=new Rect[2];h.main(()->{boxes[0]=h.bounds(panel());boxes[1]=h.bounds(hudView());});JSONArray all=new JSONArray();int[] size=h.svc.size();for(Rect r:boxes)all.put(new JSONObject().put("points",new JSONArray().put(new JSONArray().put(r.exactCenterX()*100.0/size[0]).put(r.exactCenterY()*100.0/size[1]))).put("start",0).put("duration",100));return all;}
+ @Test public void restartClearsPreviousGenerationGestureLease()throws Exception{JSONArray paths=strokes();h.main(()->{assertTrue(h.svc.controller().prepareGesture(paths,h.svc.size()[0],h.svc.size()[1]));assertFalse(touchable(h.svc.controller()));assertFalse(touchable(hud()));assertTrue("입력만 통과시키고 컨트롤 표시는 유지",panel().getAlpha()>0);h.svc.restart(waiting());});h.waitFor(()->touchable(h.svc.controller())&&touchable(hud())&&panel().getAlpha()>0&&hudView().getAlpha()>0,2000,"새 실행에 이전 입력 통과 상태가 남음");}
+ @Test public void goneWindowsDoNotWaitForHardwareFrameCommit()throws Exception{JSONArray paths=strokes();CompletableFuture<?>[] pending=new CompletableFuture<?>[1];try{h.main(()->{h.svc.controller().setVisible(false);assertTrue(h.svc.controller().prepareGesture(paths,h.svc.size()[0],h.svc.size()[1]));assertEquals(View.GONE,hudView().getVisibility());pending[0]=h.svc.controller().gestureWindowsApplied();});pending[0].get(500,TimeUnit.MILLISECONDS);h.main(()->{h.svc.controller().finishGesture();assertEquals(View.GONE,panel().getVisibility());assertEquals(View.GONE,hudView().getVisibility());});}finally{h.main(()->{h.svc.controller().finishGesture();h.svc.controller().setVisible(true);});}}
+}
