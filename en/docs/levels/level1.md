@@ -5,6 +5,14 @@
 
 # LEVEL 1 - Beginner
 
+<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+| Revision | Same-level details |
+| :---: | :---: |
+| **34차** | [LEVEL 1](../pxe34.md#reading-level-1) |
+
+
 | Revision | Same-level details |
 | :---: | :---: |
 | **32차** | [LEVEL 1](../pxe32.md#reading-level-1) |

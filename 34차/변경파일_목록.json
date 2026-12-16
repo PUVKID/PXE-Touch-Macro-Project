@@ -1,0 +1,186 @@
+[
+  {
+    "path": "README.md",
+    "change": "modified",
+    "before_bytes": 1265,
+    "after_bytes": 1753,
+    "before_sha256": "ca76cfab7e4d7a52691f331dfbb4d167a0c22af9e81afb59ae73de87925dab45",
+    "after_sha256": "fb89553afb0a71dd69f64b27e3a8ed02637f1f3f4c93865885f222820ffa67d9"
+  },
+  {
+    "path": "app/build.gradle",
+    "change": "modified",
+    "before_bytes": 1739,
+    "after_bytes": 1739,
+    "before_sha256": "9cf5aa0d823fefe4f02fc5889a42396986860999731afea41464657bba093d41",
+    "after_sha256": "27e15024ac8ad93cfd453f57ea06b0256ce61c25a149c742de3581cd693bf65c"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/Atlas34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 4662,
+    "before_sha256": null,
+    "after_sha256": "b6ae707e18630cd2f94bbc07763283674e0732874f08a89bd962e62f703d9782"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/AtlasLayout34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 5733,
+    "before_sha256": null,
+    "after_sha256": "94de4c9154079b0dc4035f0edd785a1e1223740fe0cb1298da50b05a2647954d"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/AutoTrim34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 2081,
+    "before_sha256": null,
+    "after_sha256": "862d36c7162fe501faf77c6f2cf8f46ab8a020a59d513c516993d994ec1663fa"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/BaselineInput33.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 5255,
+    "before_sha256": null,
+    "after_sha256": "e6a5b367b9ac582f3162083e6256f0dceb4b9fb7101e65730d7f10d431d9a69c"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/ContinuousOcrTest.java",
+    "change": "modified",
+    "before_bytes": 7057,
+    "after_bytes": 7547,
+    "before_sha256": "e028935248d33d009189570acf2108a9097e0d0447caa84056751dbf7182122a",
+    "after_sha256": "034efba24f09572a234f0e1e0a63131ee0587ad4c112275378a49936577dc4cf"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/GestureLease33Test.java",
+    "change": "modified",
+    "before_bytes": 2865,
+    "after_bytes": 2914,
+    "before_sha256": "70f592a75cd188a6032b6b297809c708441468491caaa3a024dc0ec66c35ec12",
+    "after_sha256": "bdf0d593f1dcbbadd17923f221c1a8a9ea42a8e4b67535a86f11392be6303cf4"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/OcrInput31Test.java",
+    "change": "modified",
+    "before_bytes": 3974,
+    "after_bytes": 4114,
+    "before_sha256": "d51a6487421fd02beb77e374c83d453cfdcb60f99d41ce50f255c7ce08a7adf3",
+    "after_sha256": "1287f13acb01d499b40004a5284212650c823c1adc4fcb1d8ac90a9de6d7f162"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/OverlayWatch34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 7356,
+    "before_sha256": null,
+    "after_sha256": "cdbcb0654bb19ff2e9b2812a8df2c5b5d7df4d2a9cfc1440312678ed5e6f1cd4"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionRegionTest.java",
+    "change": "modified",
+    "before_bytes": 10316,
+    "after_bytes": 10771,
+    "before_sha256": "d1b3b3cf04ac73f34e8742eef396c27089ae52aeb1923d9212ca1f78f0549942",
+    "after_sha256": "740fc8bc0bafae3cde9850acf0d8f64388aa0c450d2cd80497a94812be02e7d9"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/Recovery34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 7191,
+    "before_sha256": null,
+    "after_sha256": "6057c04a712b317b94a49cd2b0d49dbaa2d00db8983b6d8150d041c7c82a59e0"
+  },
+  {
+    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/SmallMulti34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 4189,
+    "before_sha256": null,
+    "after_sha256": "dc92082e090656d5c0b7960d2c8e2414578f6a77699e8adcc69f9a198d2910cc"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
+    "change": "modified",
+    "before_bytes": 31431,
+    "after_bytes": 32627,
+    "before_sha256": "b798cfe998305c3d9895d2c6a88af73fde60eb780acb9261493ca320aba8d870",
+    "after_sha256": "e0c9ceaf73e3b642e1eaa11c5dd954af60735839263447fc1d5b54a0bc5f3284"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "change": "modified",
+    "before_bytes": 78920,
+    "after_bytes": 83252,
+    "before_sha256": "1f8069885a374acb8bf5885cc7b1f87f4f48bc2a43d839b279984a118c895dfa",
+    "after_sha256": "f6e7337172762189b86dd3020ca1b905bd11a255bccfbe7a38f3c1d165e78aec"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/OcrInput.java",
+    "change": "modified",
+    "before_bytes": 5122,
+    "after_bytes": 14481,
+    "before_sha256": "a8f8f1c8b9231ff5c40aa265b736e597372226b997b212ab91042c676222952a",
+    "after_sha256": "fe63458759171a4404383499cc33b98ba9ebf85e8d9a02b3902c1927b2cb52ae"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/OcrSearchIndex.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 3465,
+    "before_sha256": null,
+    "after_sha256": "79679ae6aafccc39bb4b997529f7b396abfdb00c161d3fc72607e367a23a1c53"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/OverlaySnapshot.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 1753,
+    "before_sha256": null,
+    "after_sha256": "b97cf18e0048e547b5235d0daf429307c0ef09a1519aa9d161937704d09d1947"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
+    "change": "modified",
+    "before_bytes": 10729,
+    "after_bytes": 12804,
+    "before_sha256": "10b2ec3a9a4d117341e345fd017c7e84e84ac2e2f17893cefe509d7eac175c36",
+    "after_sha256": "2f3683a9839a6725f8bb69fde518efa580e98e026a0f6eaa1ed8182fbd6f82b4"
+  },
+  {
+    "path": "app/src/main/java/kr/yunseok/touchmacro/TextRules.java",
+    "change": "modified",
+    "before_bytes": 7132,
+    "after_bytes": 9564,
+    "before_sha256": "f75cbb4e5ec9d65962b6f370f14b1e53f11032181d4bd01f9a4e1e78b4b30c93",
+    "after_sha256": "528aedf1d0364b393c739a499c5d5a2ead20c373d1a7fb89949f18b1b9dd90d9"
+  },
+  {
+    "path": "app/src/main/res/xml/accessibility.xml",
+    "change": "modified",
+    "before_bytes": 607,
+    "after_bytes": 608,
+    "before_sha256": "9c1b21ec93cdcca866f0b24b525851535fdba0a333916e59bac61bf427917419",
+    "after_sha256": "37bc814a5b459f0453d9608b571d077a6f6a8b7077ff91b20536fe4696f0c464"
+  },
+  {
+    "path": "app/src/test/java/kr/yunseok/touchmacro/TextSearch34Test.java",
+    "change": "added",
+    "before_bytes": 0,
+    "after_bytes": 1711,
+    "before_sha256": null,
+    "after_sha256": "a84fbf7e306c9896e72bdc943d71ccef22a820493eb27d0207f44116616a4a2b"
+  },
+  {
+    "path": "tools/project_paths.py",
+    "change": "modified",
+    "before_bytes": 1351,
+    "after_bytes": 1351,
+    "before_sha256": "54345bdd40984aafacb84c13100024604ce025073186a138bd53e9b1f4e4f1aa",
+    "after_sha256": "3084c15865310c028eb7d3caa17b9a23c3d540936dc2c036831cbac7019c2dcb"
+  }
+]

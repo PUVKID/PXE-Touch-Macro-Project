@@ -13,6 +13,13 @@
       "payload_commit": "4bf4a3105d3ad6434ac6760ba64851d1fac50977",
       "files": 500,
       "source_parent": "f77c9a9e863db9310efaccc97f1359340f18a4d7"
+    },
+    "pxe34-recovery-ocr": {
+      "published_at": "2026-12-16T03:23:44.756903+00:00",
+      "allocated_date": "2026-12-16",
+      "payload_commit": "2087d24a661aee7ce6532bef567bf697c080a279",
+      "files": 277,
+      "source_parent": "d68bc6b5c6d4647df3f0583a4e136fb7c04cc036"
     }
   }
 }

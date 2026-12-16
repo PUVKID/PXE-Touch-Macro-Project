@@ -6,12 +6,26 @@
 
 **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Round 34 · screen-delay recovery and OCR input
+
+| Revision | Files | Details | Comparison |
+| :---: | :---: | :---: | :---: |
+| **34차** | [Source](../34차/) | [LEVEL 1–5](docs/pxe34.md) | [Compare](../34차/docs/차수비교.md) |
+
+
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Rounds32–33 · substring and multiple-term detection
 
 | Revision | Files | Details | Comparison |
 | :---: | :---: | :---: | :---: |
 | **32차** | [Source](../32차/) | [LEVEL 1–5](docs/pxe32.md) | [Compare](../32차/docs/차수비교.md) |
 | **33차** | [Source](../33차/) | [LEVEL 1–5](docs/pxe33.md) | [Compare](../33차/docs/차수비교.md) |
+
+
 
 <a name="-pxe-project"></a>
 
@@ -87,6 +101,8 @@ An Android tool that checks text and regions, then runs touches, gestures, waits
 
 <a id="-데이터와-동작-구성"></a>
 
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
 ## Revision 28 · Word and Phrase Recovery
 
 The OCR path previously compared only a complete line, so `Adobe` could be missed in `Adobe 15`. Version 2.8.6 restores candidates for exact independent words and multi-element phrases. It still rejects the `Adobe` substring of `AdobePro` or `Adobe15`, and does not translate `어도비` or ignore the case difference in `ADOBE`.
@@ -107,6 +123,8 @@ The OCR path previously compared only a complete line, so `Adobe` could be misse
 <a id="troubleshooting"></a>
 
 <a id="️-문제-해결"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Quick Start
 
@@ -139,6 +157,8 @@ Opening the app may pause execution; resume continues the existing task, while s
 <a id="-모든-차수보관본과-전체-차이"></a>
 
 <a id="️-차수별-화면과-검증-이미지"></a>
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Revisions and Evidence
 

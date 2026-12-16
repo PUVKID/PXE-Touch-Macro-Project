@@ -1,0 +1,1294 @@
+'path'] for r in inputs}
++assert all(sha(canonical/r['path'])==r['sha256']==sha(b/r['path']) and (canonical/r['path']).stat().st_size==r['bytes'] for r in inputs)
++lines=(w/'장치_연속운용.jsonl').read_text('utf-8').split('\n')
++if lines[-1]=='':lines.pop()
++assert lines and all(lines);rows=[json.loads(line) for line in lines];assert [r['cycle'] for r in rows]==list(range(1,len(rows)+1));assert len({r['pid'] for r in rows})==1
++assert rows[0]['elapsedMs']<=120000 and all(rows[i]['elapsedMs']-rows[i-1]['elapsedMs']<=120000 for i in range(1,len(rows)));assert rows[-1]['elapsedMs']>=3600000;assert all(rows[i]['elapsedMs']>rows[i-1]['elapsedMs'] for i in range(1,len(rows)));assert all(r['taps']==r['cycle']*15 and r['entries']==r['cycle'] and r['backs']==r['cycle'] and 0<=r['pendingCapture']<=2 for r in rows)
++host_lines=(w/'호스트_관측.jsonl').read_text('utf-8').split('\n')
++if host_lines[-1]=='':host_lines.pop()
++assert host_lines and all(host_lines);host=[json.loads(line) for line in host_lines];assert len(host)>=55;assert len({r['observer_pid'] for r in host})==1;assert all(r['run_id']==meta['run_id'] and r['boot_matches'] and r['boot_id']==meta['boot_id'] and r.get('last_cycle',{}).get('pid')==rows[-1]['pid'] for r in host)
++from datetime import datetime
++start=datetime.fromisoformat(meta['at']);end=datetime.fromisoformat(meta['finished_at']);first_host=datetime.fromisoformat(host[0]['at']);last_host=datetime.fromisoformat(host[-1]['at'])
++assert 0<=(first_host-start).total_seconds()<=120 and 0<=(end-last_host).total_seconds()<=120
++assert (last_host-first_host).total_seconds()>=meta['elapsed_ms']/1000-240
++assert all(meta[k]==rows[-1][v] for k,v in [('cycles','cycle'),('taps','taps'),('elapsed_ms','elapsedMs'),('device_pid','pid')])
++assert all(0<(datetime.fromisoformat(host[i]['at'])-datetime.fromisoformat(host[i-1]['at'])).total_seconds()<=120 for i in range(1,len(host)))
++checks=[('27차_속도비교',1,'Sustained26Test',['fiveBlocksOfFifteenRealOcrTapsThenStopWhileMissing']),('27차_캡처복구',3,'CaptureRecoveryTest',['twoIntervalFailuresRecoverAndFreshOcrConfirmationPrecedesOneEntry','stopDuringRetryDoesNotCaptureOrEnterLater','persistentIntervalErrorKeepsSafeRecoveryUntilUserStops']),('27차_화면과갱신_수리후',1,'Ui27Test',['lightDarkNavigationAndStatusUpdates']),('27차_60분_실제연속운용',1,'Endurance27Test',['oneHourRealOcrEntryRepeatBackRefreshWithoutRestart'])]
++for label,count,classname,methods in checks:
++ text=(w/(label+'.bin')).read_bytes().decode('utf-8');command=json.loads((w/(label+'.json')).read_text('utf-8'))
++ selected='kr.yunseok.touchmacro.'+classname+('#'+methods[0] if label in ['27차_속도비교','27차_60분_실제연속운용'] else '')
++ assert command['state']=='PASS' and command['exit_code']==0 and command['argv'][-2]==selected
++ assert re.findall(r'^OK \((\d+) tests?\)\s*$',text,re.M)==[str(count)]
++ assert not any(x in text for x in ['FAILURES!!!','INSTRUMENTATION_FAILED'])
++ assert set(re.findall(r'^INSTRUMENTATION_STATUS: numtests=(\d+)\s*$',text,re.M))=={str(count)}
++ assert set(re.findall(r'^INSTRUMENTATION_STATUS: class=(\S+)\s*$',text,re.M))=={'kr.yunseok.touchmacro.'+classname}
++ assert set(re.findall(r'^INSTRUMENTATION_STATUS: test=(\S+)\s*$',text,re.M))==set(methods)
++ codes=re.findall(r'^INSTRUMENTATION_STATUS_CODE: (-?\d+)\s*$',text,re.M)
++ assert set(codes)=={'0','1'} and codes.count('0')==count and codes.count('1')==count
++
++results=[ET.parse(f).getroot() for f in (b/'work/build/app/test-results/testDebugUnitTest').glob('TEST-*.xml')];assert sum(int(x.get('tests',0)) for x in results)==106;assert all(int(x.get('failures',0))+int(x.get('errors',0))+int(x.get('skipped',0))==0 for x in results);assert not ET.parse(b/'work/build/app/reports/lint-results-debug.xml').getroot().findall('issue')
++for label in ['27_light.png','27_dark.png','27_light_settings.png','27_dark_settings.png','27_light_text.png','27_dark_text.png']:assert (w/label).read_bytes().startswith(bytes([137,80,78,71,13,10,26,10]))
++assert (w/'오류_전.txt').read_bytes()==(w/'오류_후.txt').read_bytes(),'연속 검사 전후 오류 기록 변경: 원문 조사 필요'
++print('실제 실행 근거·106단위·린트·6화면·장치 60분 기록 대조 통과:',len(rows),'바퀴',rows[-1]['taps'],'터치')
+diff --git "a/34\354\260\250/source/tools/check_regression.py" "b/34\354\260\250/source/tools/check_regression.py"
+new file mode 100644
+index 0000000..bb5fa74
+--- /dev/null
++++ "b/34\354\260\250/source/tools/check_regression.py"
+@@ -0,0 +1,105 @@
++"""기존 순수 모델 테스트 전체를 실제 javac와 JUnit으로 실행합니다."""
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++import threading
++
++ROOT = Path(__file__).resolve().parents[1]
++from project_paths import PROJECT, JDK as JAVA_ROOT
++JDK = JAVA_ROOT / "bin"
++CACHE = Path.home() / ".gradle/caches/modules-2/files-2.1"
++
++
++def jar(group, name):
++    matches = sorted((CACHE / group / name).glob("*/*/*.jar"))
++    if not matches:
++        raise RuntimeError(f"검사 의존성 없음: {group}/{name}")
++    return str(matches[-1])
++
++
++def run(argv, timeout=23, require_success=False):
++    process = subprocess.Popen(argv, cwd=ROOT, shell=False, stdout=subprocess.PIPE,
++                               stderr=subprocess.STDOUT)
++    captured = bytearray()
++    original = 0
++    limit = 16000
++    success = False
++    failure = False
++
++    def drain():
++        nonlocal original, success, failure
++        previous = b""
++        while block := process.stdout.read(8192):
++            original += len(block)
++            captured.extend(block[:max(0, limit - len(captured))])
++            scan = previous + block
++            success |= b"OK (" in scan
++            failure |= any(marker in scan for marker in (
++                b"FAILURES!!!", b"INSTRUMENTATION_FAILED", b"INSTRUMENTATION_STATUS_CODE: -"))
++            previous = scan[-128:]
++
++    reader = threading.Thread(target=drain, daemon=True)
++    reader.start()
++    try:
++        code = process.wait(timeout=timeout)
++    except subprocess.TimeoutExpired:
++        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
++                       shell=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++                       timeout=3)
++        raise RuntimeError("검사 제한 시간 초과: 프로세스 트리 종료")
++    finally:
++        reader.join(timeout=3)
++    if reader.is_alive():
++        raise RuntimeError("검사 출력 수집을 끝내지 못했습니다")
++    raw = bytes(captured)
++    # 출력 상한에 걸린 마지막 UTF-8 문자만 제거하며 원본 손상은 오류로 구분합니다.
++    try:
++        output = raw.decode("utf-8", errors="strict")
++    except UnicodeDecodeError as error:
++        if original > len(raw) and error.reason == "unexpected end of data":
++            raw = raw[:error.start]
++            output = raw.decode("utf-8", errors="strict")
++        else:
++            raise
++    print(output, end="")
++    print(f"로그: 원본 {original}바이트 / 캡처 {len(raw)}바이트 / 생략 {original > len(raw)}")
++    if code:
++        raise SystemExit(code)
++    if require_success and (not success or failure):
++        raise SystemExit("실제 테스트 성공 표식이 없거나 실패 상태가 있습니다")
++    return output
++
++
++def check(output):
++    jars = [jar("junit", "junit"), jar("org.hamcrest", "hamcrest-core"),
++            jar("org.json", "json"),
++            str(PROJECT / "코드/NEXTools/android-sdk/platforms/android-35/android.jar")]
++    classpath = os.pathsep.join(jars)
++    package = "kr/yunseok/touchmacro"
++    sources = sorted((ROOT / "app/src/main/java" / package).glob("*.java"))
++    # Store.sample 검증은 Android Context 메서드를 호출하지 않으며 원본 Store를 컴파일합니다.
++    sources = [p for p in sources if "import android" not in p.read_text(encoding="utf-8") or p.name == "Store.java"]
++    tests = sorted((ROOT / "app/src/test/java" / package).glob("*Test.java"))
++    if not tests:
++        raise RuntimeError("회귀 테스트가 비어 있습니다")
++    run([str(JDK / "javac.exe"), "-encoding", "UTF-8", "-cp", classpath,
++         "-d", str(output), *map(str, sources + tests)])
++    run([str(JDK / "java.exe"), "-Dfile.encoding=UTF-8", "-cp",
++         str(output) + os.pathsep + classpath, "org.junit.runner.JUnitCore",
++         *["kr.yunseok.touchmacro." + p.stem for p in tests]], require_success=True)
++    print(f"검사 클래스 {len(tests)}개 / 원본 모델 파일 {len(sources)}개")
++
++
++def main():
++    work = ROOT / "work"
++    work.mkdir(exist_ok=True)
++    # 호출마다 비어 있는 별도 폴더를 써서 이전 클래스 파일의 성공 오판을 막습니다.
++    with tempfile.TemporaryDirectory(prefix="pure-tests-", dir=work) as directory:
++        output = Path(directory).resolve()
++        output.relative_to(work.resolve())
++        check(output)
++
++
++if __name__ == "__main__":
++    main()
+diff --git "a/34\354\260\250/source/tools/check_utf8.py" "b/34\354\260\250/source/tools/check_utf8.py"
+new file mode 100644
+index 0000000..36e0fa6
+--- /dev/null
++++ "b/34\354\260\250/source/tools/check_utf8.py"
+@@ -0,0 +1,18 @@
++"""생성물과 라우팅 상태를 제외한 프로젝트 텍스트를 엄격히 디코딩합니다."""
++from pathlib import Path
++
++root = Path(__file__).resolve().parents[1]
++suffixes = {".java", ".gradle", ".xml", ".py", ".md", ".ps1", ".properties",
++            ".json", ".txt", ".bat", ".pro", ".obj", ".rs", ".toml", ".lock"}
++count = 0
++for path in sorted(root.rglob("*")):
++    relative = path.relative_to(root)
++    if not path.is_file() or any(part in {"work", ".codex", "target"} for part in relative.parts):
++        continue
++    if path.suffix.lower() not in suffixes and path.name not in {"gradlew", ".gitignore"}:
++        continue
++    text = path.read_bytes().decode("utf-8", errors="strict")
++    if chr(0xfffd) in text:
++        raise SystemExit(f"한글 대체 문자 발견: {relative}")
++    count += 1
++print(f"UTF-8 엄격 디코딩 및 대체 문자 검사: {count}개 통과")
+diff --git "a/34\354\260\250/source/tools/generate_astryx.py" "b/34\354\260\250/source/tools/generate_astryx.py"
+new file mode 100644
+index 0000000..6469a0f
+--- /dev/null
++++ "b/34\354\260\250/source/tools/generate_astryx.py"
+@@ -0,0 +1,43 @@
++"""Rust 테마 컴파일러 결과를 실제 Android 리소스로 생성합니다."""
++from pathlib import Path
++import argparse
++import json
++import os
++import subprocess
++import xml.etree.ElementTree as ET
++
++ROOT = Path(__file__).resolve().parents[1]
++PALETTES = {
++    'light': dict(accent='#F5C84C', background='#F3F5F8', surface='#FFFFFF',
++                  text='#17243B', muted='#59667A', border='#D6DFEA'),
++    'dark': dict(accent='#F5C84C', background='#101827', surface='#192438',
++                 text='#F0F4FA', muted='#ADBBD0', border='#334159'),
++}
++
++def generate(engine):
++    resources = ET.Element('resources')
++    for mode, palette in PALETTES.items():
++        args = [str(engine), '--format', 'android', '--mode', mode]
++        for key, value in palette.items():
++            args += ['--' + key, value]
++        result = subprocess.run(args, check=True, capture_output=True, encoding='utf-8', timeout=15)
++        colors = ET.fromstring(result.stdout)
++        expected = {'astryx_' + key: value for key, value in palette.items()}
++        actual = {item.attrib['name']: item.text for item in colors}
++        if actual != expected:
++            raise ValueError('Rust 출력 팔레트가 지정한 PXE 색상과 다릅니다: ' + mode)
++        for item in colors:
++            item.set('name', item.attrib['name'] + '_' + mode)
++            resources.append(item)
++    ET.indent(resources, space='    ')
++    output = ROOT / 'app/src/main/res/values/astryx_colors.xml'
++    data = b'<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(resources, encoding='utf-8') + b'\n'
++    output.write_bytes(data)
++    print('Rust Android 팔레트 2개 생성·원색 대조: ' + str(output))
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--engine', type=Path, default=Path(os.environ.get('PXE_ASTRYX_ENGINE',
++        str(ROOT / 'theme-engine/astryx-theme.exe'))))
++    args = parser.parse_args()
++    generate(args.engine)
+diff --git "a/34\354\260\250/source/tools/project_paths.py" "b/34\354\260\250/source/tools/project_paths.py"
+new file mode 100644
+index 0000000..53b02ea
+--- /dev/null
++++ "b/34\354\260\250/source/tools/project_paths.py"
+@@ -0,0 +1,29 @@
++"""34차의 실제 기준 소스·빌드 사본·도구 경로를 한곳에 둡니다."""
++from pathlib import Path
++import os
++
++_source = Path(__file__).resolve().parents[1]
++if _source.parent.name == '34차':
++    PROJECT = _source.parent.parent
++elif (_source.parent.name == 'build34' or _source == Path(os.environ.get('PXE_BUILD_DIR','__unset__')).resolve()) and _source.parents[1].name == 'work':
++    PROJECT = _source.parents[2]
++else:
++    raise RuntimeError('34차 기준 소스 또는 실제 build34 폴더에서 실행하세요.')
++CANONICAL = PROJECT / '34차/source'
++BUILD = Path(os.environ.get('PXE_BUILD_DIR', str(PROJECT / 'work/build34/source')))
++DELIVERY = PROJECT / '34차'
++def runtime(relative, variable):
++    explicit = os.environ.get(variable)
++    if explicit:
++        return Path(explicit)
++    current = PROJECT / relative
++    if current.exists():
++        return current
++    previous = Path('D:/2026/PXE Project') / relative
++    if previous.exists():
++        return previous
++    raise RuntimeError('실제 실행 환경 경로를 지정하세요: ' + variable)
++SDK = runtime('코드/NEXTools/android-sdk', 'ANDROID_HOME')
++JDK = runtime('work/tools/jdk-17.0.20.1+1', 'JAVA_HOME')
++GRADLE = runtime('work/tools/gradle-8.13/bin/gradle.bat', 'PXE_GRADLE')
++SIGNING = runtime('코드/NEXSigning', 'NEX_SIGNING_DIR')
+diff --git "a/34\354\260\250/source/tools/sync_build.py" "b/34\354\260\250/source/tools/sync_build.py"
+new file mode 100644
+index 0000000..88347d1
+--- /dev/null
++++ "b/34\354\260\250/source/tools/sync_build.py"
+@@ -0,0 +1,74 @@
++"""연결을 만들지 않고 선택 소스를 실제 빌드 폴더로 복사·대조합니다."""
++from pathlib import Path
++import datetime
++import hashlib
++import json
++import os
++import shutil
++import stat
++from project_paths import BUILD, CANONICAL, SDK
++
++SKIP = {'.git', '.gradle', '.codex', 'evidence', 'work', '__pycache__', 'build', 'target'}
++
++def ordinary(path):
++    # 쓰기 전에 기존 조상을 모두 검사하며 끊어진 연결도 거절합니다.
++    path = Path(os.path.abspath(path))
++    for current in reversed((path, *path.parents)):
++        if os.path.lexists(current):
++            info = current.lstat()
++            if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
++                raise RuntimeError('빌드 경로에 폴더 연결을 사용할 수 없습니다: ' + str(current))
++            if current != path and not stat.S_ISDIR(info.st_mode):
++                raise RuntimeError('빌드 조상이 일반 폴더가 아닙니다: ' + str(current))
++
++def directory(path):
++    ordinary(path)
++    path.mkdir(parents=True, exist_ok=True)
++    ordinary(path)
++    if not path.is_dir():
++        raise RuntimeError('일반 폴더가 아닙니다: ' + str(path))
++
++def selected(root):
++    for folder, directories, names in os.walk(root, followlinks=False):
++        directories[:] = sorted(name for name in directories if name not in SKIP)
++        for name in directories:
++            ordinary(Path(folder) / name)
++        for name in sorted(names):
++            if name == 'local.properties':
++                continue
++            path = Path(folder) / name
++            ordinary(path)
++            yield path
++
++def main():
++    ordinary(CANONICAL)
++    ordinary(BUILD)
++    directory(BUILD)
++    manifest = []
++    for source in selected(CANONICAL):
++        relative = source.relative_to(CANONICAL)
++        target = BUILD / relative
++        directory(target.parent)
++        ordinary(target)
++        shutil.copyfile(source, target)
++        before, after = source.read_bytes(), target.read_bytes()
++        if before != after:
++            raise RuntimeError('기준 소스와 빌드 사본이 다릅니다: ' + relative.as_posix())
++        manifest.append({'path': relative.as_posix(), 'bytes': len(before),
++                         'sha256': hashlib.sha256(before).hexdigest()})
++    actual = {path.relative_to(BUILD).as_posix() for path in selected(BUILD)}
++    if actual != {entry['path'] for entry in manifest}:
++        raise RuntimeError('실제 빌드 사본에 선택 소스 외 파일이 있습니다')
++    # Java properties는 한글 경로를 ASCII 유니코드 이스케이프로 기록합니다.
++    local = BUILD / 'local.properties'
++    ordinary(local)
++    local.write_bytes(('sdk.dir=' + SDK.as_posix() + '\n').encode('ascii', 'backslashreplace'))
++    output = BUILD / 'work/source-sync.json'
++    directory(output.parent)
++    ordinary(output)
++    output.write_bytes((json.dumps({'at_kst': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(),
++        'canonical': str(CANONICAL), 'build': str(BUILD), 'new_links': 0, 'files': manifest}, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
++    print('실제 빌드 사본 원문·해시 대조: ' + str(len(manifest)) + '개 통과 / 새 연결 0')
++
++if __name__ == '__main__':
++    main()
+diff --git "a/34\354\260\250/source/\353\271\214\353\223\234.ps1" "b/34\354\260\250/source/\353\271\214\353\223\234.ps1"
+new file mode 100644
+index 0000000..d86f9f9
+--- /dev/null
++++ "b/34\354\260\250/source/\353\271\214\353\223\234.ps1"
+@@ -0,0 +1,4 @@
++param([string]$Python='python')
++$ErrorActionPreference='Stop'
++& $Python -B -X utf8 (Join-Path $PSScriptRoot 'tools/build_release.py')
++if ($LASTEXITCODE -ne 0) { throw '빌드 또는 검사 실패' }
+diff --git "a/34\354\260\250/source/\353\271\214\353\223\234\353\260\251\353\262\225.txt" "b/34\354\260\250/source/\353\271\214\353\223\234\353\260\251\353\262\225.txt"
+new file mode 100644
+index 0000000..2f23e65
+--- /dev/null
++++ "b/34\354\260\250/source/\353\271\214\353\223\234\353\260\251\353\262\225.txt"
+@@ -0,0 +1,14 @@
++PXE 33차 · 3.3.0 공용 APK 빌드
++
++Python, Gradle 8.13, Android SDK 35, JDK 21, 기존 서명 키가 필요합니다.
++JAVA_HOME, ANDROID_HOME, PXE_GRADLE, NEX_SIGNING_DIR에 실제 경로를 지정합니다.
++개인 서명 키는 소스에 포함하지 않습니다. Android 소스/타깃 Java 호환성은 17입니다.
++
++1. theme-engine/빌드.ps1로 팔레트 생성기를 빌드합니다. 공개 소스에는 실행 파일이 없습니다. 도구 경로는 해당 스크립트에서 실제 PC 경로로 검토합니다.
++2. source/빌드.ps1 -Python <실제 Python 실행 파일>을 실행합니다.
++3. tools/build_release.py는 팔레트 생성, 33차/source 정본을 work/build33/source에 동기화한 뒤 assembleRelease, testDebugUnitTest, lintDebug를 실행합니다.
++4. 공용 -PNEX_PC 빌드는 ARM64와 x86_64를 포함합니다. 제품 경로는 33차/PXE_33차_v3.3.0_공용.apk입니다.
++5. 출고 검사는 추가 assembleReleaseAndroidTest 태스크로 실제 기기 검사 APK도 만듭니다. 실제 결과는 상위 검증_결과.md를 확인합니다.
++
++빌드 JVM 옵션: -Xmx1536m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8
++호스트 JDK 17에서 VM 자체 종료가 발생한 기록을 보존하고 격리 Temurin 21로 전환합니다. 이것은 앱 실행 옵션이나 OCR 모델 변경이 아닙니다. 전역 Java 설정은 바꾸지 않습니다. 모든 결과는 최종 검사 근거로 확정합니다.
+diff --git "a/34\354\260\250/\352\262\200\354\246\235_\352\262\260\352\263\274.md" "b/34\354\260\250/\352\262\200\354\246\235_\352\262\260\352\263\274.md"
+new file mode 100644
+index 0000000..245976c
+--- /dev/null
++++ "b/34\354\260\250/\352\262\200\354\246\235_\352\262\260\352\263\274.md"
+@@ -0,0 +1,52 @@
++# 34차 검증 결과 · 3.4.0
++
++| 검사 | 실제 결과 | 범위 |
++|---|---|---|
++| 빌드·단위 검사 | 136개, 실패·오류·건너뜀0 | 최종 제품과 동결 소스185개 대조 |
++| Android lint | 오류0·경고2 | 기존 EqualRows 경고 |
++| Android 기능 검사 | 30그룹, 고유112개 통과 | 전용 Android12 AVD, 바이트 동일한 L/M 제품 APK |
++| 출처 | L 앞24그룹89개 + M 후속6그룹23개 | 제품 변경 없이 검사 fixture만1개 수정 |
++| 화면 정보·창 지연 | 복구·정지·일시정지·유한 제한·권한 오류 분리 통과 | Recovery34Test9·WindowRecovery26Test5 |
++| OCR 응답 지연 | 12개 통과 | 캡처/추론 무응답·늦은 결과·유한 제한·중단·앱 전환 |
++| 실제 글자 터치 | 터치1·캡처1 | 선검사와 전체 회귀에서 같은 단언 유지 |
++| 진행창 프레임 | 154프레임, 숨김0회, OCR5회 | 실제 OCR 동안 View·불투명도 유지 |
++| 가림·중복 보호 | 3개 시나리오와 추가 재등장3회 통과 | 가림을 없음으로 처리하거나 중복 재실행하지 않음 |
++| 실제 반복 | OCR 터치75회·뒤로가기5회 | 15회씩5바퀴, 해당 시험 안에서 서비스/프로세스 유지 |
++| 작은 글자 비교 | 기존59/60, 새59/60 | 한글/영문/숫자6문구×8·9·10·12·14px×두 테마 |
++| 화면 배치 | 6구성·78장 | 320~1080px·가로·고밀도·글꼴1~1.6배·두 테마 |
++| 이전 차수 보존 | 33차264파일 SHA-256 동일 | APK·ZIP·소스·문서·화면 원본 |
++
++## 처리 시간
++
++| 같은 모델·같은 고정 화면10쌍 | 기존 준비+OCR 중앙값 | 새 준비+OCR 중앙값 |
++|---|---|---|
++| 6개 문구·분리 영역 | 377ms | 226ms |
++
++기존33차 입력 준비를 검사 APK에 복제해 같은 ML Kit 모델·문구·좌표 판정으로 비교했습니다. 각 쌍은 기존 방식 뒤 새 방식을 실행했습니다. 예열·호스트 부하·실행 순서의 영향이 있으며 화면 캡처·터치·게임 서버 대기는 포함하지 않습니다. 실제 게임 한 바퀴가 같은 비율로 빨라진다는 뜻이 아닙니다.
++
++10~14px의36표본은 두 방식 모두36개를 찾았습니다. 8px 밝은 화면 한 표본은 두 방식 모두 놓쳤습니다. 확대는 원본에서 사라진 획을 복원하지 않습니다. 이60개를 전체 정확도나 모든 문자/이모지 보장의 근거로 쓰지 않습니다.
++
++## 실패 발견과 수정
++
++| 발견 | 수정 | 최종 확인 |
++|---|---|---|
++| 화면 정보 응답 지연 뒤 종료 | 연속 조회 복구·단일 미결 작업·정지 확인 | 지연 회귀 통과 |
++| 캡처 때 진행창 숨김 | 같은 View·불투명도 유지·자체 창 마스크 | 실제 OCR·프레임 관측 통과 |
++| 작은 희귀 문구 오독 | 단색 외곽 여백 축소·96px 문맥 보존 | 동일 문구 재등장 및 추가3회 통과 |
++| 단일 터치에 캡처2회 | 실제 창 크기 알림104ms 지연 확인, 알림 대기100→30ms | 창세대 안전 판정 유지, 실제1캡처/1터치 |
++| 한글 호환 자모 불일치 | 분해·재조합·원문 좌표 매핑 수정 | 단위 검사136개 통과 |
++| 검사 기대너비2888, 실제2889 | 옛 단일 합집합 계산 대신 실제 개별 영역 배치로 기대 크기 계산 | 허용오차 확대 없이 너비·높이 정확 비교 통과 |
++
++마지막 항목은 검사 fixture만 수정했습니다. 제품 APK는 L과 M이 바이트 단위로 같음을 확인하고, 바뀌지 않은 앞89개 결과를 재사용했습니다. 실패 그룹3개와 미실행20개는 M에서 실행했습니다. 실패 원문을 지우거나 모든 검사를 M에서 실행했다고 보고하지 않습니다.
++
++## 범위와 한계
++
++사용자 블루스택·게임·기본 ADB 서버는 조작하지 않았습니다. 별도 Android12 AVD와 별도 ADB 서버에서 통제한 화면으로 검사했습니다. 실제 사용자 게임 전체 속도·화면·권한 조건과 수년 연속 운용은 미검증입니다.
++
++일시적 응답 지연은 연속 탐지에서 복구를 기다립니다. 오래된 결과로 터치하거나 무응답 요청을 무한히 쌓지 않습니다. 실제 권한 해제·보안 캡처 제한·명시한 유한 대기/실행 제한은 유지합니다. OS 자체의 영구 응답 불능을 앱만으로 반드시 해결한다고 보장하지 않습니다.
++
++진행창이 덮은 픽셀은 미관측입니다. 가려진 항목의 존재나 전체 순위를 추정하지 않습니다. 가능한 빈자리로 자동 이동하며 빈자리가 없으면 탐지 영역을 좁히거나 사용자가 진행창을 옮겨야 합니다. 전체 화면 영역은 진행창이 떠 있는 동안 일부가 미관측이므로 없음 분기·중복 해제를 확정할 수 없습니다. 생성 OCR 입력은4MP 예산이고 기존 원본/fallback은 원본이4MP를 넘으면 그 크기를 유지할 수 있습니다.
++
++창 변경 진단은 길이 제한으로 창이 많을 때 끝이 잘릴 수 있습니다. 이 표시 제한은 실제 변경·정지·복구 판정을 완화하지 않습니다. 명령 종료0만으로 통과시키지 않고 JUnit 성공·메서드 집합·실패 표시·APK 지문을 대조했습니다. 수리 전 원문과 상세 독립 검토는 비공개 작업 기록에 보존했습니다.
++
++전체 소스 ZIP은 빌드에 대조한185파일 중 기존 팔레트 도구 실행파일1개를 제외한184파일입니다. 해당 도구의 Rust 소스·빌드 방법은 포함하고 서명키·캐시·개인 로그는 포함하지 않습니다.
+diff --git "a/34\354\260\250/\353\263\200\352\262\275\352\270\260\353\241\235.md" "b/34\354\260\250/\353\263\200\352\262\275\352\270\260\353\241\235.md"
+new file mode 100644
+index 0000000..8b6dff1
+--- /dev/null
++++ "b/34\354\260\250/\353\263\200\352\262\275\352\270\260\353\241\235.md"
+@@ -0,0 +1,11 @@
++# 34차 변경 기록 · 3.4.0
++
++| 구분 | 변경 |
++|---|---|
++| 추가 | 자체 오버레이 좌표·세대 스냅샷, 프레임 내 검색 색인, 균형 영역 배치 |
++| 수정 | 화면 읽기 일시 지연 복구, 캡처 중 진행창 표시 유지, 첫 캡처 전 진행창 준비 |
++| 수정 | 작은 영역3배·단색 외곽 여백 축소·타일 좌표 복원·한글 자모 정규화 |
++| 유지 | 여러 검색어·영역 우선순위·중복 방지·녹화·분기·반복·정지/일시정지·기존 테마 |
++| 삭제 | 제품 기능 삭제 없음. AI/LLM 추가 없음. |
++
++33차와의 차이는 [전체 비교](33차대비_전체변경.diff), [변경파일 목록](변경파일_목록.json)에서 확인할 수 있습니다. 이 문서는34차 결과만 설명합니다.
+diff --git "a/34\354\260\250/\353\263\200\352\262\275\355\214\214\354\235\274_\353\252\251\353\241\235.json" "b/34\354\260\250/\353\263\200\352\262\275\355\214\214\354\235\274_\353\252\251\353\241\235.json"
+new file mode 100644
+index 0000000..8023336
+--- /dev/null
++++ "b/34\354\260\250/\353\263\200\352\262\275\355\214\214\354\235\274_\353\252\251\353\241\235.json"
+@@ -0,0 +1,186 @@
++[
++  {
++    "path": "README.md",
++    "change": "modified",
++    "before_bytes": 1265,
++    "after_bytes": 1753,
++    "before_sha256": "ca76cfab7e4d7a52691f331dfbb4d167a0c22af9e81afb59ae73de87925dab45",
++    "after_sha256": "fb89553afb0a71dd69f64b27e3a8ed02637f1f3f4c93865885f222820ffa67d9"
++  },
++  {
++    "path": "app/build.gradle",
++    "change": "modified",
++    "before_bytes": 1739,
++    "after_bytes": 1739,
++    "before_sha256": "9cf5aa0d823fefe4f02fc5889a42396986860999731afea41464657bba093d41",
++    "after_sha256": "27e15024ac8ad93cfd453f57ea06b0256ce61c25a149c742de3581cd693bf65c"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/Atlas34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 4662,
++    "before_sha256": null,
++    "after_sha256": "b6ae707e18630cd2f94bbc07763283674e0732874f08a89bd962e62f703d9782"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/AtlasLayout34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 5733,
++    "before_sha256": null,
++    "after_sha256": "94de4c9154079b0dc4035f0edd785a1e1223740fe0cb1298da50b05a2647954d"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/AutoTrim34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 2081,
++    "before_sha256": null,
++    "after_sha256": "862d36c7162fe501faf77c6f2cf8f46ab8a020a59d513c516993d994ec1663fa"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/BaselineInput33.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 5255,
++    "before_sha256": null,
++    "after_sha256": "e6a5b367b9ac582f3162083e6256f0dceb4b9fb7101e65730d7f10d431d9a69c"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/ContinuousOcrTest.java",
++    "change": "modified",
++    "before_bytes": 7057,
++    "after_bytes": 7547,
++    "before_sha256": "e028935248d33d009189570acf2108a9097e0d0447caa84056751dbf7182122a",
++    "after_sha256": "034efba24f09572a234f0e1e0a63131ee0587ad4c112275378a49936577dc4cf"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/GestureLease33Test.java",
++    "change": "modified",
++    "before_bytes": 2865,
++    "after_bytes": 2914,
++    "before_sha256": "70f592a75cd188a6032b6b297809c708441468491caaa3a024dc0ec66c35ec12",
++    "after_sha256": "bdf0d593f1dcbbadd17923f221c1a8a9ea42a8e4b67535a86f11392be6303cf4"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/OcrInput31Test.java",
++    "change": "modified",
++    "before_bytes": 3974,
++    "after_bytes": 4114,
++    "before_sha256": "d51a6487421fd02beb77e374c83d453cfdcb60f99d41ce50f255c7ce08a7adf3",
++    "after_sha256": "1287f13acb01d499b40004a5284212650c823c1adc4fcb1d8ac90a9de6d7f162"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/OverlayWatch34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 7356,
++    "before_sha256": null,
++    "after_sha256": "cdbcb0654bb19ff2e9b2812a8df2c5b5d7df4d2a9cfc1440312678ed5e6f1cd4"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/RecognitionRegionTest.java",
++    "change": "modified",
++    "before_bytes": 10316,
++    "after_bytes": 10771,
++    "before_sha256": "d1b3b3cf04ac73f34e8742eef396c27089ae52aeb1923d9212ca1f78f0549942",
++    "after_sha256": "740fc8bc0bafae3cde9850acf0d8f64388aa0c450d2cd80497a94812be02e7d9"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/Recovery34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 7191,
++    "before_sha256": null,
++    "after_sha256": "6057c04a712b317b94a49cd2b0d49dbaa2d00db8983b6d8150d041c7c82a59e0"
++  },
++  {
++    "path": "app/src/androidTest/java/kr/yunseok/touchmacro/SmallMulti34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 4189,
++    "before_sha256": null,
++    "after_sha256": "dc92082e090656d5c0b7960d2c8e2414578f6a77699e8adcc69f9a198d2910cc"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
++    "change": "modified",
++    "before_bytes": 31431,
++    "after_bytes": 32627,
++    "before_sha256": "b798cfe998305c3d9895d2c6a88af73fde60eb780acb9261493ca320aba8d870",
++    "after_sha256": "e0c9ceaf73e3b642e1eaa11c5dd954af60735839263447fc1d5b54a0bc5f3284"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
++    "change": "modified",
++    "before_bytes": 78920,
++    "after_bytes": 83252,
++    "before_sha256": "1f8069885a374acb8bf5885cc7b1f87f4f48bc2a43d839b279984a118c895dfa",
++    "after_sha256": "f6e7337172762189b86dd3020ca1b905bd11a255bccfbe7a38f3c1d165e78aec"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/OcrInput.java",
++    "change": "modified",
++    "before_bytes": 5122,
++    "after_bytes": 14481,
++    "before_sha256": "a8f8f1c8b9231ff5c40aa265b736e597372226b997b212ab91042c676222952a",
++    "after_sha256": "fe63458759171a4404383499cc33b98ba9ebf85e8d9a02b3902c1927b2cb52ae"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/OcrSearchIndex.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 3465,
++    "before_sha256": null,
++    "after_sha256": "79679ae6aafccc39bb4b997529f7b396abfdb00c161d3fc72607e367a23a1c53"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/OverlaySnapshot.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 1753,
++    "before_sha256": null,
++    "after_sha256": "b97cf18e0048e547b5235d0daf429307c0ef09a1519aa9d161937704d09d1947"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
++    "change": "modified",
++    "before_bytes": 10729,
++    "after_bytes": 12804,
++    "before_sha256": "10b2ec3a9a4d117341e345fd017c7e84e84ac2e2f17893cefe509d7eac175c36",
++    "after_sha256": "2f3683a9839a6725f8bb69fde518efa580e98e026a0f6eaa1ed8182fbd6f82b4"
++  },
++  {
++    "path": "app/src/main/java/kr/yunseok/touchmacro/TextRules.java",
++    "change": "modified",
++    "before_bytes": 7132,
++    "after_bytes": 9564,
++    "before_sha256": "f75cbb4e5ec9d65962b6f370f14b1e53f11032181d4bd01f9a4e1e78b4b30c93",
++    "after_sha256": "528aedf1d0364b393c739a499c5d5a2ead20c373d1a7fb89949f18b1b9dd90d9"
++  },
++  {
++    "path": "app/src/main/res/xml/accessibility.xml",
++    "change": "modified",
++    "before_bytes": 607,
++    "after_bytes": 608,
++    "before_sha256": "9c1b21ec93cdcca866f0b24b525851535fdba0a333916e59bac61bf427917419",
++    "after_sha256": "37bc814a5b459f0453d9608b571d077a6f6a8b7077ff91b20536fe4696f0c464"
++  },
++  {
++    "path": "app/src/test/java/kr/yunseok/touchmacro/TextSearch34Test.java",
++    "change": "added",
++    "before_bytes": 0,
++    "after_bytes": 1711,
++    "before_sha256": null,
++    "after_sha256": "a84fbf7e306c9896e72bdc943d71ccef22a820493eb27d0207f44116616a4a2b"
++  },
++  {
++    "path": "tools/project_paths.py",
++    "change": "modified",
++    "before_bytes": 1351,
++    "after_bytes": 1351,
++    "before_sha256": "54345bdd40984aafacb84c13100024604ce025073186a138bd53e9b1f4e4f1aa",
++    "after_sha256": "3084c15865310c028eb7d3caa17b9a23c3d540936dc2c036831cbac7019c2dcb"
++  }
++]
+\ No newline at end of file
+diff --git "a/34\354\260\250/\354\202\254\354\232\251\354\225\210\353\202\264.md" "b/34\354\260\250/\354\202\254\354\232\251\354\225\210\353\202\264.md"
+new file mode 100644
+index 0000000..a1f85bb
+--- /dev/null
++++ "b/34\354\260\250/\354\202\254\354\232\251\354\225\210\353\202\264.md"
+@@ -0,0 +1,24 @@
++# 34차 사용 안내
++
++| 순서 | 설정·동작 |
++|---|---|
++| 1 | 기존 APK와 같은 서명으로 설치합니다. 중요한 매크로는 먼저 내보내 보관합니다. 앱 데이터 삭제는 필요 없습니다. |
++| 2 | 접근성을 켜고 대상 앱으로 이동합니다. 기존 매크로·반복 수·대기 시간 설정을 확인합니다. |
++| 3 | 탐지 설정의 ‘찾을 글자’에 입력합니다. 여러 글자 모드는 한 줄에 하나씩 입력합니다. |
++| 4 | 1~6순위 사각형 영역을 지정합니다. 글자가 잘리지 않도록 약간의 주변 여백을 포함합니다. |
++| 5 | 실행할 매크로를 연결하고 시작합니다. 작은 글자 확대·영역 묶음·색인은 자동 적용됩니다. |
++| 6 | 하단1/15 표시를 끌어서 옮깁니다. 화살표를 누르면 현재 동작·시간·글자 변경·단축 글자가 나옵니다. |
++
++여러 검색어는 영역 순위가 먼저이며, 같은 영역에서는 등록 순서입니다. 하나를 선택하면 연결한 매크로를 실행합니다. Adobe를 어도비로 번역해서 찾지 않습니다. 기존 포함 검색·대소문자/공백 정규화를 유지합니다.
++
++| 상황 | 동작·확인 |
++|---|---|
++| 응답이 늦음 | 오래된 화면으로 터치하지 않고 복구 대기합니다. 정지·일시정지는 옆 컨트롤에서 사용할 수 있습니다. |
++| 진행창이 글자를 덮음 | 가려진 부분을 ‘글자 없음’으로 단정하지 않습니다. 빈자리 자동 배치가 불가능하면 탐지 영역을 필요한 글자 주변으로 좁히거나 진행창을 끌어 옮깁니다. |
++| 같은 항목이 남음 | 기존 중복 방지 설정에 따라 실제로 사라진 관측 뒤 재실행합니다. 가림·응답 지연은 사라짐으로 세지 않습니다. |
++| 유한 대기 제한 | 지정한 시간 안에 찾지 못하면 기존 분기/설정에 따라 처리됩니다. 계속 기다리기는 해당 옵션을 사용합니다. |
++| 권한/보안 제한 | 권한 거부나 보안 캡처 금지를 응답 지연으로 위장하지 않습니다. 접근성·대상 화면을 확인합니다. |
++
++확대는 원본에서 사라진 획을 새로 만들지 않습니다. 매우 작은 글자는 대상 앱 글꼴·화면 배율을 올리거나 영역을 좁히면 도움이 됩니다. 시스템 전체가 응답하지 않으면 앱만으로 강제 복구를 보장할 수 없습니다.
++
++전체 화면을 탐지 영역으로 지정하고 진행창을 계속 표시하면 일부 픽셀이 가려집니다. 글자가 없다는 판정·중복 해제·없음 분기가 필요하면 진행창과 겹치지 않는 영역을 지정하세요. 가려진 부분을 추측해서 뒤로가기를 실행하지 않습니다.
+diff --git "a/34\354\260\250/\354\203\201\354\204\270\354\204\244\353\252\205.md" "b/34\354\260\250/\354\203\201\354\204\270\354\204\244\353\252\205.md"
+new file mode 100644
+index 0000000..60beecd
+--- /dev/null
++++ "b/34\354\260\250/\354\203\201\354\204\270\354\204\244\353\252\205.md"
+@@ -0,0 +1,60 @@
++# 34차 상세 설명 · 3.4.0
++
++<a id="reading-level-1"></a>
++## LEVEL 1 - Beginner
++
++| 원하는 것 | 앱 동작 | 설정 |
++|---|---|---|
++| 글자 하나 찾기 | 실제 보이는 글자를 눌러 연결한 매크로 실행 | 찾을 글자·영역·매크로 |
++| 여러 글자 중 하나 | 영역 순위 다음 등록 순서로 선택 | 여러 글자 켜기·한 줄 하나 |
++| 진행 확인 | 작은 반복 수, 화살표로 상세 | 끌어 이동·불투명도 |
++
++응답 지연이 생겨도 연속 탐지를 바로 종료하지 않고 복구를 기다립니다. 권한이 해제되거나 화면 자체가 금지된 경우는 별도로 알립니다.
++
++<a id="reading-level-2"></a>
++## LEVEL 2 - Explorer
++
++| 조건 | 처리 | 주의 |
++|---|---|---|
++| 영역1~6 | 겹침을 합치고 한 OCR 입력으로 구성 | 우선순위 의미 유지 |
++| 글자가 작음 | 영역 최대3배 확대·단색 외곽 여백 축소 | 원본 획 손실 복원은 불가 |
++| 진행창이 덮음 | 그 부분은 미관측 | 사라짐으로 중복 잠금을 해제하지 않음 |
++
++같은 검색어가 여러 영역에 있으면 지정한 순위가 먼저입니다. 가려진 픽셀의 존재·순서까지 추정하지 않습니다. 빈자리가 없으면 진행창을 이동합니다.
++
++<a id="reading-level-3"></a>
++## LEVEL 3 - Practitioner
++
++| 실행 경로 | 34차 변경 | 보존 |
++|---|---|---|
++| 화면 정보 | 일시 지연 재조회, 단일 미결 작업 | 실제 권한 오류 구분 |
++| 자동 인식 | 복구 가능한 정보 지연에서 OCR 사용 | 무조건 모든 오류를 OCR로 숨기지 않음 |
++| OCR | 캡처 요청 최대2·인식 작업 최대1 | 늦은 결과 폐기·이미지 수명 관리 |
++| 유한 대기 | 설정한 절대 대기 기한 사용 | 명시한 제한 뒤 종료/분기 |
++
++이미 실행된 제스처를 응답 지연만으로 다시 보내지 않습니다. 중단·일시정지·새 실행은 기존 실행 세대와 일시정지 경계를 확인합니다. 상시 탐지와 유한 대기의 의미를 섞지 않습니다.
++
++<a id="reading-level-4"></a>
++## LEVEL 4 - Advanced
++
++| 구성 | 처리 | 경계 |
++|---|---|---|
++| OverlaySnapshot | 자체 창 영역·두 세대 비교·흰색 마스크 | 캡처 사이 창 변화는 프레임 폐기 |
++| OcrInput | 최대3열 후보 중 배율 우선 균형 배치·32px 구분 여백 | 생성 입력4MP 예산, 타일 교차 후보 거부 |
++| 자동 여백 축소 | 완전히 같은 색의 바깥 행만 제거·96px 문맥 보존 | 한 픽셀이라도 다르면 경계 보존 |
++| OcrSearchIndex | 프레임 단위 정규화·원문 범위·좌표 공유 | 프레임 간 캐시 재사용 없음 |
++| TextRules | 한글 자모·영문 대소문자·공백 정규화 후 포함 검색 | 번역·발음 치환·오타 유사검색 없음 |
++
++원본/fallback은 원본 해상도가4MP를 넘으면 그 크기를 유지할 수 있습니다. 단색 여백의 실제 입력과 관측 범위를 따로 보존하므로 여백 제거가 미탐지/중복 잠금 의미를 바꾸지 않게 했습니다.
++
++<a id="reading-level-5"></a>
++## LEVEL 5 - Expert
++
++| 근거 | 재현 범위 | 해석 |
++|---|---|---|
++| 단위/기기 검사 | 검증 결과의 빌드 지문·검사 개수·원문 | 명령 종료0과 JUnit 성공을 구분 |
++| 작은 글자 비교 | 고정6문구×5크기×2테마, 같은 모델 | 실제 게임 전체 정확도의 추정치 아님 |
++| 표시창 검사 | 실제 캡처·View/불투명도·프레임 관측 | 모든 OS/기기 조합의 증명 아님 |
++| 회귀 검사 | 다중 검색·우선순위·반복·정지·지연·수명 | 실제 수년 연속 운용은 미실시 |
++
++통제된 Android12 전용 AVD에서 검사하며 사용자 블루스택·게임과 기본 ADB 서버는 조작하지 않습니다. 모델은 기존 ML Kit Korean OCR이며 LLM/자율학습 AI는 없습니다. OS/권한/보안 제한과 원본 극소 글자의 정보 손실을 무시한 완전 인식을 주장하지 않습니다. 정확한 실측 수치와 실패 수정 이력은 [검증 결과](검증_결과.md), 전체 소스 변화는 [직전 비교](33차대비_전체변경.diff)로 연결합니다.
+diff --git "a/34\354\260\250/\355\214\214\354\235\274\354\240\225\353\263\264.json" "b/34\354\260\250/\355\214\214\354\235\274\354\240\225\353\263\264.json"
+new file mode 100644
+index 0000000..54b8b04
+--- /dev/null
++++ "b/34\354\260\250/\355\214\214\354\235\274\354\240\225\353\263\264.json"
+@@ -0,0 +1,17 @@
++[
++  {
++    "path": "PXE_34차_v3.4.0_공용.apk",
++    "bytes": 32783475,
++    "sha256": "bd1fd5fcd81eee6d30951bfbd75b580a7b740e45e76417aef85887603c142b86"
++  },
++  {
++    "path": "PXE_34차_전체소스.zip",
++    "bytes": 2904128,
++    "sha256": "2fdeb738d57c1aec558ca30af74f3ac39b441ee939a9ac56c74eb29ae0c12f58"
++  },
++  {
++    "path": "PXE_34차_v3.4.0_공용.zip",
++    "bytes": 14983261,
++    "sha256": "106c9ae8cbc37516303ed145b0c2658e34b23c4ac36381d6ee47ed83f6b6befd"
++  }
++]
+\ No newline at end of file
+diff --git "a/34\354\260\250/\355\231\224\353\251\264/34_412x852_f1.0_t1_page4.png" "b/34\354\260\250/\355\231\224\353\251\264/34_412x852_f1.0_t1_page4.png"
+new file mode 100644
+index 0000000000000000000000000000000000000000..f00b03264759d990e1fae15578638ec59ada5d44
+GIT binary patch
+literal 43723
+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
