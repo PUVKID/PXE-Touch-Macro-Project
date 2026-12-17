@@ -202,3 +202,11 @@ Long-running stability, the user's 15-repeat game completion time and a 99% reco
 | Revision | Files | LEVEL 1–5 | Comparison |
 | :---: | :---: | :---: | :---: |
 | **37** | [Source](../37차/) | [LEVEL 1–5](docs/pxe37.md) | [Compare](../37차/docs/차수비교.md) |
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Round 38
+
+| Revision | Files | LEVEL 1–5 | Comparison |
+| :---: | :---: | :---: | :---: |
+| **38** | [Source](../38차/) | [LEVEL 1–5](docs/pxe38.md) | [Compare](../38차/docs/차수비교.md) |
