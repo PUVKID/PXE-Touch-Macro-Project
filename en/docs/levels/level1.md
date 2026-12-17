@@ -10,6 +10,10 @@
 
 | Revision | LEVEL 1 |
 | :---: | :---: |
+| **36** | [LEVEL 1](../pxe36.md#reading-level-1) |
+
+| Revision | LEVEL 1 |
+| :---: | :---: |
 | **35** | [LEVEL 1](../pxe35.md#reading-level-1) |
 
 | Revision | Same-level details |

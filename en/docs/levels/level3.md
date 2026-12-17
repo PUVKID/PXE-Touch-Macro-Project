@@ -10,6 +10,10 @@
 
 | Revision | LEVEL 3 |
 | :---: | :---: |
+| **36** | [LEVEL 3](../pxe36.md#reading-level-3) |
+
+| Revision | LEVEL 3 |
+| :---: | :---: |
 | **35** | [LEVEL 3](../pxe35.md#reading-level-3) |
 
 | Revision | Same-level details |
