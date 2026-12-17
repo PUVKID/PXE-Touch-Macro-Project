@@ -20,6 +20,13 @@
       "payload_commit": "2087d24a661aee7ce6532bef567bf697c080a279",
       "files": 277,
       "source_parent": "d68bc6b5c6d4647df3f0583a4e136fb7c04cc036"
+    },
+    "pxe35-reviewed-source": {
+      "published_at": "2026-12-17T05:14:04.683840+00:00",
+      "allocated_date": "2026-12-17",
+      "payload_commit": "e3cb3ca83529d33c879f58313a5c70ec011f80c8",
+      "files": 277,
+      "source_parent": "3fc048fae742713261af14b61b8aed7f63d68495"
     }
   }
 }

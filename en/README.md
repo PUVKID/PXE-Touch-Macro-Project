@@ -178,3 +178,11 @@ The latest tests used a dedicated Android 12/API31 x86_64 AVD and isolated ADB p
 User BlueStacks, games and the default ADB server were not operated.
 
 Long-running stability, the user's 15-repeat game completion time and a 99% recognition rate remain unverified.
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Round 35
+
+| Revision | Files | LEVEL 1–5 | Comparison |
+| :---: | :---: | :---: | :---: |
+| **35** | [Source](../35차/) | [LEVEL 1–5](docs/pxe35.md) | [Compare](../35차/docs/차수비교.md) |

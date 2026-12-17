@@ -8,6 +8,10 @@
 <img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 
+| Revision | LEVEL 2 |
+| :---: | :---: |
+| **35** | [LEVEL 2](../pxe35.md#reading-level-2) |
+
 | Revision | Same-level details |
 | :---: | :---: |
 | **34차** | [LEVEL 2](../pxe34.md#reading-level-2) |
