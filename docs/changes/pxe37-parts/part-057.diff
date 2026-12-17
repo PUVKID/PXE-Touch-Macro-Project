@@ -1,0 +1,798 @@
+)
++assert sha(apk)==meta['product_sha256'];assert sha(test)==meta['test_apk_sha256'];assert sha(w/'검사소스/kr/yunseok/touchmacro/Endurance27Test.java')==meta['test_source_sha256']
++inputs=json.loads((w/'제품입력_정본대조.json').read_text('utf-8'))['files'];canonical=b.parents[2]/'27차/source'
++assert len(inputs)==116 and {f.relative_to(canonical).as_posix() for f in (canonical/'app').rglob('*') if f.is_file()}=={r['path'] for r in inputs}
++assert all(sha(canonical/r['path'])==r['sha256']==sha(b/r['path']) and (canonical/r['path']).stat().st_size==r['bytes'] for r in inputs)
++lines=(w/'장치_연속운용.jsonl').read_text('utf-8').split('\n')
++if lines[-1]=='':lines.pop()
++assert lines and all(lines);rows=[json.loads(line) for line in lines];assert [r['cycle'] for r in rows]==list(range(1,len(rows)+1));assert len({r['pid'] for r in rows})==1
++assert rows[0]['elapsedMs']<=120000 and all(rows[i]['elapsedMs']-rows[i-1]['elapsedMs']<=120000 for i in range(1,len(rows)));assert rows[-1]['elapsedMs']>=3600000;assert all(rows[i]['elapsedMs']>rows[i-1]['elapsedMs'] for i in range(1,len(rows)));assert all(r['taps']==r['cycle']*15 and r['entries']==r['cycle'] and r['backs']==r['cycle'] and 0<=r['pendingCapture']<=2 for r in rows)
++host_lines=(w/'호스트_관측.jsonl').read_text('utf-8').split('\n')
++if host_lines[-1]=='':host_lines.pop()
++assert host_lines and all(host_lines);host=[json.loads(line) for line in host_lines];assert len(host)>=55;assert len({r['observer_pid'] for r in host})==1;assert all(r['run_id']==meta['run_id'] and r['boot_matches'] and r['boot_id']==meta['boot_id'] and r.get('last_cycle',{}).get('pid')==rows[-1]['pid'] for r in host)
++from datetime import datetime
++start=datetime.fromisoformat(meta['at']);end=datetime.fromisoformat(meta['finished_at']);first_host=datetime.fromisoformat(host[0]['at']);last_host=datetime.fromisoformat(host[-1]['at'])
++assert 0<=(first_host-start).total_seconds()<=120 and 0<=(end-last_host).total_seconds()<=120
++assert (last_host-first_host).total_seconds()>=meta['elapsed_ms']/1000-240
++assert all(meta[k]==rows[-1][v] for k,v in [('cycles','cycle'),('taps','taps'),('elapsed_ms','elapsedMs'),('device_pid','pid')])
++assert all(0<(datetime.fromisoformat(host[i]['at'])-datetime.fromisoformat(host[i-1]['at'])).total_seconds()<=120 for i in range(1,len(host)))
++checks=[('27차_속도비교',1,'Sustained26Test',['fiveBlocksOfFifteenRealOcrTapsThenStopWhileMissing']),('27차_캡처복구',3,'CaptureRecoveryTest',['twoIntervalFailuresRecoverAndFreshOcrConfirmationPrecedesOneEntry','stopDuringRetryDoesNotCaptureOrEnterLater','persistentIntervalErrorKeepsSafeRecoveryUntilUserStops']),('27차_화면과갱신_수리후',1,'Ui27Test',['lightDarkNavigationAndStatusUpdates']),('27차_60분_실제연속운용',1,'Endurance27Test',['oneHourRealOcrEntryRepeatBackRefreshWithoutRestart'])]
++for label,count,classname,methods in checks:
++ text=(w/(label+'.bin')).read_bytes().decode('utf-8');command=json.loads((w/(label+'.json')).read_text('utf-8'))
++ selected='kr.yunseok.touchmacro.'+classname+('#'+methods[0] if label in ['27차_속도비교','27차_60분_실제연속운용'] else '')
++ assert command['state']=='PASS' and command['exit_code']==0 and command['argv'][-2]==selected
++ assert re.findall(r'^OK \((\d+) tests?\)\s*$',text,re.M)==[str(count)]
++ assert not any(x in text for x in ['FAILURES!!!','INSTRUMENTATION_FAILED'])
++ assert set(re.findall(r'^INSTRUMENTATION_STATUS: numtests=(\d+)\s*$',text,re.M))=={str(count)}
++ assert set(re.findall(r'^INSTRUMENTATION_STATUS: class=(\S+)\s*$',text,re.M))=={'kr.yunseok.touchmacro.'+classname}
++ assert set(re.findall(r'^INSTRUMENTATION_STATUS: test=(\S+)\s*$',text,re.M))==set(methods)
++ codes=re.findall(r'^INSTRUMENTATION_STATUS_CODE: (-?\d+)\s*$',text,re.M)
++ assert set(codes)=={'0','1'} and codes.count('0')==count and codes.count('1')==count
++
++results=[ET.parse(f).getroot() for f in (b/'work/build/app/test-results/testDebugUnitTest').glob('TEST-*.xml')];assert sum(int(x.get('tests',0)) for x in results)==106;assert all(int(x.get('failures',0))+int(x.get('errors',0))+int(x.get('skipped',0))==0 for x in results);assert not ET.parse(b/'work/build/app/reports/lint-results-debug.xml').getroot().findall('issue')
++for label in ['27_light.png','27_dark.png','27_light_settings.png','27_dark_settings.png','27_light_text.png','27_dark_text.png']:assert (w/label).read_bytes().startswith(bytes([137,80,78,71,13,10,26,10]))
++assert (w/'오류_전.txt').read_bytes()==(w/'오류_후.txt').read_bytes(),'연속 검사 전후 오류 기록 변경: 원문 조사 필요'
++print('실제 실행 근거·106단위·린트·6화면·장치 60분 기록 대조 통과:',len(rows),'바퀴',rows[-1]['taps'],'터치')
+diff --git "a/37\354\260\250/source/tools/check_regression.py" "b/37\354\260\250/source/tools/check_regression.py"
+new file mode 100644
+index 0000000..bb5fa74
+--- /dev/null
++++ "b/37\354\260\250/source/tools/check_regression.py"
+@@ -0,0 +1,105 @@
++"""기존 순수 모델 테스트 전체를 실제 javac와 JUnit으로 실행합니다."""
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++import threading
++
++ROOT = Path(__file__).resolve().parents[1]
++from project_paths import PROJECT, JDK as JAVA_ROOT
++JDK = JAVA_ROOT / "bin"
++CACHE = Path.home() / ".gradle/caches/modules-2/files-2.1"
++
++
++def jar(group, name):
++    matches = sorted((CACHE / group / name).glob("*/*/*.jar"))
++    if not matches:
++        raise RuntimeError(f"검사 의존성 없음: {group}/{name}")
++    return str(matches[-1])
++
++
++def run(argv, timeout=23, require_success=False):
++    process = subprocess.Popen(argv, cwd=ROOT, shell=False, stdout=subprocess.PIPE,
++                               stderr=subprocess.STDOUT)
++    captured = bytearray()
++    original = 0
++    limit = 16000
++    success = False
++    failure = False
++
++    def drain():
++        nonlocal original, success, failure
++        previous = b""
++        while block := process.stdout.read(8192):
++            original += len(block)
++            captured.extend(block[:max(0, limit - len(captured))])
++            scan = previous + block
++            success |= b"OK (" in scan
++            failure |= any(marker in scan for marker in (
++                b"FAILURES!!!", b"INSTRUMENTATION_FAILED", b"INSTRUMENTATION_STATUS_CODE: -"))
++            previous = scan[-128:]
++
++    reader = threading.Thread(target=drain, daemon=True)
++    reader.start()
++    try:
++        code = process.wait(timeout=timeout)
++    except subprocess.TimeoutExpired:
++        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
++                       shell=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++                       timeout=3)
++        raise RuntimeError("검사 제한 시간 초과: 프로세스 트리 종료")
++    finally:
++        reader.join(timeout=3)
++    if reader.is_alive():
++        raise RuntimeError("검사 출력 수집을 끝내지 못했습니다")
++    raw = bytes(captured)
++    # 출력 상한에 걸린 마지막 UTF-8 문자만 제거하며 원본 손상은 오류로 구분합니다.
++    try:
++        output = raw.decode("utf-8", errors="strict")
++    except UnicodeDecodeError as error:
++        if original > len(raw) and error.reason == "unexpected end of data":
++            raw = raw[:error.start]
++            output = raw.decode("utf-8", errors="strict")
++        else:
++            raise
++    print(output, end="")
++    print(f"로그: 원본 {original}바이트 / 캡처 {len(raw)}바이트 / 생략 {original > len(raw)}")
++    if code:
++        raise SystemExit(code)
++    if require_success and (not success or failure):
++        raise SystemExit("실제 테스트 성공 표식이 없거나 실패 상태가 있습니다")
++    return output
++
++
++def check(output):
++    jars = [jar("junit", "junit"), jar("org.hamcrest", "hamcrest-core"),
++            jar("org.json", "json"),
++            str(PROJECT / "코드/NEXTools/android-sdk/platforms/android-35/android.jar")]
++    classpath = os.pathsep.join(jars)
++    package = "kr/yunseok/touchmacro"
++    sources = sorted((ROOT / "app/src/main/java" / package).glob("*.java"))
++    # Store.sample 검증은 Android Context 메서드를 호출하지 않으며 원본 Store를 컴파일합니다.
++    sources = [p for p in sources if "import android" not in p.read_text(encoding="utf-8") or p.name == "Store.java"]
++    tests = sorted((ROOT / "app/src/test/java" / package).glob("*Test.java"))
++    if not tests:
++        raise RuntimeError("회귀 테스트가 비어 있습니다")
++    run([str(JDK / "javac.exe"), "-encoding", "UTF-8", "-cp", classpath,
++         "-d", str(output), *map(str, sources + tests)])
++    run([str(JDK / "java.exe"), "-Dfile.encoding=UTF-8", "-cp",
++         str(output) + os.pathsep + classpath, "org.junit.runner.JUnitCore",
++         *["kr.yunseok.touchmacro." + p.stem for p in tests]], require_success=True)
++    print(f"검사 클래스 {len(tests)}개 / 원본 모델 파일 {len(sources)}개")
++
++
++def main():
++    work = ROOT / "work"
++    work.mkdir(exist_ok=True)
++    # 호출마다 비어 있는 별도 폴더를 써서 이전 클래스 파일의 성공 오판을 막습니다.
++    with tempfile.TemporaryDirectory(prefix="pure-tests-", dir=work) as directory:
++        output = Path(directory).resolve()
++        output.relative_to(work.resolve())
++        check(output)
++
++
++if __name__ == "__main__":
++    main()
+diff --git "a/37\354\260\250/source/tools/check_utf8.py" "b/37\354\260\250/source/tools/check_utf8.py"
+new file mode 100644
+index 0000000..36e0fa6
+--- /dev/null
++++ "b/37\354\260\250/source/tools/check_utf8.py"
+@@ -0,0 +1,18 @@
++"""생성물과 라우팅 상태를 제외한 프로젝트 텍스트를 엄격히 디코딩합니다."""
++from pathlib import Path
++
++root = Path(__file__).resolve().parents[1]
++suffixes = {".java", ".gradle", ".xml", ".py", ".md", ".ps1", ".properties",
++            ".json", ".txt", ".bat", ".pro", ".obj", ".rs", ".toml", ".lock"}
++count = 0
++for path in sorted(root.rglob("*")):
++    relative = path.relative_to(root)
++    if not path.is_file() or any(part in {"work", ".codex", "target"} for part in relative.parts):
++        continue
++    if path.suffix.lower() not in suffixes and path.name not in {"gradlew", ".gitignore"}:
++        continue
++    text = path.read_bytes().decode("utf-8", errors="strict")
++    if chr(0xfffd) in text:
++        raise SystemExit(f"한글 대체 문자 발견: {relative}")
++    count += 1
++print(f"UTF-8 엄격 디코딩 및 대체 문자 검사: {count}개 통과")
+diff --git "a/37\354\260\250/source/tools/generate_astryx.py" "b/37\354\260\250/source/tools/generate_astryx.py"
+new file mode 100644
+index 0000000..6469a0f
+--- /dev/null
++++ "b/37\354\260\250/source/tools/generate_astryx.py"
+@@ -0,0 +1,43 @@
++"""Rust 테마 컴파일러 결과를 실제 Android 리소스로 생성합니다."""
++from pathlib import Path
++import argparse
++import json
++import os
++import subprocess
++import xml.etree.ElementTree as ET
++
++ROOT = Path(__file__).resolve().parents[1]
++PALETTES = {
++    'light': dict(accent='#F5C84C', background='#F3F5F8', surface='#FFFFFF',
++                  text='#17243B', muted='#59667A', border='#D6DFEA'),
++    'dark': dict(accent='#F5C84C', background='#101827', surface='#192438',
++                 text='#F0F4FA', muted='#ADBBD0', border='#334159'),
++}
++
++def generate(engine):
++    resources = ET.Element('resources')
++    for mode, palette in PALETTES.items():
++        args = [str(engine), '--format', 'android', '--mode', mode]
++        for key, value in palette.items():
++            args += ['--' + key, value]
++        result = subprocess.run(args, check=True, capture_output=True, encoding='utf-8', timeout=15)
++        colors = ET.fromstring(result.stdout)
++        expected = {'astryx_' + key: value for key, value in palette.items()}
++        actual = {item.attrib['name']: item.text for item in colors}
++        if actual != expected:
++            raise ValueError('Rust 출력 팔레트가 지정한 PXE 색상과 다릅니다: ' + mode)
++        for item in colors:
++            item.set('name', item.attrib['name'] + '_' + mode)
++            resources.append(item)
++    ET.indent(resources, space='    ')
++    output = ROOT / 'app/src/main/res/values/astryx_colors.xml'
++    data = b'<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(resources, encoding='utf-8') + b'\n'
++    output.write_bytes(data)
++    print('Rust Android 팔레트 2개 생성·원색 대조: ' + str(output))
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--engine', type=Path, default=Path(os.environ.get('PXE_ASTRYX_ENGINE',
++        str(ROOT / 'theme-engine/astryx-theme.exe'))))
++    args = parser.parse_args()
++    generate(args.engine)
+diff --git "a/37\354\260\250/source/tools/project_paths.py" "b/37\354\260\250/source/tools/project_paths.py"
+new file mode 100644
+index 0000000..861b142
+--- /dev/null
++++ "b/37\354\260\250/source/tools/project_paths.py"
+@@ -0,0 +1,29 @@
++"""37차의 실제 기준 소스·빌드 사본·도구 경로를 한곳에 둡니다."""
++from pathlib import Path
++import os
++
++_source = Path(__file__).resolve().parents[1]
++if _source.parent.name == '37차':
++    PROJECT = _source.parent.parent
++elif (_source.parent.name == 'build37' or _source == Path(os.environ.get('PXE_BUILD_DIR','__unset__')).resolve()) and _source.parents[1].name == 'work':
++    PROJECT = _source.parents[2]
++else:
++    raise RuntimeError('37차 기준 소스 또는 실제 build37 폴더에서 실행하세요.')
++CANONICAL = PROJECT / '37차/source'
++BUILD = Path(os.environ.get('PXE_BUILD_DIR', str(PROJECT / 'work/build37/source')))
++DELIVERY = PROJECT / '37차'
++def runtime(relative, variable):
++    explicit = os.environ.get(variable)
++    if explicit:
++        return Path(explicit)
++    current = PROJECT / relative
++    if current.exists():
++        return current
++    previous = Path('D:/2026/PXE Project') / relative
++    if previous.exists():
++        return previous
++    raise RuntimeError('실제 실행 환경 경로를 지정하세요: ' + variable)
++SDK = runtime('코드/NEXTools/android-sdk', 'ANDROID_HOME')
++JDK = runtime('work/tools/jdk-17.0.20.1+1', 'JAVA_HOME')
++GRADLE = runtime('work/tools/gradle-8.13/bin/gradle.bat', 'PXE_GRADLE')
++SIGNING = runtime('코드/NEXSigning', 'NEX_SIGNING_DIR')
+diff --git "a/37\354\260\250/source/tools/sync_build.py" "b/37\354\260\250/source/tools/sync_build.py"
+new file mode 100644
+index 0000000..88347d1
+--- /dev/null
++++ "b/37\354\260\250/source/tools/sync_build.py"
+@@ -0,0 +1,74 @@
++"""연결을 만들지 않고 선택 소스를 실제 빌드 폴더로 복사·대조합니다."""
++from pathlib import Path
++import datetime
++import hashlib
++import json
++import os
++import shutil
++import stat
++from project_paths import BUILD, CANONICAL, SDK
++
++SKIP = {'.git', '.gradle', '.codex', 'evidence', 'work', '__pycache__', 'build', 'target'}
++
++def ordinary(path):
++    # 쓰기 전에 기존 조상을 모두 검사하며 끊어진 연결도 거절합니다.
++    path = Path(os.path.abspath(path))
++    for current in reversed((path, *path.parents)):
++        if os.path.lexists(current):
++            info = current.lstat()
++            if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
++                raise RuntimeError('빌드 경로에 폴더 연결을 사용할 수 없습니다: ' + str(current))
++            if current != path and not stat.S_ISDIR(info.st_mode):
++                raise RuntimeError('빌드 조상이 일반 폴더가 아닙니다: ' + str(current))
++
++def directory(path):
++    ordinary(path)
++    path.mkdir(parents=True, exist_ok=True)
++    ordinary(path)
++    if not path.is_dir():
++        raise RuntimeError('일반 폴더가 아닙니다: ' + str(path))
++
++def selected(root):
++    for folder, directories, names in os.walk(root, followlinks=False):
++        directories[:] = sorted(name for name in directories if name not in SKIP)
++        for name in directories:
++            ordinary(Path(folder) / name)
++        for name in sorted(names):
++            if name == 'local.properties':
++                continue
++            path = Path(folder) / name
++            ordinary(path)
++            yield path
++
++def main():
++    ordinary(CANONICAL)
++    ordinary(BUILD)
++    directory(BUILD)
++    manifest = []
++    for source in selected(CANONICAL):
++        relative = source.relative_to(CANONICAL)
++        target = BUILD / relative
++        directory(target.parent)
++        ordinary(target)
++        shutil.copyfile(source, target)
++        before, after = source.read_bytes(), target.read_bytes()
++        if before != after:
++            raise RuntimeError('기준 소스와 빌드 사본이 다릅니다: ' + relative.as_posix())
++        manifest.append({'path': relative.as_posix(), 'bytes': len(before),
++                         'sha256': hashlib.sha256(before).hexdigest()})
++    actual = {path.relative_to(BUILD).as_posix() for path in selected(BUILD)}
++    if actual != {entry['path'] for entry in manifest}:
++        raise RuntimeError('실제 빌드 사본에 선택 소스 외 파일이 있습니다')
++    # Java properties는 한글 경로를 ASCII 유니코드 이스케이프로 기록합니다.
++    local = BUILD / 'local.properties'
++    ordinary(local)
++    local.write_bytes(('sdk.dir=' + SDK.as_posix() + '\n').encode('ascii', 'backslashreplace'))
++    output = BUILD / 'work/source-sync.json'
++    directory(output.parent)
++    ordinary(output)
++    output.write_bytes((json.dumps({'at_kst': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(),
++        'canonical': str(CANONICAL), 'build': str(BUILD), 'new_links': 0, 'files': manifest}, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
++    print('실제 빌드 사본 원문·해시 대조: ' + str(len(manifest)) + '개 통과 / 새 연결 0')
++
++if __name__ == '__main__':
++    main()
+diff --git "a/37\354\260\250/source/\353\271\214\353\223\234.ps1" "b/37\354\260\250/source/\353\271\214\353\223\234.ps1"
+new file mode 100644
+index 0000000..d86f9f9
+--- /dev/null
++++ "b/37\354\260\250/source/\353\271\214\353\223\234.ps1"
+@@ -0,0 +1,4 @@
++param([string]$Python='python')
++$ErrorActionPreference='Stop'
++& $Python -B -X utf8 (Join-Path $PSScriptRoot 'tools/build_release.py')
++if ($LASTEXITCODE -ne 0) { throw '빌드 또는 검사 실패' }
+diff --git "a/37\354\260\250/source/\353\271\214\353\223\234\353\260\251\353\262\225.txt" "b/37\354\260\250/source/\353\271\214\353\223\234\353\260\251\353\262\225.txt"
+new file mode 100644
+index 0000000..222f518
+--- /dev/null
++++ "b/37\354\260\250/source/\353\271\214\353\223\234\353\260\251\353\262\225.txt"
+@@ -0,0 +1,14 @@
++PXE 33차 · 3.3.0 공용 APK 빌드
++
++Python, Gradle 8.13, Android SDK 35, JDK 21, 기존 서명 키가 필요합니다.
++JAVA_HOME, ANDROID_HOME, PXE_GRADLE, NEX_SIGNING_DIR에 실제 경로를 지정합니다.
++개인 서명 키는 소스에 포함하지 않습니다. Android 소스/타깃 Java 호환성은 17입니다.
++
++1. theme-engine/빌드.ps1로 팔레트 생성기를 빌드합니다. 공개 소스에는 실행 파일이 없습니다. 도구 경로는 해당 스크립트에서 실제 PC 경로로 검토합니다.
++2. source/빌드.ps1 -Python <실제 Python 실행 파일>을 실행합니다.
++3. tools/build_release.py는 팔레트 생성, 33차/source 정본을 work/build33/source에 동기화한 뒤 assembleRelease, testDebugUnitTest, lintDebug를 실행합니다.
++4. 공용 -PNEX_PC 빌드는 ARM64와 x86_64를 포함합니다. 제품 경로는 33차/PXE_33차_v3.3.0_공용.apk입니다.
++5. 출고 검사는 추가 assembleReleaseAndroidTest 태스크로 실제 기기 검사 APK도 만듭니다. 실제 결과는 상위 검증_결과.md를 확인합니다.
++
++빌드 JVM 옵션: -Xmx1536m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8
++호스트 JDK 17에서 VM 자체 종료가 발생한 기록을 보존하고 격리 Temurin 21로 전환합니다. 이것은 앱 실행 옵션이나 OCR 모델 변경이 아닙니다. 전역 Java 설정은 바꾸지 않습니다. 모든 결과는 최종 검사 근거로 확정합니다.
+diff --git "a/37\354\260\250/\352\262\200\354\246\235_\352\262\260\352\263\274.md" "b/37\354\260\250/\352\262\200\354\246\235_\352\262\260\352\263\274.md"
+new file mode 100644
+index 0000000..7e1a446
+--- /dev/null
++++ "b/37\354\260\250/\352\262\200\354\246\235_\352\262\260\352\263\274.md"
+@@ -0,0 +1,17 @@
++# PXE 37차 · 3.7.0
++
++| 확인 항목 | 실제 결과 |
++|---|---|
++| 유한 OCR 대기 중 가림 | 0.7초 대기 제한을 넘겨 가려도 실행 유지. 창을 걷은 뒤 실제 OCR로 찾아 한 번 터치. 적응형 대기 켬/끔 각각 통과 |
++| 가림 없이 글자 실제 부재 | 기존 대기 제한 종료 적용, 터치 0회 |
++| 자동 제스처 취소 | Android 취소 콜백을 주입. 취소한 동작은 한 번만 시도하고 다음 실제 터치 성공 |
++| 실제 수동 터치 | 실행 대기 중 수동 터치 1회 뒤 자동 터치 1회 완료 |
++| 접근성 피드백 중단 | 콜백을 호출한 뒤 다음 실제 터치까지 완료 |
++| 35·36차 기존 기능 | 진행창 뒤 실제 OCR·부재·재등장·위젯 표시·15회 반복·영역 우선순위·지연 복구 검사 통과 |
++| 합계 | 단위 136개, 검증 전용 Android 12 기기 검사 34개 통과 |
++
++접근성 연결 해제와 명시 정지는 계속 적용합니다. Android가 취소한 제스처는 일부가 전달됐을 수 있으므로 자동 재실행하지 않습니다. 사용자 터치와 자동 터치가 동시에 성공하는 것은 Android 입력 처리에 따라 달라집니다. 취소 콜백은 시험에서 주입했고, 별도 시험에서 대기 중 실제 수동 터치 뒤 실행을 확인했습니다. 노트10+에서 물리 터치가 자동 입력과 겹치는 경우는 별도로 측정하지 않았습니다. 전체 실행 제한은 가림 대기 중에도 적용합니다.
++
++패키지와 서명 인증서가 36차와 같습니다. 36차 APK의 SHA-256은 원본과 동일합니다.
++
++APK SHA-256: `3310ae4f33e5a8e7cdf030d48aae2bf82c545c2229360ec26c5441d76027bb66`
+diff --git "a/37\354\260\250/\353\263\200\352\262\275\352\270\260\353\241\235.md" "b/37\354\260\250/\353\263\200\352\262\275\352\270\260\353\241\235.md"
+new file mode 100644
+index 0000000..637c57c
+--- /dev/null
++++ "b/37\354\260\250/\353\263\200\352\262\275\352\270\260\353\241\235.md"
+@@ -0,0 +1,7 @@
++# 37차 변경 기록
++
++| 항목 | 36차 대비 변경 |
++|---|---|
++| 글자 대기 | 가려진 프레임은 글자 대기 시간에 포함하지 않고 가림이 해제된 뒤 새로 읽음 |
++| 터치 취소 | 취소된 동작을 건너뛰고 다음 실행으로 연결. 취소된 새로고침은 완료로 처리하지 않음 |
++| 접근성 | 피드백 중단과 접근성 연결 해제를 구분 |
+diff --git "a/37\354\260\250/\353\263\200\352\262\275\355\214\214\354\235\274_\353\252\251\353\241\235.json" "b/37\354\260\250/\353\263\200\352\262\275\355\214\214\354\235\274_\353\252\251\353\241\235.json"
+new file mode 100644
+index 0000000..f1d9c98
+--- /dev/null
++++ "b/37\354\260\250/\353\263\200\352\262\275\355\214\214\354\235\274_\353\252\251\353\241\235.json"
+@@ -0,0 +1,44 @@
++[
++  {
++    "path": "source/README.md",
++    "before_sha256": "90c7e86ca5029a832c28e809366bf750d9779ffae0ccda4f1fe988d4866bf6a4",
++    "after_sha256": "598d23dade3f4efa5b0c8439d858f678ec72bcce63ff48cffa07232c57c924a0",
++    "before_bytes": 531,
++    "after_bytes": 531
++  },
++  {
++    "path": "source/app/build.gradle",
++    "before_sha256": "0ee21d5e39b5a71fbe534326997845f5b11dff3b4830989fbb89cc80e7dfeb92",
++    "after_sha256": "080e54d6e675cabf854711c560d6604dc1515c97753e9607b6a9ba0a8f5287bb",
++    "before_bytes": 1724,
++    "after_bytes": 1724
++  },
++  {
++    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/InterruptRecovery37Test.java",
++    "before_sha256": null,
++    "after_sha256": "35bc7f1fb06ac66966fb0077e9fdc953430cf5f41aeb05c2bf7fd543c57ca0db",
++    "before_bytes": 0,
++    "after_bytes": 6550
++  },
++  {
++    "path": "source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
++    "before_sha256": "ce99e3aa140b0b846ae712af785bc2739fadba25d6071bbd88c2d3f54ca6f78a",
++    "after_sha256": "5211a67f0600a9efaed50a29b4643f44a60fd394a1adc0d74a6f8419ca1d22fd",
++    "before_bytes": 33956,
++    "after_bytes": 34504
++  },
++  {
++    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
++    "before_sha256": "1de99f1745beeae8284ea1c324382769d15fb38c29f4f6303afffe97657f1207",
++    "after_sha256": "e53ccd9b0db0cf3365c99c4f40e3cd586c5f4e606cf05855157bf6767f0dbf3d",
++    "before_bytes": 84273,
++    "after_bytes": 86457
++  },
++  {
++    "path": "source/tools/project_paths.py",
++    "before_sha256": "fd7914a99863303684d8fd9ff19997d588e962a9c7203c7abb7cde32498a20da",
++    "after_sha256": "9be9ff187654977e41165ed97a3dede0564e07a55dcdb92f88aceb997b938cda",
++    "before_bytes": 1322,
++    "after_bytes": 1322
++  }
++]
+\ No newline at end of file
+diff --git "a/37\354\260\250/\354\203\201\354\204\270\354\204\244\353\252\205.md" "b/37\354\260\250/\354\203\201\354\204\270\354\204\244\353\252\205.md"
+new file mode 100644
+index 0000000..33b0101
+--- /dev/null
++++ "b/37\354\260\250/\354\203\201\354\204\270\354\204\244\353\252\205.md"
+@@ -0,0 +1,48 @@
++# PXE 37차 상세 설명
++
++<a id="reading-level-1"></a>
++## LEVEL 1 - Beginner
++
++| 상황 | 앱 동작 |
++|---|---|
++| 화면이 가려짐 | 가림이 풀릴 때까지 기다리고 글자를 다시 읽습니다. |
++| 매크로 실행 중 사용자 터치 | 실행을 계속하고, 취소된 자동 터치는 로그에 남깁니다. |
++
++<a id="reading-level-2"></a>
++## LEVEL 2 - Explorer
++
++| 상황 | 처리 |
++|---|---|
++| 진행창·단축창과 영역이 겹침 | 36차의 캡처 직전 위젯 투명 처리를 사용합니다. |
++| 설정창 등으로 가림이 남음 | 가림 대기에 들어가며 글자가 없다고 확정하지 않습니다. |
++| 가림 없이 글자가 없음 | 설정된 글자 대기 제한과 분기를 사용합니다. |
++
++<a id="reading-level-3"></a>
++## LEVEL 3 - Practitioner
++
++| 입력 상태 | 처리 |
++|---|---|
++| 자동 동작이 이미 취소됐음 | 일부 전달됐을 수 있는 터치를 다시 보내지 않고 다음 동작을 진행합니다. |
++| 새로고침 취소 | 새로고침 전 대기를 해제하거나 완료로 기록하지 않습니다. |
++| 명시한 정지·연결 해제 | 정지와 정리 경로를 유지합니다. |
++
++<a id="reading-level-4"></a>
++## LEVEL 4 - Advanced
++
++| 경로 | 변경 |
++|---|---|
++| 기본·적응형 글자 대기 | 가린 OCR 프레임과 가림 대기 구간을 설정한 글자 대기에서 제외합니다. |
++| 터치 직전 재확인 | 가림이 풀린 새 프레임을 기다린 뒤 다시 확인합니다. |
++| 취소 콜백 | 권한·전달 거절과 제스처 취소를 구분하며 탐지 실행에서는 대상 앱을 재확인합니다. |
++
++<a id="reading-level-5"></a>
++## LEVEL 5 - Expert
++
++| 검증 | 결과 |
++|---|---|
++| 단위 검사 | 136개 통과 |
++| Android 12 기기 검사 | 34개 통과 |
++| 재현 범위 | 가림 후 실제 OCR·터치, 실제 수동 터치 후 매크로 계속, 주입된 취소 콜백 뒤 실제 터치 |
++| 한계 | 노트10+에서 물리 터치와 자동 입력이 동시에 겹치는 경우는 별도로 측정하지 않았습니다. |
++
++[검증 결과](검증_결과.md)에서 조건과 범위를 확인할 수 있습니다.
+diff --git a/README.md b/README.md
+index 72a4f6b..3e976b4 100644
+--- a/README.md
++++ b/README.md
+@@ -128,6 +128,14 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때
+ | 33차 | [Source](33차/) | [LEVEL 1–5](33차/docs/차수설명.md) | [Compare](33차/docs/차수비교.md) |
+ 
+ 
++
++## 37차 · 가림 중 대기와 제스처 취소 복구
++
++| 차수 | 자료 | 설명 | 직전 비교 |
++|---|---|---|---|
++| 37차 | [Source](37차/) | [LEVEL 1–5](37차/상세설명.md) | [Compare](37차/docs/차수비교.md) |
++
++
+ <details>
+ <summary>전체 차수와 자료 펼치기</summary>
+ 
+diff --git a/docs/REVISION_INDEX.md b/docs/REVISION_INDEX.md
+index a6d24e4..e3e7afa 100644
+--- a/docs/REVISION_INDEX.md
++++ b/docs/REVISION_INDEX.md
+@@ -70,3 +70,7 @@
+ |---|---|---|---|
+ | 32차 | [자료](../32차/) | [상세](../32차/docs/차수설명.md) | [비교](../32차/docs/차수비교.md) |
+ | 33차 | [자료](../33차/) | [상세](../33차/docs/차수설명.md) | [비교](../33차/docs/차수비교.md) |
++
++| 차수 | 자료 | 설명 | 직전 비교 |
++|---|---|---|---|
++| 37차 | [자료](../37차/) | [상세](../37차/상세설명.md) | [비교](../37차/docs/차수비교.md) |
+diff --git a/docs/changes/pxe37.md b/docs/changes/pxe37.md
+new file mode 100644
+index 0000000..f68067c
+--- /dev/null
++++ b/docs/changes/pxe37.md
+@@ -0,0 +1,9 @@
++# PXE 37차 · 3.7.0
++
++| 항목 | 변경 |
++|---|---|
++| 가림 | 미관측 구간을 글자 대기 시간에서 제외 |
++| 제스처 | Android 취소 뒤 이미 시도한 제스처를 반복하지 않고 다음 동작 진행 |
++| 실측 | 실제 수동 입력과 취소 콜백 주입 검사를 각각 검증 |
++
++[검증 결과](../../37차/검증_결과.md) · [36차 기준 개발 원문 비교](../../37차/docs/차수비교.md) · [이 브랜치의 전체 변경](pxe37-full.md)
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
+index 2a5fbc1..39d3847 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 37차 | [LEVEL 1](../../37차/상세설명.md#reading-level-1) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 1](../../32차/docs/차수설명.md#reading-level-1) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
+index ac4dccc..fa54f57 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 37차 | [LEVEL 2](../../37차/상세설명.md#reading-level-2) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 2](../../32차/docs/차수설명.md#reading-level-2) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
+index 6f53d58..3c9c173 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 37차 | [LEVEL 3](../../37차/상세설명.md#reading-level-3) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 3](../../32차/docs/차수설명.md#reading-level-3) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
+index e2059e0..5f316cc 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 37차 | [LEVEL 4](../../37차/상세설명.md#reading-level-4) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 4](../../32차/docs/차수설명.md#reading-level-4) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+index f9832fb..c5458d5 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 37차 | [LEVEL 5](../../37차/상세설명.md#reading-level-5) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 5](../../32차/docs/차수설명.md#reading-level-5) |
+diff --git a/en/README.md b/en/README.md
+index c93bf89..3dbbecc 100644
+--- a/en/README.md
++++ b/en/README.md
+@@ -1,5 +1,13 @@
+ **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
+ 
++## Round 37 · OCR timeout and gesture recovery
++
++| Revision | Files | Details | Comparison |
++|---|---|---|---|
++| 37차 | [Source](../37차/) | [LEVEL 1–5](docs/pxe37.md) | [Compare](../37차/docs/차수비교.md) |
++
++
++
+ ## Rounds32–33 · substring and multiple-term detection
+ 
+ | Revision | Files | Details | Comparison |
+diff --git a/en/docs/levels/level1.md b/en/docs/levels/level1.md
+index e4d6765..f61b12e 100644
+--- a/en/docs/levels/level1.md
++++ b/en/docs/levels/level1.md
+@@ -1,5 +1,10 @@
+ # LEVEL 1 - Beginner
+ 
++| Revision | Same-level details |
++|---|---|
++| 37차 | [LEVEL 1](../pxe37.md#reading-level-1) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 1](../pxe32.md#reading-level-1) |
+diff --git a/en/docs/levels/level2.md b/en/docs/levels/level2.md
+index 63db598..547b2c7 100644
+--- a/en/docs/levels/level2.md
++++ b/en/docs/levels/level2.md
+@@ -1,5 +1,10 @@
+ # LEVEL 2 - Explorer
+ 
++| Revision | Same-level details |
++|---|---|
++| 37차 | [LEVEL 2](../pxe37.md#reading-level-2) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 2](../pxe32.md#reading-level-2) |
+diff --git a/en/docs/levels/level3.md b/en/docs/levels/level3.md
+index 0e3f2df..97eba4e 100644
+--- a/en/docs/levels/level3.md
++++ b/en/docs/levels/level3.md
+@@ -1,5 +1,10 @@
+ # LEVEL 3 - Practitioner
+ 
++| Revision | Same-level details |
++|---|---|
++| 37차 | [LEVEL 3](../pxe37.md#reading-level-3) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 3](../pxe32.md#reading-level-3) |
+diff --git a/en/docs/levels/level4.md b/en/docs/levels/level4.md
+index 3a4b93c..99bc140 100644
+--- a/en/docs/levels/level4.md
++++ b/en/docs/levels/level4.md
+@@ -1,5 +1,10 @@
+ # LEVEL 4 - Advanced
+ 
++| Revision | Same-level details |
++|---|---|
++| 37차 | [LEVEL 4](../pxe37.md#reading-level-4) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 4](../pxe32.md#reading-level-4) |
+diff --git a/en/docs/levels/level5.md b/en/docs/levels/level5.md
+index 961dd55..e1553b6 100644
+--- a/en/docs/levels/level5.md
++++ b/en/docs/levels/level5.md
+@@ -1,5 +1,10 @@
+ # LEVEL 5 - Expert
+ 
++| Revision | Same-level details |
++|---|---|
++| 37차 | [LEVEL 5](../pxe37.md#reading-level-5) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 5](../pxe32.md#reading-level-5) |
+diff --git a/en/docs/pxe37.md b/en/docs/pxe37.md
+new file mode 100644
+index 0000000..966b5c7
+--- /dev/null
++++ b/en/docs/pxe37.md
+@@ -0,0 +1,73 @@
++# PXE round 37 · OCR timeout and gesture recovery
++
++[한국어](../../37차/상세설명.md) · [Source](../../37차/source/) · [Comparison](../../37차/docs/차수비교.md)
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++### When the screen is covered
++
++| Topic | Behavior |
++|---|---|
++| Covered target | Wait for the screen area to become visible and read the text again. |
++| Manual input | Continue the macro when an Android gesture cancellation is recoverable. |
++
++The log records any cancelled automated gesture.
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++### When the timer runs
++
++| Topic | Behavior |
++|---|---|
++| PXE widget | Use the earlier brief transparency handling for overlapping progress and shortcut windows. |
++| Remaining cover | Wait while the region is unobservable. A covered area is not counted as an absence. |
++| Visible area | With no cover, the configured text timeout and branch still apply. |
++
++The overall execution limit continues to apply during occlusion.
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++### What happens after cancellation
++
++| Topic | Behavior |
++|---|---|
++| Cancelled touch | Do not resend an action the OS might already have partly delivered. Proceed to the next eligible step. |
++| Cancelled refresh | Keep the refresh gate in place and do not record completion. |
++| Stop or disconnect | Run the existing stop and cleanup path. |
++
++The behavior is for recoverable cancellation. Delivery refusal and permission errors are handled separately.
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++### Implementation boundaries
++
++| Topic | Behavior |
++|---|---|
++| Timeout accounting | Exclude occluded frames and time spent waiting for cover to clear in both fixed and adaptive text waits. |
++| Before touching | Wait for an observable frame and check the target again. |
++| Cancellation callback | Distinguish cancellation from permission or delivery refusal and recheck the target app during detection. |
++
++No guarantee is made that manual and automated touches can both succeed simultaneously.
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++### Validation and limitations
++
++| Topic | Behavior |
++|---|---|
++| Tests | 136 unit tests and 34 Android 12 emulator checks in the producer report. |
++| Occlusion | An occlusion beyond the 0.7 s text limit cleared before a genuine OCR tap; validated with adaptive wait on and off. |
++| Injected cancellation | The callback was injected and the next real touch succeeded. |
++| Manual input | A separate real manual touch during a wait was followed by one automated touch. |
++
++Physical overlap of a real user touch with automated input was not measured on the Note10+. [Original report](../../37차/검증_결과.md).
