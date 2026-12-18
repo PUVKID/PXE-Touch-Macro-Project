@@ -1,0 +1,304 @@
+d}U71;;8D~UK3-<qg-=6*-|lMNFDZt0MyJ!_6#LBG~KcHiTQk3s@i
+z`g7l((e$#8?Alrt^V2!U1|x7J<Mu`Szu%egdQJ;|ebo4XB&mZ?NPrsh+UV>9DDEkL
+z?y0kJRPmkhD4PDKn2YD$Cq<ht!=Bss*EHuWs!&UHNW9rM-x~b^9KwTXaU&f?qs8#c
+z_Es0q>YOxg{pYXj!|lW4y}nm&p46X7o%3G#O9%T<32eixW40&q8RIV<gwEAtD(xMq
+zh6$<n_sm2GC;#hC-g9Blu)pI!ilv^|FEYa@X}(dFLFv2MD_3_E@}O@{?=<)l*LtdA
+z1|wv3p?bYf{g`Wy#tw*S0`5Xd7xr1chaXv2c&C}qCEdU0QE6jfw@M4JAMI6^?Z;;c
+zQ(d#sb<l#WKOp%5)R4eE&thh>-r2W{A%{Okf@+D$J<H`iAn&oh?PQ;}9{K(H{~-mo
+axVF++;(D)0UVsA-ZB6~Z3vWDl{$Btk!Y}Cn
+
+literal 0
+HcmV?d00001
+
+diff --git a/README.md b/README.md
+index 72a4f6b..9707459 100644
+--- a/README.md
++++ b/README.md
+@@ -128,6 +128,14 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때
+ | 33차 | [Source](33차/) | [LEVEL 1–5](33차/docs/차수설명.md) | [Compare](33차/docs/차수비교.md) |
+ 
+ 
++
++## 41차 · 전체 화면 배지와 직접 실행 제어
++
++| 차수 | 자료 | 설명 | 직전 비교 |
++|---|---|---|---|
++| 41차 | [Source](41차/) | [LEVEL 1–5](41차/상세설명.md) | [Compare](41차/docs/차수비교.md) |
++
++
+ <details>
+ <summary>전체 차수와 자료 펼치기</summary>
+ 
+diff --git a/docs/REVISION_INDEX.md b/docs/REVISION_INDEX.md
+index a6d24e4..6e25630 100644
+--- a/docs/REVISION_INDEX.md
++++ b/docs/REVISION_INDEX.md
+@@ -70,3 +70,7 @@
+ |---|---|---|---|
+ | 32차 | [자료](../32차/) | [상세](../32차/docs/차수설명.md) | [비교](../32차/docs/차수비교.md) |
+ | 33차 | [자료](../33차/) | [상세](../33차/docs/차수설명.md) | [비교](../33차/docs/차수비교.md) |
++
++| 차수 | 자료 | 설명 | 직전 비교 |
++|---|---|---|---|
++| 41차 | [자료](../41차/) | [상세](../41차/상세설명.md) | [비교](../41차/docs/차수비교.md) |
+diff --git a/docs/changes/pxe41.md b/docs/changes/pxe41.md
+new file mode 100644
+index 0000000..b614437
+--- /dev/null
++++ b/docs/changes/pxe41.md
+@@ -0,0 +1,9 @@
++# PXE 41차 · 4.1.0
++
++| 항목 | 변경 |
++|---|---|
++| 전체 화면 | 모서리에 작은 실행 배지를 유지하고 버튼으로 일시정지·계속·길게 눌러 정지 |
++| 가림 | 배지를 옮길 수 있고 가린 픽셀은 없음 판정에서 제외 |
++| 시험 | 전용 Android 12 환경에서 OCR 8회·158프레임 변화 0회·실제 감지 터치 1회 |
++
++[검증 결과](../../41차/검증_결과.md) · [40차 기준 개발 원문 비교](../../41차/docs/차수비교.md) · [이 브랜치의 전체 변경](pxe41-full.md)
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
+index 2a5fbc1..dc6050b 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 41차 | [LEVEL 1](../../41차/상세설명.md#reading-level-1) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 1](../../32차/docs/차수설명.md#reading-level-1) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
+index ac4dccc..0781e8c 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 41차 | [LEVEL 2](../../41차/상세설명.md#reading-level-2) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 2](../../32차/docs/차수설명.md#reading-level-2) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
+index 6f53d58..ffe6207 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 41차 | [LEVEL 3](../../41차/상세설명.md#reading-level-3) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 3](../../32차/docs/차수설명.md#reading-level-3) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
+index e2059e0..1c6035c 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 41차 | [LEVEL 4](../../41차/상세설명.md#reading-level-4) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 4](../../32차/docs/차수설명.md#reading-level-4) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+index f9832fb..002c931 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 41차 | [LEVEL 5](../../41차/상세설명.md#reading-level-5) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 5](../../32차/docs/차수설명.md#reading-level-5) |
+diff --git a/en/README.md b/en/README.md
+index c93bf89..740ef20 100644
+--- a/en/README.md
++++ b/en/README.md
+@@ -1,5 +1,13 @@
+ **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
+ 
++## Round 41 · Persistent full-screen run badge
++
++| Revision | Files | Details | Comparison |
++|---|---|---|---|
++| 41차 | [Source](../41차/) | [LEVEL 1–5](docs/pxe41.md) | [Compare](../41차/docs/차수비교.md) |
++
++
++
+ ## Rounds32–33 · substring and multiple-term detection
+ 
+ | Revision | Files | Details | Comparison |
+diff --git a/en/docs/levels/level1.md b/en/docs/levels/level1.md
+index e4d6765..b4656fa 100644
+--- a/en/docs/levels/level1.md
++++ b/en/docs/levels/level1.md
+@@ -1,5 +1,10 @@
+ # LEVEL 1 - Beginner
+ 
++| Revision | Same-level details |
++|---|---|
++| 41차 | [LEVEL 1](../pxe41.md#reading-level-1) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 1](../pxe32.md#reading-level-1) |
+diff --git a/en/docs/levels/level2.md b/en/docs/levels/level2.md
+index 63db598..eb23f28 100644
+--- a/en/docs/levels/level2.md
++++ b/en/docs/levels/level2.md
+@@ -1,5 +1,10 @@
+ # LEVEL 2 - Explorer
+ 
++| Revision | Same-level details |
++|---|---|
++| 41차 | [LEVEL 2](../pxe41.md#reading-level-2) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 2](../pxe32.md#reading-level-2) |
+diff --git a/en/docs/levels/level3.md b/en/docs/levels/level3.md
+index 0e3f2df..39276f3 100644
+--- a/en/docs/levels/level3.md
++++ b/en/docs/levels/level3.md
+@@ -1,5 +1,10 @@
+ # LEVEL 3 - Practitioner
+ 
++| Revision | Same-level details |
++|---|---|
++| 41차 | [LEVEL 3](../pxe41.md#reading-level-3) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 3](../pxe32.md#reading-level-3) |
+diff --git a/en/docs/levels/level4.md b/en/docs/levels/level4.md
+index 3a4b93c..ebe8d35 100644
+--- a/en/docs/levels/level4.md
++++ b/en/docs/levels/level4.md
+@@ -1,5 +1,10 @@
+ # LEVEL 4 - Advanced
+ 
++| Revision | Same-level details |
++|---|---|
++| 41차 | [LEVEL 4](../pxe41.md#reading-level-4) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 4](../pxe32.md#reading-level-4) |
+diff --git a/en/docs/levels/level5.md b/en/docs/levels/level5.md
+index 961dd55..6e76032 100644
+--- a/en/docs/levels/level5.md
++++ b/en/docs/levels/level5.md
+@@ -1,5 +1,10 @@
+ # LEVEL 5 - Expert
+ 
++| Revision | Same-level details |
++|---|---|
++| 41차 | [LEVEL 5](../pxe41.md#reading-level-5) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 5](../pxe32.md#reading-level-5) |
+diff --git a/en/docs/pxe41.md b/en/docs/pxe41.md
+new file mode 100644
+index 0000000..18fac3b
+--- /dev/null
++++ b/en/docs/pxe41.md
+@@ -0,0 +1,72 @@
++# PXE round 41 · Persistent full-screen run badge
++
++[한국어](../../41차/상세설명.md) · [Source](../../41차/source/) · [Comparison](../../41차/docs/차수비교.md)
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++### Read and control the badge
++
++| Topic | Behavior |
++|---|---|
++| While waiting | The small badge shows the repeat count, such as 0/3, and the pause control. |
++| Tap | Pause or resume the same run. |
++| Press and hold | Stop the run. |
++
++The badge remains available during full-screen text detection.
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++### Where the badge goes
++
++| Topic | Behavior |
++|---|---|
++| Space outside the target | Keep the controls outside the protected region. |
++| Full-screen target | Keep a small badge at a corner with less overlap. |
++
++You can move the badge if it covers a word you need to read.
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++### What OCR can see
++
++| Topic | Behavior |
++|---|---|
++| Repeated OCR | The badge remains visible through capture. |
++| Letter beneath the badge | The covered pixels are unobserved. Move the badge and capture a new frame. |
++| Notification | Pause, resume and stop remain available there too. |
++
++An unobserved region does not count as confirmed text absence.
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++### Placement and frame masks
++
++| Topic | Behavior |
++|---|---|
++| DetectionPlacement | Compare overlap areas at candidate corners and select placement for the run. |
++| FloatingController | Place once for the run rather than moving at each OCR capture. |
++| Mask | Exclude the badge area so its own text is not used as a detection match. |
++
++Full-screen detection trades a small covered corner for a persistent on-screen control.
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++### Test evidence and limits
++
++| Topic | Behavior |
++|---|---|
++| Full-screen run | Eight OCR captures and 158 observed frames with zero changes to badge position, visibility or opacity. |
++| Detection and controls | One actual detection-triggered tap plus pause, resume and long-press stop through the badge. |
++| Broader checks | 136 unit tests and 39 tests in the dedicated Android 12 environment. |
++
++Android 12 capture cannot directly observe the pixels physically covered by the badge. The zero-change measurement applies to the observed test run. [Original report](../../41차/검증_결과.md).
