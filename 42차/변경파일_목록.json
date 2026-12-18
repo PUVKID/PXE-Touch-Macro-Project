@@ -1,0 +1,52 @@
+[
+  {
+    "path": "source/README.md",
+    "before_sha256": "c0a54327018e13f304995cb98c1c5a71b365ce2e85fc6ad9f5c6f50c55deff40",
+    "after_sha256": "ebac33a6d902421325893b3706616908301fc142e43fc0973db150eaed1dbd3d"
+  },
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "cabf3b9352508558dd4ff9c1461fdea6e564b557b69bd46c9b632197e37529e2",
+    "after_sha256": "10a2dcf2e7969b2035fd6e275eb84a2766e3ac9fad68c813951550e55caa3329"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/BadgeWatch41Test.java",
+    "before_sha256": "3380e96e96007e9145f4ce487f1a877ac84861cea98647bc378c8936c041c410",
+    "after_sha256": "30a5336022fdbcf2483bd4c48b8c6ea8f466072c2f5883069e412c0f248ad002"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/CompactControl40Test.java",
+    "before_sha256": "29863c585addfe087a07ae1bd292410c1f1e3ae6aff0b956fc80ccf1e9cfd439",
+    "after_sha256": "383201d9f65c61d5c56181900d564bd0fefd5470d79455b87b9f85d1d9c4c057"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/DetectionLayout39Test.java",
+    "before_sha256": "811dd519a5abee650ffaf31503bcce890510e2bc333de2a28c7215e683ebf154",
+    "after_sha256": "6fd4e50272f0e92d9e08aad368e868aeaef1b369d718f9ddcee6a6c5525084ac"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/Widget36Test.java",
+    "before_sha256": "88f74e10e4ea877239bed21089fcfd38f803083cb38860bbaf0180a368089bc7",
+    "after_sha256": "d095bc19cbcfa32c95920aa35f4e3ba1886c249ec77589fef8105adae6ab08e1"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
+    "before_sha256": "2298251a531fe58267e7679699f8f121e53bb40ed46e74fba020615e44e6140d",
+    "after_sha256": "3298dbb865be6aacb92a413460e7816b5fd87d16a3434da367422f05702fa41b"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
+    "before_sha256": "0dd4ec6a0d920208d3d44d077f5e2ffbe4773677c6da8a4cbfef984994056fa8",
+    "after_sha256": "14d4259d7a7b6c9ebfe19f3555b5f52fd49c5fcbbac46f0a7f4fe74a6af4ea0e"
+  },
+  {
+    "path": "source/app/src/main/res/drawable/pxe_fold_up.xml",
+    "before_sha256": null,
+    "after_sha256": "0a27f7732b28be57f5ea591b893d82ca0e8c2ad3edf0afb18f1ede2b00de70f4"
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "c05477ba06a3b747e7315b0d45c3a3d6d8f25fb0971cb4404f0f0f7e7f4e460e",
+    "after_sha256": "22129c3e3a885753287abf9ad3ceb0bde5d87043e9463eaa9af32edadc9dc306"
+  }
+]

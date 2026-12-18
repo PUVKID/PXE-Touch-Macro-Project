@@ -69,6 +69,13 @@
       "payload_commit": "8deccaddc826599cf85afb81cf6dcf28d5ce37ab",
       "files": 273,
       "source_parent": "c4866981dc643840c8713eaf07e129980344b769"
+    },
+    "pxe42-reviewed-source": {
+      "published_at": "2026-12-18T04:40:53.900673+00:00",
+      "allocated_date": "2026-12-18",
+      "payload_commit": "249060aa4e7b10cdc0fb46eecbcd941b1002833a",
+      "files": 281,
+      "source_parent": "b10d65fa0e2ffe823a91868f78852621e1393ea3"
     }
   }
 }
