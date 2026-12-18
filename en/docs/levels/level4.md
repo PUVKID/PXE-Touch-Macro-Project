@@ -10,6 +10,10 @@
 
 | Revision | LEVEL 4 |
 | :---: | :---: |
+| **44** | [LEVEL 4](../pxe44.md#reading-level-4) |
+
+| Revision | LEVEL 4 |
+| :---: | :---: |
 | **43** | [LEVEL 4](../pxe43.md#reading-level-4) |
 
 | Revision | LEVEL 4 |

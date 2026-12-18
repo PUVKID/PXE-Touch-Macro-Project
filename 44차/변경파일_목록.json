@@ -1,0 +1,32 @@
+[
+  {
+    "path": "source/README.md",
+    "before_sha256": "53db1bbe6059d9ed0f1d1bb14bc1632ce376bb9aee341129fdbc2537d08d0223",
+    "after_sha256": "efe5f1fa7a63ba6eee63dfe21a4eecce90d434f40a5b067833f7f36f655b51c7"
+  },
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "fa4b3521ce64fd9b1e2000d4e4bbf053e4c90ffdf272e7bebe2d66ff181bd350",
+    "after_sha256": "e6675d81fe24dea086c43ccc655b1afda464ace6dc79816693d7642f4fa779e3"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/ScrollWait43Test.java",
+    "before_sha256": "07b1a9c45de700b7f205a395104abfaefc81d512b7a6fd768d7cbc9579e4b576",
+    "after_sha256": "0533ca74db35ea976c4e416f6865c7cfcaa2b580caa97202b62b649269a03b96"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "before_sha256": "14c04987a8585cf3d8b1c59ccf2651897fcc44bf02b2825f7966a8c0c921511e",
+    "after_sha256": "a3627323a59118c77bb4d73e42e97ef12ad01504fc1c8dc6f56d14c4f19b2d0a"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MainActivity.java",
+    "before_sha256": "e49975679275587d79bcb745e0fd86d17a61346a1bfa936b029b0838dd45dd43",
+    "after_sha256": "98d1ae152383460b3221c3112014be738156a1dea2585659009e949566f0711e"
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "719477b87ed0f73bab21fba151b1ec8e9a01b06e855dc25d55d3b99227441576",
+    "after_sha256": "bcdfa3a4f42bc423126e9d96059443be6805772b9b6445671f7c388ab912a34b"
+  }
+]
