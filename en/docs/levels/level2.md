@@ -10,6 +10,10 @@
 
 | Revision | LEVEL 2 |
 | :---: | :---: |
+| **43** | [LEVEL 2](../pxe43.md#reading-level-2) |
+
+| Revision | LEVEL 2 |
+| :---: | :---: |
 | **42** | [LEVEL 2](../pxe42.md#reading-level-2) |
 
 | Revision | LEVEL 2 |
