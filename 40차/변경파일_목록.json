@@ -1,0 +1,47 @@
+[
+  {
+    "path": "source/README.md",
+    "before_sha256": "76447ec9f318e8d3936e4d16c36dc0035229cc43424ebcc5f013b6d418817f44",
+    "after_sha256": "2dc114b71da5025f9c50327e75c2bec8f1c123ac3ee5296b26b57af87d508960"
+  },
+  {
+    "path": "source/app/build.gradle",
+    "before_sha256": "78a2d9f879b4c441980c267631ee25c02accdd8bc7e4a373240ea40e82184f49",
+    "after_sha256": "ca06e6e6633d75ce006adde3411876c8cd38643d520d0f726cdd71dbb64df13b"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/CompactControl40Test.java",
+    "before_sha256": null,
+    "after_sha256": "8c97535780fe5e8f72b41aa3c3818f716d8292c867e940737997493633d26000"
+  },
+  {
+    "path": "source/app/src/androidTest/java/kr/yunseok/touchmacro/DetectionLayout39Test.java",
+    "before_sha256": "d499bac00c9b7899d6d40da913f9a197c845e153e14a80366f8867ad888b8c29",
+    "after_sha256": "3001a8d430629a5fd8ea1d428e1e7e9bfb90ca44ac71cebd42e3197c4442192e"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/FloatingController.java",
+    "before_sha256": "ba8132c49db83d6ff245131f2969c2735122d7cd5e6583fd40e1b2cec8414197",
+    "after_sha256": "5b67def7ec5f91361c6b469da02afa85b9f97e1294f191762c4e2041a7f14a2e"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/KeepAliveService.java",
+    "before_sha256": "fca68ca6c6945fcf4fa0eefe4255b6b22987dc1c58d3361b86713b596be6996c",
+    "after_sha256": "c857fe176b5f4aefa5903fec934b3781b56d2329f96f75f9ce9dc4b5ac4c8522"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/MacroService.java",
+    "before_sha256": "31dd4ce1dcb0b2f4da828ddb34eb05003cfeec42b056632b9038f9e894b6a836",
+    "after_sha256": "d358d9e3e3bf0c38db41756eb35927e8a3d9df02613dd5ca01cb46b6391b57e6"
+  },
+  {
+    "path": "source/app/src/main/java/kr/yunseok/touchmacro/RunHud.java",
+    "before_sha256": "1cffb61393644a55063a454505002d5f482d0b33aef6a9374eaee412b4ea4629",
+    "after_sha256": "0dd4ec6a0d920208d3d44d077f5e2ffbe4773677c6da8a4cbfef984994056fa8"
+  },
+  {
+    "path": "source/tools/project_paths.py",
+    "before_sha256": "04feddec95901a001fbd3a9036aea94263e83985bb9202d5420a7e600383dbf7",
+    "after_sha256": "ea3fe72aff052ab0f2544d9402a49b0de2939bf4aabc88bfbb5e0978e4fa29bc"
+  }
+]
