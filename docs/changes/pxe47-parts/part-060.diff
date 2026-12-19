@@ -1,0 +1,252 @@
+|
++
++[검증 결과](../../47차/검증_결과.md) · [39차 기준 개발 원문 비교](../../47차/docs/차수비교.md) · [이 브랜치의 전체 변경](pxe47-full.md)
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
+index 2a5fbc1..2c97613 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2501.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 47차 | [LEVEL 1](../../47차/상세설명.md#reading-level-1) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 1](../../32차/docs/차수설명.md#reading-level-1) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
+index ac4dccc..0e9f734 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2502.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 47차 | [LEVEL 2](../../47차/상세설명.md#reading-level-2) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 2](../../32차/docs/차수설명.md#reading-level-2) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
+index 6f53d58..92920e5 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2503.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 47차 | [LEVEL 3](../../47차/상세설명.md#reading-level-3) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 3](../../32차/docs/차수설명.md#reading-level-3) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
+index e2059e0..bfd5a46 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2504.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 47차 | [LEVEL 4](../../47차/상세설명.md#reading-level-4) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 4](../../32차/docs/차수설명.md#reading-level-4) |
+diff --git "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md" "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+index f9832fb..7e334b0 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+@@ -1,5 +1,10 @@
+ <!-- language-choice:start -->
+ 
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 47차 | [LEVEL 5](../../47차/상세설명.md#reading-level-5) |
++
++
+ | 차수 | 같은 수준 설명 |
+ |---|---|
+ | 32차 | [LEVEL 5](../../32차/docs/차수설명.md#reading-level-5) |
+diff --git a/en/README.md b/en/README.md
+index c93bf89..efdca47 100644
+--- a/en/README.md
++++ b/en/README.md
+@@ -1,5 +1,13 @@
+ **New public source: rounds32–33.** Round32 adds substring detection;round33 adds multiple terms and region priority. [Round32](docs/pxe32.md) · [Round33](docs/pxe33.md). The earlier round31/3.1.0 package and its historical checks are preserved.
+ 
++## Round 47 · Round 39 operation with round 45 controls
++
++| Revision | Files | Details | Comparison |
++|---|---|---|---|
++| 47차 | [Source](../47차/) | [LEVEL 1–5](docs/pxe47.md) | [Compare](../47차/docs/차수비교.md) |
++
++
++
+ ## Rounds32–33 · substring and multiple-term detection
+ 
+ | Revision | Files | Details | Comparison |
+diff --git a/en/docs/levels/level1.md b/en/docs/levels/level1.md
+index e4d6765..77646d1 100644
+--- a/en/docs/levels/level1.md
++++ b/en/docs/levels/level1.md
+@@ -1,5 +1,10 @@
+ # LEVEL 1 - Beginner
+ 
++| Revision | Same-level details |
++|---|---|
++| 47차 | [LEVEL 1](../pxe47.md#reading-level-1) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 1](../pxe32.md#reading-level-1) |
+diff --git a/en/docs/levels/level2.md b/en/docs/levels/level2.md
+index 63db598..02b333d 100644
+--- a/en/docs/levels/level2.md
++++ b/en/docs/levels/level2.md
+@@ -1,5 +1,10 @@
+ # LEVEL 2 - Explorer
+ 
++| Revision | Same-level details |
++|---|---|
++| 47차 | [LEVEL 2](../pxe47.md#reading-level-2) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 2](../pxe32.md#reading-level-2) |
+diff --git a/en/docs/levels/level3.md b/en/docs/levels/level3.md
+index 0e3f2df..bdf80b6 100644
+--- a/en/docs/levels/level3.md
++++ b/en/docs/levels/level3.md
+@@ -1,5 +1,10 @@
+ # LEVEL 3 - Practitioner
+ 
++| Revision | Same-level details |
++|---|---|
++| 47차 | [LEVEL 3](../pxe47.md#reading-level-3) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 3](../pxe32.md#reading-level-3) |
+diff --git a/en/docs/levels/level4.md b/en/docs/levels/level4.md
+index 3a4b93c..ad34f23 100644
+--- a/en/docs/levels/level4.md
++++ b/en/docs/levels/level4.md
+@@ -1,5 +1,10 @@
+ # LEVEL 4 - Advanced
+ 
++| Revision | Same-level details |
++|---|---|
++| 47차 | [LEVEL 4](../pxe47.md#reading-level-4) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 4](../pxe32.md#reading-level-4) |
+diff --git a/en/docs/levels/level5.md b/en/docs/levels/level5.md
+index 961dd55..d9dfc18 100644
+--- a/en/docs/levels/level5.md
++++ b/en/docs/levels/level5.md
+@@ -1,5 +1,10 @@
+ # LEVEL 5 - Expert
+ 
++| Revision | Same-level details |
++|---|---|
++| 47차 | [LEVEL 5](../pxe47.md#reading-level-5) |
++
++
+ | Revision | Same-level details |
+ |---|---|
+ | 32차 | [LEVEL 5](../pxe32.md#reading-level-5) |
+diff --git a/en/docs/pxe47.md b/en/docs/pxe47.md
+new file mode 100644
+index 0000000..86fce30
+--- /dev/null
++++ b/en/docs/pxe47.md
+@@ -0,0 +1,75 @@
++# PXE round 47 · Round 39 operation with round 45 controls
++
++[한국어](../../47차/상세설명.md) · [Source](../../47차/source/) · [Comparison](../../47차/docs/차수비교.md)
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++### Use the on-screen controls
++
++| Topic | Behavior |
++|---|---|
++| Play | Start detection or resume the run. |
++| Pause and Stop | Use the separate run buttons. |
++| Arrow | Open and close the detail panel. |
++
++The buttons use the round-45 layout.
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++### Where controls appear
++
++| Topic | Behavior |
++|---|---|
++| Room outside protected OCR areas | Place the controls on screen. |
++| No room beside the detection region | Use notification controls as in round 39. |
++| Text not found | Use the existing round-39 scroll settings. |
++
++Full-screen detection can leave no room for an on-screen panel.
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++### What changed and what runs
++
++| Topic | Behavior |
++|---|---|
++| Scrolling and macro operation | Use the round-39 execution flow. |
++| Screen preparation and controls | Use round-45 capture preparation and on-screen controls. |
++| Install compatibility | The dedicated Android 12 update from round 39 to round 47 succeeded. |
++
++The development comparison uses the original round 39.
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++### Four operating source changes
++
++| Topic | Behavior |
++|---|---|
++| MacroService | Apply round-45 stabilization for positioning the panel around capture; keep the round-39 scroll and macro behavior. |
++| FloatingController | Connect screen placement and the updated controls. |
++| RunHud and arrow resource | Use the round-45 control layout. |
++| ScrollMotion | Keep the round-39 implementation. |
++
++The [source comparison](../../47차/docs/차수비교.md) shows these changes against round 39.
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++### Test evidence
++
++| Topic | Behavior |
++|---|---|
++| Update | Installed round 47 over round 39 in the dedicated Android 12 test environment. |
++| Recognition and control | Short scroll, actual OCR tap in the selected area, on-screen controls and notification actions. |
++| Visible panel | Zero changes in 158 observed frames during selected-area OCR. |
++| Regression | 136 unit tests, 38 Android 12 checks and Android lint passed in the producer record. |
++
++The frame observation applies to the tested selected-area run. [Original report](../../47차/검증_결과.md).
