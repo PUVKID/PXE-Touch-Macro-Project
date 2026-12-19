@@ -258,3 +258,11 @@ Long-running stability, the user's 15-repeat game completion time and a 99% reco
 | Revision | Files | LEVEL 1–5 | Comparison |
 | :---: | :---: | :---: | :---: |
 | **44** | [Source](../44차/) | [LEVEL 1–5](docs/pxe44.md) | [Compare](../44차/docs/차수비교.md) |
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Round 45
+
+| Revision | Files | LEVEL 1–5 | Comparison |
+| :---: | :---: | :---: | :---: |
+| **45** | [Source](../45차/) | [LEVEL 1–5](docs/pxe45.md) | [Compare](../45차/docs/차수비교.md) |
