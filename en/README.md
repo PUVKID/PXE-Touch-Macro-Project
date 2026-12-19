@@ -282,3 +282,11 @@ Long-running stability, the user's 15-repeat game completion time and a 99% reco
 | Revision | Files | LEVEL 1–5 | Comparison |
 | :---: | :---: | :---: | :---: |
 | **47** | [Source](../47차/) | [LEVEL 1–5](docs/pxe47.md) | [Compare](../47차/docs/차수비교.md) |
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## Round 48 · Full-screen controls and capture recovery
+
+| Revision | Source | Details | Comparison |
+| :---: | :---: | :---: | :---: |
+| **48** | [Source](../48차/) | [LEVEL 1–5](docs/pxe48.md) | [Compare](../48차/docs/차수비교.md) |

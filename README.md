@@ -362,3 +362,11 @@ OCR은 독립 단어·문구의 원문과 입력 글자가 완전히 같을 때 
 | 차수 | 자료 | LEVEL 1–5 | 비교 |
 | :---: | :---: | :---: | :---: |
 | **47** | [Source](47차/) | [LEVEL 1–5](47차/상세설명.md) | [Compare](47차/docs/차수비교.md) |
+
+<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
+
+## 48차 · 화면 위 표시와 응답 복구
+
+| Revision | Source | Details | Comparison |
+| :---: | :---: | :---: | :---: |
+| **48** | [Source](48차/) | [LEVEL 1–5](48차/상세설명.md) | [Compare](48차/docs/차수비교.md) |
